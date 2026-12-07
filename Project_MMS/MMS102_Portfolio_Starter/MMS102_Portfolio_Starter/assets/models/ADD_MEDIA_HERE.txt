@@ -1,0 +1,1 @@
+Add your exported GLB model as portfolio-model.glb. Include required materials/textures.
