@@ -1,0 +1,5 @@
+Add your own image files to this folder. Expected filenames:
+- image-01.jpg, image-02.jpg, image-03.jpg (Image Editing page)
+- branding-01.jpg through branding-08.jpg (optional Branding page)
+You can use PNG or WebP instead, but update the corresponding src and data-gallery-src paths in the HTML.
+Also update each image alt attribute with a meaningful description.

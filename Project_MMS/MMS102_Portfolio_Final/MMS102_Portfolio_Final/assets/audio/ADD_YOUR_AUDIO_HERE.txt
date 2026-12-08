@@ -1,0 +1,5 @@
+Add your own MP3 files to this folder:
+- audio-01.mp3
+- audio-02.mp3
+- audio-03.mp3
+Update track titles and metadata in audio-editing.html.

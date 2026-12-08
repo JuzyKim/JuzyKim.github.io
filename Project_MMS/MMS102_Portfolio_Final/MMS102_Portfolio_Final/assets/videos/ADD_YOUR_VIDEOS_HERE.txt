@@ -1,0 +1,5 @@
+Add your own MP4 files to this folder:
+- video-01.mp4
+- video-02.mp4
+- video-03.mp4
+If you use another format, update the source type in video-editing.html. The native controls include fullscreen on supported browsers.
