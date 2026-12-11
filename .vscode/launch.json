@@ -1,0 +1,14 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Open image-editing.html",
+            "file": "c:\\Users\\user\\Desktop\\Project_MMS\\JuzyKim.github.io\\Project_MMS\\MMS102_Portfolio_Final\\MMS102_Portfolio_Final\\image-editing.html"
+        }
+    ]
+}
