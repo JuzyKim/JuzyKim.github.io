@@ -167,3 +167,33 @@ a:hover .flower-mark{transform:rotate(90deg)}
   .menu-nav small{flex-basis:2.1rem;font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.menu-overlay,.menu-nav a,.menu-close{transition:none}}
+
+
+/* Custom flower cursor */
+@media (hover:hover) and (pointer:fine){
+  html,body, a,button,input,textarea,select{cursor:none!important}
+  .flower-cursor{
+    position:fixed;left:0;top:0;z-index:9999;
+    width:34px;height:34px;pointer-events:none;
+    opacity:0;transform:translate(-50%,-50%) rotate(0deg) scale(.82);
+    transition:opacity .18s ease,transform .18s ease;
+    will-change:transform,left,top;
+  }
+  .flower-cursor::before{
+    content:"";position:absolute;inset:0;
+    background:var(--yellow,#f5d84e);
+    -webkit-mask:var(--cross) center/contain no-repeat;
+    mask:var(--cross) center/contain no-repeat;
+    filter:drop-shadow(0 1px 1px rgba(70,0,7,.35));
+  }
+  .flower-cursor.is-visible{opacity:1;transform:translate(-50%,-50%) rotate(0deg) scale(1)}
+  .flower-cursor.is-clicking{animation:flower-cursor-spin .58s cubic-bezier(.2,.8,.2,1)}
+  @keyframes flower-cursor-spin{
+    0%{transform:translate(-50%,-50%) rotate(0deg) scale(1)}
+    45%{transform:translate(-50%,-50%) rotate(190deg) scale(1.35)}
+    100%{transform:translate(-50%,-50%) rotate(360deg) scale(1)}
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .flower-cursor.is-clicking{animation:none}
+}
