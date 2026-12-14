@@ -24,6 +24,7 @@
 <main id="main">
 <section class="hero" id="top">
   <div class="hero-meta"><span>Graphic designer / Multimedia</span><span>Portfolio 2026</span></div>
+  <div class="hero-symbols" aria-hidden="true"><span class="hero-symbol symbol-one">＋</span><span class="hero-symbol symbol-two">×</span><span class="hero-symbol symbol-three">＋</span><span class="hero-symbol symbol-four">×</span></div>
   <h1 class="d">Zhuldyz<br>Tashbolat<span class="flower-mark" aria-hidden="true"></span></h1>
   <div class="hero-bottom">
     <p>A personal portfolio bringing together visual design, image and video editing, audio work and 3D graphics.</p>
@@ -32,27 +33,29 @@
       <a href="video-editing.html">02 <span class="flower-mark" aria-hidden="true"></span> Video Editing</a>
       <a href="audio-editing.html">03 <span class="flower-mark" aria-hidden="true"></span> Audio Editing</a>
       <a href="3d-graphics.html">04 <span class="flower-mark" aria-hidden="true"></span> 3D Graphics</a>
+      <a href="branding.html">05 <span class="flower-mark" aria-hidden="true"></span> Branding</a>
+      <a href="contributions.html">06 <span class="flower-mark" aria-hidden="true"></span> Contributions</a>
     </nav>
   </div>
 </section>
 <section class="intro-section reveal" aria-labelledby="introTitle">
   <div><span class="eyebrow">01 / About</span></div>
-  <div><h2 id="introTitle">A little about me</h2><p>I’m Zhuldyz, a graphic design and multimedia student interested in visual identity, digital design and creative technologies. This portfolio is a space to present selected projects, the ideas behind them and the tools I use to bring them to life.</p></div>
+  <div><h2 id="introTitle">A little about me</h2><p>I’m Zhuldyz, a graphic design and multimedia student who enjoys turning ideas into expressive visual stories. I work with Illustrator, Photoshop and Figma, exploring visual identity, image-making and digital experiences. I like experimenting with composition, colour and details until each project finds its own visual language.</p><div class="intro-skills" aria-label="Design skills"><span>ILLUSTRATOR</span><span>PHOTOSHOP</span><span>FIGMA</span><span>VISUAL STORYTELLING</span></div></div>
 </section>
 <section class="canvas-section reveal" aria-labelledby="canvasTitle">
-  <div class="canvas-heading"><div><span class="eyebrow">Canvas 2D / Interactive study</span><h2 class="d" id="canvasTitle">Bloom in motion<span class="flower-mark" aria-hidden="true"></span></h2></div><p>Move your pointer across the canvas or tap to add a flower. This interactive artwork is drawn with the HTML Canvas 2D API.</p></div>
-  <div class="canvas-frame"><canvas class="bloom-canvas" id="bloomCanvas" aria-label="Interactive animated flower composition. Move or tap to interact."></canvas></div>
-  <div class="canvas-controls"><button class="control-button" id="pauseBloom" type="button" aria-pressed="false">Pause motion</button><button class="control-button" id="regenerateBloom" type="button">Regenerate composition</button></div>
+  <div class="canvas-heading"><div><span class="eyebrow">02 / Canvas 2D · Interactive garden</span><h2 class="d" id="canvasTitle">Emotion in bloom<span class="flower-mark" aria-hidden="true"></span></h2></div><p>Every click creates a new flower. Watch the garden grow, one different shape at a time. Move your pointer around the canvas to gently stir the blooms.</p></div>
+  <div class="canvas-frame"><canvas class="bloom-canvas" id="bloomCanvas" aria-label="Interactive flower garden. Click or tap to add a different flower."></canvas><span class="garden-instruction">CLICK ANYWHERE TO BLOOM ✳</span><span class="garden-count"><strong id="flowerCount">00</strong> / FLOWERS</span></div>
+  <div class="canvas-controls"><button class="control-button" id="resetBloom" type="button">Reset garden ↺</button><span class="flower-caption" id="flowerCaption" aria-live="polite">Waiting for the first bloom…</span></div>
 </section>
 <section class="index-section reveal" aria-labelledby="workTitle">
-  <div class="section-kicker"><span class="eyebrow">02 / Selected fields</span><h2 class="d" id="workTitle">Explore portfolio</h2></div>
+  <div class="section-kicker"><span class="eyebrow">03 / Selected fields</span><h2 class="d" id="workTitle">Explore portfolio</h2></div>
   <div class="index-grid">
     <a class="index-card" href="image-editing.html"><span class="num">01 / IMAGE</span><strong>Image Editing</strong><span class="arrow" aria-hidden="true">↗</span></a>
     <a class="index-card" href="video-editing.html"><span class="num">02 / VIDEO</span><strong>Video Editing</strong><span class="arrow" aria-hidden="true">↗</span></a>
     <a class="index-card" href="audio-editing.html"><span class="num">03 / AUDIO</span><strong>Audio Editing</strong><span class="arrow" aria-hidden="true">↗</span></a>
     <a class="index-card" href="3d-graphics.html"><span class="num">04 / 3D</span><strong>3D Graphics</strong><span class="arrow" aria-hidden="true">↗</span></a>
     <a class="index-card" href="branding.html"><span class="num">05 / EXTRA</span><strong>Branding</strong><span class="arrow" aria-hidden="true">↗</span></a>
-    <a class="index-card" href="contributions.html"><span class="num">DOCUMENTATION</span><strong>Contributions</strong><span class="arrow" aria-hidden="true">↗</span></a>
+    <a class="index-card" href="contributions.html"><span class="num">06 / CREDITS</span><strong>Contributions</strong><span class="arrow" aria-hidden="true">↗</span></a>
   </div>
 </section>
 </main>
