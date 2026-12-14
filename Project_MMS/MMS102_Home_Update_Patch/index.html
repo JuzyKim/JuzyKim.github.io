@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Personal multimedia design portfolio">
+  <title>Portfolio — Home</title>
+  <link rel="stylesheet" href="assets/css/home-update.css">
+  <script src="assets/js/home-update.js" defer></script>
+</head>
+<body>
+  <div class="page-transition" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="wordmark" href="index.html">PORTFOLIO<span>®</span></a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="site-menu">MENU <i></i></button>
+  </header>
+
+  <nav class="site-menu" id="site-menu" aria-hidden="true">
+    <div class="menu-top"><span>INDEX / 2026</span><button class="menu-close" aria-label="Close menu">CLOSE ×</button></div>
+    <a href="#home"><span>00</span> Home</a>
+    <a href="#about"><span>01</span> About Me</a>
+    <a href="#emotion"><span>02</span> Emotion</a>
+    <a href="#explore"><span>03</span> Explore Portfolio</a>
+    <a href="#contact"><span>04</span> Contact</a>
+  </nav>
+
+  <main>
+    <section class="hero section-wrap" id="home">
+      <div class="hero-kicker"><span>INDEPENDENT CREATIVE PORTFOLIO</span><span>ALMATY / KAZAKHSTAN</span></div>
+      <div class="hero-main">
+        <div class="hero-symbols" aria-hidden="true">
+          <span class="symbol s1">＋</span><span class="symbol s2">×</span>
+          <span class="symbol s3">＋</span><span class="symbol s4">×</span>
+        </div>
+        <p class="eyebrow">DESIGN · VISUALS · EXPERIMENTS</p>
+        <h1>Making ideas<br><em>feel</em> something.</h1>
+        <div class="hero-bottom">
+          <p>A collection of visual stories, experiments<br>and things made with curiosity.</p>
+          <a class="round-link" href="#explore" aria-label="Explore portfolio">↓</a>
+        </div>
+      </div>
+      <div class="hero-index">
+        <div class="index-heading"><span>SELECT A DIRECTION</span><span>01 — 06</span></div>
+        <div class="index-grid">
+          <a href="image-editing.html"><span>01</span> Image Editing <b>↗</b></a>
+          <a href="video-editing.html"><span>02</span> Video Editing <b>↗</b></a>
+          <a href="audio-editing.html"><span>03</span> Audio Editing <b>↗</b></a>
+          <a href="3d-graphics.html"><span>04</span> 3D Graphics <b>↗</b></a>
+          <a href="branding.html"><span>05</span> Branding <b>↗</b></a>
+          <a href="contributions.html"><span>06</span> Contributions <b>↗</b></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="about section-wrap" id="about">
+      <div class="section-label"><span>01 / A LITTLE INTRODUCTION</span><span>ABOUT ME</span></div>
+      <div class="about-layout">
+        <h2>Curious mind.<br><em>Creative eye.</em></h2>
+        <div class="about-copy">
+          <p class="lead">Hello! I'm a graphic design student who enjoys turning ideas into clear, expressive visual experiences.</p>
+          <p>I explore identity, image-making and digital media — combining thoughtful composition with a playful approach to details. I like learning by experimenting and finding a visual language that feels honest to each project.</p>
+          <div class="skill-list"><span>ILLUSTRATOR</span><span>PHOTOSHOP</span><span>FIGMA</span><span>VISUAL STORYTELLING</span></div>
+        </div>
+      </div>
+      <div class="about-stamp" aria-hidden="true">MADE<br>WITH<br>CURIO<br>SITY ✳</div>
+    </section>
+
+    <section class="emotion section-wrap" id="emotion">
+      <div class="section-label"><span>02 / INTERACTIVE CANVAS</span><span>EMOTION IN BLOOM</span></div>
+      <div class="emotion-heading">
+        <h2>Small clicks,<br><em>new feelings.</em></h2>
+        <p>Tap the canvas and let a little garden grow.<br>Every click brings a different flower.</p>
+      </div>
+      <div class="garden">
+        <canvas id="flower-canvas" aria-label="Interactive flower garden. Click or tap to create a new flower."></canvas>
+        <div class="garden-hint">CLICK ANYWHERE TO BLOOM <span>✳</span></div>
+        <button class="reset-garden" id="reset-garden" type="button">RESET GARDEN ↺</button>
+        <div class="flower-counter"><span id="flower-number">00</span> / FLOWERS</div>
+      </div>
+      <p class="flower-caption" id="flower-caption" aria-live="polite">Waiting for the first bloom…</p>
+    </section>
+
+    <section class="explore section-wrap" id="explore">
+      <div class="section-label"><span>03 / SELECTED DIRECTIONS</span><span>EXPLORE PORTFOLIO</span></div>
+      <h2>Choose your<br><em>own path.</em></h2>
+      <div class="portfolio-list">
+        <a class="portfolio-item" href="image-editing.html"><span class="item-no">01</span><span class="item-name">Image Editing</span><span class="item-note">Compositions, retouching & visual play</span><span class="item-arrow">↗</span></a>
+        <a class="portfolio-item" href="video-editing.html"><span class="item-no">02</span><span class="item-name">Video Editing</span><span class="item-note">Moving images and visual narratives</span><span class="item-arrow">↗</span></a>
+        <a class="portfolio-item" href="audio-editing.html"><span class="item-no">03</span><span class="item-name">Audio Editing</span><span class="item-note">Sound, rhythm and atmosphere</span><span class="item-arrow">↗</span></a>
+        <a class="portfolio-item" href="3d-graphics.html"><span class="item-no">04</span><span class="item-name">3D Graphics</span><span class="item-note">Objects, spaces and experiments</span><span class="item-arrow">↗</span></a>
+        <a class="portfolio-item" href="branding.html"><span class="item-no">05</span><span class="item-name">Branding</span><span class="item-note">Identity systems and visual worlds</span><span class="item-arrow">↗</span></a>
+        <a class="portfolio-item" href="contributions.html"><span class="item-no">06</span><span class="item-name">Contributions</span><span class="item-note">Process, roles and project credits</span><span class="item-arrow">↗</span></a>
+      </div>
+    </section>
+
+    <footer class="contact section-wrap" id="contact">
+      <div class="section-label"><span>04 / SAY HELLO</span><span>CONTACT</span></div>
+      <h2>Let's <em>connect.</em></h2>
+      <a class="email-link" href="mailto:hello@example.com">hello@example.com ↗</a>
+      <div class="social-links">
+        <a href="https://www.behance.net/" target="_blank" rel="noreferrer">BEHANCE ↗</a>
+        <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">INSTAGRAM ↗</a>
+        <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">LINKEDIN ↗</a>
+      </div>
+      <div class="footer-bottom"><span>PERSONAL MULTIMEDIA PORTFOLIO</span><span>© 2026 — MADE WITH CURIOSITY</span><a href="#home">BACK TO TOP ↑</a></div>
+    </footer>
+  </main>
+</body>
+</html>
