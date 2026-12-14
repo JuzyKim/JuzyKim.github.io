@@ -171,28 +171,28 @@ a:hover .flower-mark{transform:rotate(90deg)}
 
 
 
-/* Custom flower cursor — standalone transparent SVG */
+/* Small, rounded flower cursor */
 @media (hover:hover) and (pointer:fine){
   html,body,a,button,input,textarea,select{cursor:none!important}
   .flower-cursor{
     display:block;position:fixed;left:0;top:0;z-index:9999;
-    width:34px;height:34px;padding:0;margin:0;
+    width:23px;height:23px;padding:0;margin:0;
     pointer-events:none;opacity:0;
     background:transparent!important;border:0!important;box-shadow:none!important;
-    transform:translate(-50%,-50%) scale(.82);
-    transition:opacity .18s ease,transform .18s ease;
+    transform:translate(-50%,-50%) scale(.9);
+    transition:opacity .15s ease,transform .15s ease;
     will-change:transform,left,top;
   }
   .flower-cursor::before{
     content:"";position:absolute;inset:0;display:block;
-    background:transparent url("../images/flower-cursor.svg?v=2") center/contain no-repeat;
+    background:transparent url("../images/flower-cursor.svg?v=3") center/contain no-repeat;
     border:0;box-shadow:none;
   }
   .flower-cursor.is-visible{opacity:1;transform:translate(-50%,-50%) scale(1)}
-  .flower-cursor.is-clicking{animation:flower-cursor-spin .62s cubic-bezier(.2,.8,.2,1)}
+  .flower-cursor.is-clicking{animation:flower-cursor-spin .55s ease}
   @keyframes flower-cursor-spin{
     0%{transform:translate(-50%,-50%) rotate(0deg) scale(1)}
-    45%{transform:translate(-50%,-50%) rotate(190deg) scale(1.25)}
+    45%{transform:translate(-50%,-50%) rotate(180deg) scale(1.15)}
     100%{transform:translate(-50%,-50%) rotate(360deg) scale(1)}
   }
 }
