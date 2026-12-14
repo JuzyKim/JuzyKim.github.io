@@ -54,4 +54,17 @@
   } else {
     revealItems.forEach(item => item.classList.add('is-visible'));
   }
+
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, window.location.href);
+    if (url.origin !== window.location.origin || !url.pathname.endsWith('.html') || url.pathname === window.location.pathname) return;
+    event.preventDefault();
+    const overlay = document.querySelector('.page-transition');
+    if (!overlay || reduceMotion) { window.location.href = url.href; return; }
+    overlay.classList.add('is-active');
+    window.setTimeout(() => { window.location.href = url.href; }, 250);
+  });
+
 })();
