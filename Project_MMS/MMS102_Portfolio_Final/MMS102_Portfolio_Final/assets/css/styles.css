@@ -54,3 +54,33 @@ a:hover .flower-mark{transform:rotate(90deg)}
 @media(max-width:760px){.intro-section{grid-template-columns:1fr;gap:.8rem}.hero-index{grid-template-columns:repeat(2,minmax(0,1fr))}.viewer-panel{grid-template-columns:1fr}.viewer-wrap{min-height:390px}.viewer-wrap model-viewer{height:390px}.viewer-side{min-height:250px}.index-card{min-height:210px}}
 @media(max-width:520px){.top-note{display:none}.hero{min-height:78vh}.hero h1{font-size:clamp(4rem,19vw,7rem)}.hero-bottom{align-items:stretch}.hero-index{grid-template-columns:repeat(2,minmax(0,1fr))}.index-grid{grid-template-columns:1fr}.index-card{min-height:190px}.page-hero h1{font-size:clamp(3.2rem,15vw,5.5rem)}.project-grid{grid-template-columns:1fr}.contribution-table{display:block;overflow-x:auto;white-space:normal}.lightbox-inner{min-height:70vh}.lightbox-bottom{flex-wrap:wrap}.lightbox-bottom span{order:-1;width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}.bloom-canvas{touch-action:pan-y}}
+
+
+/* Home refresh: motion symbols, skills, garden controls and contained menu scrolling */
+.hero{position:relative;isolation:isolate;overflow:hidden}
+.hero-symbols{position:absolute;inset:0;z-index:-0;pointer-events:none;overflow:hidden}
+.hero h1,.hero-meta,.hero-bottom{position:relative;z-index:1}
+.hero-symbol{position:absolute;display:block;color:rgba(245,243,206,.24);font:400 clamp(2.8rem,7vw,7rem)/1 var(--sans);animation:hero-float 8s ease-in-out infinite,hero-turn 18s linear infinite}
+.symbol-one{top:17%;right:14%;animation-delay:-2s}
+.symbol-two{top:52%;right:5%;font-size:clamp(2rem,5vw,4rem);animation-delay:-5s}
+.symbol-three{left:43%;bottom:14%;font-size:clamp(2rem,4vw,4rem);animation-delay:-3s}
+.symbol-four{left:7%;top:38%;font-size:clamp(2rem,5vw,4rem);animation-delay:-7s}
+@keyframes hero-float{0%,100%{translate:0 0}50%{translate:0 -17px}}
+@keyframes hero-turn{to{rotate:360deg}}
+.hero-symbol:hover{animation-duration:1.4s}
+.hero-index{grid-template-columns:repeat(3,minmax(120px,1fr))}
+.intro-skills{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem}
+.intro-skills span{border:1px solid var(--line);padding:.45rem .65rem;font-size:9px;letter-spacing:.1em}
+.canvas-frame{position:relative}
+.garden-instruction,.garden-count{position:absolute;z-index:2;top:1rem;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--lem);pointer-events:none}
+.garden-instruction{left:1rem}
+.garden-count{right:1rem}
+.garden-count strong{font-size:14px;margin-right:.25rem}
+.canvas-controls{align-items:center}
+.flower-caption{font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.menu-overlay{display:flex;flex-direction:column;overflow:hidden}
+.menu-top{flex:0 0 auto}
+.menu-nav{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 .35rem 1rem}
+@media(max-width:760px){.hero-index{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.hero-symbol{opacity:.7}.symbol-one{right:8%;top:19%}.symbol-two{right:4%;top:60%}.symbol-three{left:45%;bottom:17%}.symbol-four{left:4%;top:45%}}
+@media(prefers-reduced-motion:reduce){.hero-symbol{animation:none}}
