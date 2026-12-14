@@ -67,4 +67,28 @@
     window.setTimeout(() => { window.location.href = url.href; }, 250);
   });
 
+  // Custom flower cursor for mouse and trackpad users.
+  if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    const flowerCursor = document.createElement('span');
+    flowerCursor.className = 'flower-cursor';
+    flowerCursor.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(flowerCursor);
+    let cursorX = 0, cursorY = 0;
+    document.addEventListener('pointermove', event => {
+      cursorX = event.clientX;
+      cursorY = event.clientY;
+      flowerCursor.style.left = cursorX + 'px';
+      flowerCursor.style.top = cursorY + 'px';
+      flowerCursor.classList.add('is-visible');
+    }, { passive: true });
+    document.addEventListener('pointerdown', () => {
+      flowerCursor.classList.remove('is-clicking');
+      void flowerCursor.offsetWidth;
+      flowerCursor.classList.add('is-clicking');
+    });
+    flowerCursor.addEventListener('animationend', () => flowerCursor.classList.remove('is-clicking'));
+    document.addEventListener('pointerleave', () => flowerCursor.classList.remove('is-visible'));
+    document.addEventListener('pointerenter', () => flowerCursor.classList.add('is-visible'));
+  }
+
 })();
