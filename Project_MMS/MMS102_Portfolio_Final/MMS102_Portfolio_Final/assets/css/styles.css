@@ -90,3 +90,98 @@ a:hover .flower-mark{transform:rotate(90deg)}
 .page-transition.is-active{animation:page-wipe .48s cubic-bezier(.77,0,.18,1) forwards}
 @keyframes page-wipe{0%{transform:scaleY(0);transform-origin:bottom}45%{transform:scaleY(1);transform-origin:bottom}55%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(0);transform-origin:top}}
 @media(prefers-reduced-motion:reduce){.page-transition.is-active{animation:none;transform:scaleY(1)}}
+
+
+/* Portfolio Index redesign — ink, ivory and cherry */
+.menu-overlay{
+  background:#111111;
+  color:#f5f3ce;
+  padding:calc(1.25rem + env(safe-area-inset-top,0px)) clamp(1.25rem,5vw,4.5rem) 2rem;
+  transform:translateY(12px);
+}
+.menu-overlay.is-open{transform:translateY(0)}
+.menu-top{
+  min-height:4.5rem;
+  margin-bottom:clamp(2rem,6vh,4rem);
+  padding-bottom:1rem;
+  border-bottom:1px solid rgba(245,243,206,.25);
+}
+.menu-top>span{
+  font:400 clamp(1.3rem,3vw,2rem)/1 var(--display);
+  letter-spacing:.025em;
+}
+.menu-top>span::before{
+  content:"INDEX / 2026";
+  display:block;
+  margin-bottom:.55rem;
+  color:#d7b94b;
+  font:700 9px/1.2 var(--sans);
+  letter-spacing:.18em;
+}
+.menu-close{
+  width:48px;
+  height:48px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border:1px solid rgba(245,243,206,.55);
+  border-radius:50%;
+  background:transparent;
+  color:#f5f3ce;
+  font:400 2rem/1 var(--sans);
+  transition:background .25s ease,color .25s ease,border-color .25s ease,transform .35s ease;
+}
+.menu-close:hover{
+  background:#f5f3ce;
+  border-color:#f5f3ce;
+  color:#111;
+  transform:rotate(90deg);
+}
+.menu-nav{gap:0;padding:0 .5rem 1.5rem 0}
+.menu-nav a{
+  display:flex;
+  align-items:baseline;
+  gap:clamp(1rem,3vw,2.5rem);
+  padding:clamp(.65rem,1.7vh,1.15rem) 0;
+  border-bottom:1px solid rgba(245,243,206,.2);
+  color:#f5f3ce;
+  font:400 clamp(2.1rem,6.6vw,5.6rem)/.95 var(--display);
+  letter-spacing:-.015em;
+  transition:padding-left .25s ease,color .25s ease,border-color .25s ease;
+}
+.menu-nav a:hover,.menu-nav a[aria-current=page]{
+  padding-left:clamp(.5rem,2vw,1.25rem);
+  color:#d7b94b;
+  border-color:rgba(215,185,75,.65);
+}
+.menu-nav small{
+  flex:0 0 clamp(2.5rem,6vw,4.5rem);
+  display:inline-block;
+  margin:0;
+  color:rgba(245,243,206,.52);
+  font:400 clamp(9px,1vw,11px)/1.4 var(--sans);
+  letter-spacing:.08em;
+  transition:color .25s ease;
+}
+.menu-nav a:hover small,.menu-nav a[aria-current=page] small{color:#d7b94b}
+.menu-nav a::after{
+  content:"↗";
+  margin-left:auto;
+  font:400 clamp(1rem,2vw,1.6rem)/1 var(--sans);
+  color:transparent;
+  transform:translate(-.5rem,.2rem);
+  transition:color .25s ease,transform .25s ease;
+}
+.menu-nav a:hover::after{color:#d7b94b;transform:translate(0,0)}
+.menu-nav::-webkit-scrollbar{width:5px}
+.menu-nav::-webkit-scrollbar-track{background:rgba(245,243,206,.08)}
+.menu-nav::-webkit-scrollbar-thumb{background:rgba(245,243,206,.38);border-radius:9px}
+@media(max-width:520px){
+  .menu-top{margin-bottom:1.5rem}
+  .menu-close{width:42px;height:42px;font-size:1.7rem}
+  .menu-nav a{gap:.8rem;font-size:clamp(2rem,10vw,3.5rem)}
+  .menu-nav small{flex-basis:2.1rem;font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .menu-overlay,.menu-nav a,.menu-close{transition:none}
+}
