@@ -171,29 +171,28 @@ a:hover .flower-mark{transform:rotate(90deg)}
 
 
 
-/* Small, rounded flower cursor */
+/* Cursor: only the round centre of the flower */
 @media (hover:hover) and (pointer:fine){
   html,body,a,button,input,textarea,select{cursor:none!important}
   .flower-cursor{
-    display:block;position:fixed;left:0;top:0;z-index:9999;
-    width:23px;height:23px;padding:0;margin:0;
+    display:block;position:fixed;left:0;top:0;z-index:99999;
+    width:30px;height:30px;padding:0;margin:0;
     pointer-events:none;opacity:0;
-    background:transparent!important;border:0!important;box-shadow:none!important;
+    background:#f5f3ce!important;
+    border:0!important;outline:0!important;
+    border-radius:50%!important;
+    box-shadow:0 1px 3px rgba(70,0,7,.28);
     transform:translate(-50%,-50%) scale(.9);
     transition:opacity .15s ease,transform .15s ease;
     will-change:transform,left,top;
   }
-  .flower-cursor::before{
-    content:"";position:absolute;inset:0;display:block;
-    background:transparent url("../images/flower-cursor.svg?v=3") center/contain no-repeat;
-    border:0;box-shadow:none;
-  }
+  .flower-cursor::before,.flower-cursor::after{content:none!important;display:none!important}
   .flower-cursor.is-visible{opacity:1;transform:translate(-50%,-50%) scale(1)}
-  .flower-cursor.is-clicking{animation:flower-cursor-spin .55s ease}
-  @keyframes flower-cursor-spin{
-    0%{transform:translate(-50%,-50%) rotate(0deg) scale(1)}
-    45%{transform:translate(-50%,-50%) rotate(180deg) scale(1.15)}
-    100%{transform:translate(-50%,-50%) rotate(360deg) scale(1)}
+  .flower-cursor.is-clicking{animation:flower-cursor-pulse .42s ease}
+  @keyframes flower-cursor-pulse{
+    0%{transform:translate(-50%,-50%) scale(1)}
+    45%{transform:translate(-50%,-50%) scale(1.35)}
+    100%{transform:translate(-50%,-50%) scale(1)}
   }
 }
 @media(prefers-reduced-motion:reduce){.flower-cursor.is-clicking{animation:none}}
