@@ -84,3 +84,9 @@ a:hover .flower-mark{transform:rotate(90deg)}
 @media(max-width:760px){.hero-index{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.hero-symbol{opacity:.7}.symbol-one{right:8%;top:19%}.symbol-two{right:4%;top:60%}.symbol-three{left:45%;bottom:17%}.symbol-four{left:4%;top:45%}}
 @media(prefers-reduced-motion:reduce){.hero-symbol{animation:none}}
+
+.hero-symbol{pointer-events:auto;cursor:crosshair}
+.page-transition{position:fixed;inset:0;z-index:100;background:var(--olive);transform:scaleY(0);transform-origin:bottom;pointer-events:none}
+.page-transition.is-active{animation:page-wipe .48s cubic-bezier(.77,0,.18,1) forwards}
+@keyframes page-wipe{0%{transform:scaleY(0);transform-origin:bottom}45%{transform:scaleY(1);transform-origin:bottom}55%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(0);transform-origin:top}}
+@media(prefers-reduced-motion:reduce){.page-transition.is-active{animation:none;transform:scaleY(1)}}
