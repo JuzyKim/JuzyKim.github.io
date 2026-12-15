@@ -1,0 +1,1 @@
+portfolio-model.glb is a small neutral demo model included to test the interactive 3D viewer. Replace it with your own portfolio model before submission. Export as .glb and keep the filename, or update the model-viewer src in 3d-graphics.html.

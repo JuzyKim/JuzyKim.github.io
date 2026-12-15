@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#460007">
+  <meta name="description" content="Zhuldyz Tashbolat — personal multimedia portfolio.">
+  <title>3D Graphics — Zhuldyz Tashbolat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="s-3d">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="bar">
+  <button class="menu-toggle" id="menuToggle" type="button" aria-controls="siteMenu" aria-expanded="false"><span>Menu</span><span class="menu-icon" aria-hidden="true"><i></i><i></i></span></button>
+  <a class="brand d" href="index.html">Z. Tashbolat <span class="flower-mark" aria-hidden="true"></span></a>
+  <span class="top-note">Personal portfolio / 2026</span>
+</header>
+<div class="menu-overlay" id="siteMenu" hidden aria-hidden="true">
+  <div class="menu-top"><span class="d">PORTFOLIO INDEX</span><button class="menu-close" id="menuClose" type="button" aria-label="Close menu">×</button></div>
+  <nav class="menu-nav" aria-label="Main navigation"><a href="index.html"><small>00 /</small>HOME</a><a href="image-editing.html"><small>01 /</small>IMAGE EDITING</a><a href="video-editing.html"><small>02 /</small>VIDEO EDITING</a><a href="audio-editing.html"><small>03 /</small>AUDIO EDITING</a><a href="3d-graphics.html" aria-current="page"><small>04 /</small>3D GRAPHICS</a><a href="branding.html"><small>05 /</small>BRANDING</a><a href="contributions.html"><small>— /</small>CONTRIBUTIONS</a></nav>
+</div>
+<main id="main"><section class="section-page">
+  <header class="page-hero"><a class="back" href="index.html">← Back to index</a><span class="eyebrow">04 / Required section</span><h1 class="d">3D Graphics<span class="flower-mark" aria-hidden="true"></span></h1><p>Explore the model in real time: drag to orbit, scroll or pinch to zoom, and use the controls to reset the camera or toggle automatic rotation. The included flower is a technical demo asset for testing the viewer.</p></header>
+  <div class="viewer-panel reveal">
+    <div><div class="viewer-wrap"><model-viewer id="portfolioModel" src="assets/models/portfolio-model.glb" alt="A simple stylized 3D flower model in cream, burgundy and olive materials. Demo asset; replace with your own 3D project before submission." camera-controls touch-action="pan-y" auto-rotate rotation-per-second="18deg" shadow-intensity="1" exposure="1.05" environment-image="neutral" camera-orbit="0deg 72deg 120%" min-camera-orbit="auto 20deg 70%" max-camera-orbit="auto 100deg 180%" interaction-prompt="auto">
+      <div slot="poster" class="viewer-poster">Loading 3D model…</div>
+      <p class="viewer-fallback">If the viewer does not load, check that assets/models/portfolio-model.glb is present and that the page is opened through a local web server.</p>
+    </model-viewer></div><p class="viewer-caption">Demo asset: an abstract flower sculpture created to test orbit, zoom, lighting and material rendering. Replace it with your own exported .glb or .gltf file.</p></div>
+    <aside class="viewer-side"><span class="eyebrow">Interactive model viewer</span><h2>Orbit / zoom / inspect</h2><p>Use mouse drag or touch to rotate the model. Use the scroll wheel or pinch gesture to zoom in and out. The model uses separate materials for the petals, stem and base.</p>
+      <div class="viewer-controls"><button class="control-button" id="toggleRotation" type="button" aria-pressed="true">Disable auto-rotate</button><label for="zoomLevel">Camera field of view</label><input id="zoomLevel" type="range" min="20" max="55" value="30" step="1"><button class="control-button" id="resetView" type="button">Reset view</button><p class="viewer-status" id="viewerStatus" aria-live="polite">Waiting for the 3D model to load…</p></div></aside>
+  </div>
+  <article class="project-card reveal" style="margin-top:1.5rem;max-width:760px"><span class="project-number">3D / DEMO ASSET</span><h2>Abstract flower sculpture</h2><dl class="project-meta"><div><dt>Concept / purpose</dt><dd>Technical demonstration of a rotatable 3D model viewer. This is not presented as a finished portfolio project.</dd></div><div><dt>Tools and techniques</dt><dd>glTF Binary (.glb), PBR materials, mesh primitives, interactive model-viewer camera controls.</dd></div><div><dt>Work performed</dt><dd>Demo geometry and materials prepared to verify the 3D viewer. Replace this section's model and description with your own 3D project.</dd></div><div><dt>Author / contributors</dt><dd>Demo asset prepared for the website prototype; add the actual project author(s) after replacing it.</dd></div></dl></article>
+  <aside class="note-panel"><strong>Replace the demo model:</strong> export your own 3D project as <code>.glb</code> and save it as <code>assets/models/portfolio-model.glb</code>. Keep the filename or update the <code>src</code> on this page. Update the model's alt text and project details too.</aside>
+</section>
+</main>
+<footer class="site-footer">
+  <span class="copy">© 2026 Zhuldyz Tashbolat</span>
+  <nav class="footer-links" aria-label="Social links">
+    <a href="https://www.behance.net/48ed7a29" target="_blank" rel="noreferrer">Behance</a>
+    <a href="https://www.linkedin.com/in/zhuldyz-tashbolat-7602aa300/" target="_blank" rel="noreferrer">LinkedIn</a>
+    <a href="https://www.instagram.com/juzykim/" target="_blank" rel="noreferrer">Instagram</a>
+  </nav>
+</footer>
+<script src="assets/js/site.js" defer></script>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<script src="assets/js/viewer.js" defer></script>
+</body>
+</html>
