@@ -63,7 +63,8 @@
     return key === 'index' ? 'home' : key;
   }
 
-  function transitionKind(from, to) {
+  function transitionKind(from, to, hash = '') {
+    if (to === 'home' && hash === '#emotion-in-bloom') return 'bloom';
     if (from === 'home' && to === 'about') return 'about';
     if (from === 'about' && to === 'home') return 'home';
     if (from === 'about' && to === 'emotion-in-bloom') return 'bloom';
@@ -113,7 +114,7 @@
 
     const from = currentPage;
     const to = pageKey(url.pathname);
-    const kind = transitionKind(from, to);
+    const kind = transitionKind(from, to, url.hash);
     try {
       sessionStorage.setItem(transitionStorageKey, JSON.stringify({
         from,
