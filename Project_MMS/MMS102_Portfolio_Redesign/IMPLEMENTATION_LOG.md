@@ -30,3 +30,17 @@
 ## Next
 - Stage 3: pin a Three.js version compatible with the static GitHub Pages setup, implement the shared renderer lifecycle and create the first reference 3D scene.
 - Keep the current Canvas garden and all current page functions available as fallbacks while the new scene is being validated.
+
+
+## 2026-12-16 — Stage 3: first shared 3D foundation
+- Pinned Three.js to `0.187.0` and added an import map to the copied Home page only. The original Home page and other source files remain unchanged.
+- Added `assets/js/portfolio/core/scene-runtime.js`: dynamic dependency loading, WebGL error fallback, responsive sizing, visibility-aware rendering, reduced-motion handling, context-loss status, resource cleanup and observer fallbacks.
+- Added `assets/js/portfolio/models/blooming-tree.js`: a procedural sculptural tree with branches, foliage clusters, flowers and a thin orbital form, using only the approved five-color palette.
+- Added `assets/js/portfolio/scenes/home-scene.js` and mounted its host behind the existing Home content. Existing CSS artwork remains visible if WebGL is unavailable.
+- Appended scoped Home scene CSS and updated the stylesheet cache key; existing stylesheet rules were not rewritten.
+- Ran syntax checks on all three new JavaScript modules; all passed. GitHub tree and entry-point checks confirm the three modules, import map and scene host are present.
+- Browser visual QA has not yet been completed. The first 3D tree is currently a static model; its motion and interactions are intentionally postponed until the model/composition is reviewed.
+
+## Next
+- Stage 4: build the Loading and Home experience around this reference model: composition, transitions, restrained autonomous motion and pointer interaction.
+- Keep the current Canvas garden and every existing page function as fallbacks while the new scenes are validated.
