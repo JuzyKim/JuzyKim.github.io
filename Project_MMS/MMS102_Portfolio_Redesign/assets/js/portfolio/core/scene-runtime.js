@@ -64,6 +64,7 @@ export async function mountThreeScene(host, buildScene) {
   try {
     sceneParts = buildScene({ THREE, scene, camera, renderer, host, mobile }) || {};
   } catch (error) {
+    disposeScene(scene);
     renderer.dispose();
     renderer.domElement.remove();
     host.dataset.sceneStatus = "unavailable";
@@ -109,15 +110,25 @@ export async function mountThreeScene(host, buildScene) {
     schedule();
   }
 
-  const resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(host);
+  let resizeObserver = null;
+  let visibilityObserver = null;
+  const onWindowResize = () => resize();
 
-  const visibilityObserver = new IntersectionObserver((entries) => {
-    isVisible = Boolean(entries[0]?.isIntersecting);
-    if (isVisible) schedule();
-    else cancelAnimationFrame(frameId);
-  }, { threshold: 0.01 });
-  visibilityObserver.observe(host);
+  if ("ResizeObserver" in window) {
+    resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(host);
+  } else {
+    window.addEventListener("resize", onWindowResize);
+  }
+
+  if ("IntersectionObserver" in window) {
+    visibilityObserver = new IntersectionObserver((entries) => {
+      isVisible = Boolean(entries[0]?.isIntersecting);
+      if (isVisible) schedule();
+      else cancelAnimationFrame(frameId);
+    }, { threshold: 0.01 });
+    visibilityObserver.observe(host);
+  }
 
   const onPageVisibility = () => {
     isPageVisible = !document.hidden;
@@ -145,8 +156,9 @@ export async function mountThreeScene(host, buildScene) {
     if (isDisposed) return;
     isDisposed = true;
     cancelAnimationFrame(frameId);
-    resizeObserver.disconnect();
-    visibilityObserver.disconnect();
+    resizeObserver?.disconnect();
+    visibilityObserver?.disconnect();
+    window.removeEventListener("resize", onWindowResize);
     document.removeEventListener("visibilitychange", onPageVisibility);
     reducedMotion.removeEventListener?.("change", onMotionChange);
     renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
