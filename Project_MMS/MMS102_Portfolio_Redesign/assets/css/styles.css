@@ -736,3 +736,25 @@ body.s-about{
   .s-about .tool-object,.s-about .about-field{transition:none}
   .s-about .about-scene-host .portfolio-scene-canvas{opacity:.82}
 }
+
+
+/* Home invitation into the full About Me scene */
+.s-home .about-visit-link{
+  display:inline-flex;
+  align-items:center;
+  gap:.9rem;
+  margin-top:1.35rem;
+  padding:.65rem 0;
+  border-bottom:1px solid var(--yellow);
+  color:var(--yellow);
+  text-decoration:none;
+  font-size:10px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  transition:gap .22s ease,color .22s ease;
+}
+.s-home .about-visit-link:hover{gap:1.35rem;color:var(--lem)}
+.s-home .about-visit-link span{font-size:1.35rem;line-height:.7}
+@media(prefers-reduced-motion:reduce){
+  .s-home .about-visit-link{transition:none}
+}
