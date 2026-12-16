@@ -91,6 +91,8 @@ This is a target layout. Create a module only when the relevant stage is ready; 
 
 ## 4. Runtime principles
 
+Reference links: [Three.js installation guide](https://threejs.org/manual/pages/installation.html) · [Three.js npm releases](https://www.npmjs.com/package/three?activeTab=versions)
+
 ### Progressive enhancement
 1. HTML content and navigation remain usable without WebGL.
 2. Existing CSS and JavaScript behaviours continue to work while the new runtime is introduced.
@@ -99,8 +101,9 @@ This is a target layout. Create a module only when the relevant stage is ready; 
 5. A scene must clean up animation frames, event listeners, observers, geometries, materials, textures, and renderer resources when it is removed.
 
 ### Three.js integration
-- Use a single, pinned Three.js dependency version after compatibility testing.
-- Keep the project static-host friendly; no bundler is required unless a documented need appears.
+- Pin Three.js to **0.187.0** for the first implementation. The npm package version history identifies it as the current latest release in the 16 December 2026 audit; verify again before any future upgrade.
+- Load it through an import map from jsDelivr: `https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js`. The official Three.js installation guide documents import maps/CDN use for static sites and warns to load the core and addons from the same version and CDN.
+- Keep the project static-host friendly; no bundler is required for the current small module system. Reconsider npm + Vite only if the dependency graph grows enough to justify a build step.
 - Avoid duplicate renderers and duplicated Three.js copies across modules.
 - Use a common renderer/runtime and page-specific scene modules.
 - Keep shader code isolated by effect and provide a non-shader fallback.
