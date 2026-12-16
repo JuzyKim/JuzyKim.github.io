@@ -44,3 +44,23 @@
 ## Next
 - Stage 4: build the Loading and Home experience around this reference model: composition, transitions, restrained autonomous motion and pointer interaction.
 - Keep the current Canvas garden and every existing page function as fallbacks while the new scenes are validated.
+
+
+## 2026-12-16 — Stage 4: Loading + Home reference experience
+- Added a full-screen Loading overlay with an animated orbit motif, progress bar, live status text and an accessible Skip Intro action.
+- The Loading overlay is translucent so the tree's growth is faintly visible behind it; it closes when the scene reports ready, with a hard fallback timeout so loading cannot trap the visitor.
+- Added a reduced-motion path that completes the intro without autonomous movement, plus a no-JavaScript fallback that hides the overlay.
+- Animated the procedural Home tree in stages: branch growth, foliage emergence and flower opening. The camera eases forward into the composition.
+- Added three floating geometric accents on desktop (two on mobile); they float gently, respond to hover, can be dragged, and change among approved palette colors when clicked.
+- Added subtle pointer-driven camera parallax, tree tilt and a soft scene pulse on click.
+- Added the small “MOVE / DRAG / CLICK” interaction hint.
+- Extended reduced-motion handling to finish the tree composition and keep the scene static when the preference is enabled.
+- Updated the scoped Home styles only; the original site stylesheet, HTML files and cursor asset remain untouched.
+- Verified all four scene/loading JavaScript modules pass syntax checks, the import map/scene/loading modules are referenced, there are no duplicate IDs in Home markup, and CSS brace counts are balanced.
+- Confirmed the main branch head is still the safe-copy baseline commit; all redesign changes remain isolated to portfolio-redesign.
+- Visual QA on a live browser has not yet been performed; this remains an explicit verification task before the scene is considered finished.
+
+## Next
+- Review the Home scene visually in a real browser at desktop and mobile breakpoints.
+- Refine scale, depth, object positions and text overlap based on actual screenshots.
+- Then connect the shared transition system and proceed to the separate About scene while retaining the existing Canvas garden fallback.
