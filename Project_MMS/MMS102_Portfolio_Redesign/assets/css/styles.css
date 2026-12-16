@@ -950,3 +950,34 @@ body.s-about[data-about-scene="fallback"] .about-hero::before{
   .bloom-graphic-flower{width:58px;right:12%;bottom:9%}
 }
 @media(prefers-reduced-motion:reduce){.bloom-graphic{opacity:.12}}
+
+
+/* Emotion in Bloom — individual flower editing */
+.canvas-control-actions{align-items:center}
+.canvas-controls .bloom-edit-control{
+  min-width:2.7rem;
+  padding:.65rem .8rem;
+  border-color:rgba(245,243,206,.5);
+}
+.canvas-controls .bloom-edit-control:disabled{
+  opacity:.28;
+  cursor:not-allowed;
+  transform:none;
+}
+.canvas-controls .bloom-edit-control:not(:disabled):hover{
+  border-color:var(--yellow);
+  color:var(--yellow);
+}
+.canvas-frame .bloom-canvas{cursor:crosshair}
+.canvas-frame .bloom-canvas:focus-visible{
+  outline:2px solid var(--yellow);
+  outline-offset:-5px;
+}
+@media(max-width:760px){
+  .canvas-control-actions{gap:.45rem}
+  .canvas-controls .bloom-edit-control{min-width:2.4rem;padding:.62rem .65rem}
+}
+@media(max-width:520px){
+  .canvas-controls .bloom-export{flex:1 1 100%}
+  .canvas-controls .bloom-edit-control{flex:1}
+}

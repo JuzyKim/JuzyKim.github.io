@@ -8,6 +8,9 @@
   const caption = document.querySelector('#flowerCaption');
   const reset = document.querySelector('#resetBloom');
   const exportButton = document.querySelector('#exportBloom');
+  const smallerButton = document.querySelector('#bloomSmaller');
+  const largerButton = document.querySelector('#bloomLarger');
+  const deleteButton = document.querySelector('#bloomDelete');
   const STORAGE_KEY = 'zhuldyz:emotion-in-bloom:v1';
   const MAX_FLOWERS = 300;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,6 +18,8 @@
   const flowers = [];
   let width = 0, height = 0, dpr = 1, frame = 0;
   let pointer = { x: -1000, y: -1000, active: false };
+  let selectedIndex = -1;
+  let dragging = false;
 
   const palettes = [
     ['#f5f3ce', '#f5d84e', '#640011'],
@@ -73,6 +78,135 @@
       updateReadout();
     } catch (error) {
       try { window.localStorage.removeItem(STORAGE_KEY); } catch (storageError) {}
+    }
+  }
+
+
+  function syncSelectionUI() {
+    const hasSelection = selectedIndex >= 0 && selectedIndex < flowers.length;
+    if (smallerButton) smallerButton.disabled = !hasSelection;
+    if (largerButton) largerButton.disabled = !hasSelection;
+    if (deleteButton) deleteButton.disabled = !hasSelection;
+    if (hasSelection) {
+      caption.textContent = 'Selected ' + names[flowers[selectedIndex].type] + ' · drag to move';
+    } else {
+      selectedIndex = -1;
+      updateReadout();
+    }
+  }
+
+  function findFlowerAt(x, y) {
+    let found = -1;
+    let nearest = Infinity;
+    flowers.forEach((flower, index) => {
+      const distance = Math.hypot(flower.x * width - x, flower.y * height - y);
+      const hitArea = Math.max(34, flower.size * 1.8);
+      if (distance <= hitArea && distance < nearest) {
+        nearest = distance;
+        found = index;
+      }
+    });
+    return found;
+  }
+
+  function resizeSelectedFlower(factor) {
+    if (selectedIndex < 0 || !flowers[selectedIndex]) return;
+    const flower = flowers[selectedIndex];
+    flower.size = Math.max(12, Math.min(64, flower.size * factor));
+    saveGarden();
+    syncSelectionUI();
+    cancelAnimationFrame(frame);
+    draw(performance.now());
+  }
+
+  function deleteSelectedFlower() {
+    if (selectedIndex < 0 || !flowers[selectedIndex]) return;
+    flowers.splice(selectedIndex, 1);
+    selectedIndex = -1;
+    saveGarden();
+    syncSelectionUI();
+    cancelAnimationFrame(frame);
+    draw(performance.now());
+  }
+
+  function handlePointerDown(event) {
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const found = findFlowerAt(x, y);
+
+    if (found >= 0) {
+      selectedIndex = found;
+      dragging = true;
+      pointer = { x, y, active: true };
+      try { canvas.setPointerCapture(event.pointerId); } catch (error) {}
+      syncSelectionUI();
+      cancelAnimationFrame(frame);
+      draw(performance.now());
+      return;
+    }
+
+    selectedIndex = -1;
+    dragging = false;
+    syncSelectionUI();
+    addFlower(event);
+  }
+
+  function handlePointerMove(event) {
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    pointer = { x, y, active: true };
+
+    if (dragging && selectedIndex >= 0 && flowers[selectedIndex]) {
+      flowers[selectedIndex].x = Math.max(0, Math.min(1, x / rect.width));
+      flowers[selectedIndex].y = Math.max(0, Math.min(1, y / rect.height));
+      cancelAnimationFrame(frame);
+      draw(performance.now());
+    } else if (reduced) {
+      draw(performance.now());
+    }
+  }
+
+  function finishDragging() {
+    if (!dragging) return;
+    dragging = false;
+    saveGarden();
+    syncSelectionUI();
+    cancelAnimationFrame(frame);
+    draw(performance.now());
+  }
+
+  function handleCanvasKeydown(event) {
+    if (selectedIndex < 0 || !flowers[selectedIndex]) return;
+    const flower = flowers[selectedIndex];
+    const step = event.shiftKey ? .035 : .012;
+    let handled = true;
+
+    if (event.key === 'ArrowLeft') flower.x = Math.max(0, flower.x - step);
+    else if (event.key === 'ArrowRight') flower.x = Math.min(1, flower.x + step);
+    else if (event.key === 'ArrowUp') flower.y = Math.max(0, flower.y - step);
+    else if (event.key === 'ArrowDown') flower.y = Math.min(1, flower.y + step);
+    else if (event.key === '+' || event.key === '=') flower.size = Math.min(64, flower.size * 1.12);
+    else if (event.key === '-') flower.size = Math.max(12, flower.size * .88);
+    else if (event.key === 'Delete' || event.key === 'Backspace') {
+      event.preventDefault();
+      deleteSelectedFlower();
+      return;
+    } else if (event.key === 'Escape') {
+      selectedIndex = -1;
+      syncSelectionUI();
+      cancelAnimationFrame(frame);
+      draw(performance.now());
+      return;
+    } else handled = false;
+
+    if (handled) {
+      event.preventDefault();
+      saveGarden();
+      syncSelectionUI();
+      cancelAnimationFrame(frame);
+      draw(performance.now());
     }
   }
 
@@ -203,8 +337,8 @@
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
     }
 
-    flowers.forEach(f => {
-      if (pointer.active && !reduced) {
+    flowers.forEach((f, index) => {
+      if (pointer.active && !reduced && !dragging) {
         const px = f.x * width, py = f.y * height;
         const distance = Math.hypot(pointer.x - px, pointer.y - py);
         const influence = Math.max(0, 1 - distance / 170);
@@ -214,6 +348,22 @@
         ctx.restore();
       } else {
         drawFlower(f, now);
+      }
+
+      if (index === selectedIndex) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(f.x * width, f.y * height, f.size * 1.55, 0, Math.PI * 2);
+        ctx.setLineDash([4, 5]);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#f5d84e';
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(f.x * width, f.y * height, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#f5d84e';
+        ctx.fill();
+        ctx.restore();
       }
     });
 
@@ -245,20 +395,24 @@
     draw(performance.now());
   }
 
-  canvas.addEventListener('pointerdown', addFlower);
-  canvas.addEventListener('pointermove', event => {
-    const rect = canvas.getBoundingClientRect();
-    pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top, active: true };
-    if (reduced) draw(performance.now());
-  });
+  canvas.addEventListener('pointerdown', handlePointerDown);
+  canvas.addEventListener('pointermove', handlePointerMove);
+  canvas.addEventListener('pointerup', finishDragging);
+  canvas.addEventListener('pointercancel', finishDragging);
   canvas.addEventListener('pointerleave', () => {
-    pointer.active = false;
+    if (!dragging) pointer.active = false;
     if (reduced) draw(performance.now());
   });
+  canvas.addEventListener('keydown', handleCanvasKeydown);
+  if (smallerButton) smallerButton.addEventListener('click', () => resizeSelectedFlower(.88));
+  if (largerButton) largerButton.addEventListener('click', () => resizeSelectedFlower(1.14));
+  if (deleteButton) deleteButton.addEventListener('click', deleteSelectedFlower);
   reset.addEventListener('click', () => {
     flowers.length = 0;
+    selectedIndex = -1;
+    dragging = false;
     try { window.localStorage.removeItem(STORAGE_KEY); } catch (error) {}
-    updateReadout();
+    syncSelectionUI();
     cancelAnimationFrame(frame);
     draw(performance.now());
   });
@@ -267,6 +421,7 @@
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
   else window.addEventListener('resize', resize);
   loadGarden();
+  syncSelectionUI();
   resize();
   if (!reduced) frame = requestAnimationFrame(draw);
 })();

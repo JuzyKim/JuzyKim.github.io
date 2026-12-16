@@ -8,7 +8,7 @@
   <title>Portfolio — Zhuldyz Tashbolat</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="assets/css/styles.css?v=bloom-state-export-20261217-1">
+  <link rel="stylesheet" href="assets/css/styles.css?v=bloom-edit-controls-20261217-1">
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}
   </script>
@@ -73,8 +73,8 @@
 </section>
 <section class="canvas-section reveal" id="emotion-in-bloom" aria-labelledby="canvasTitle">
   <div class="canvas-heading"><div><span class="eyebrow">02 / Canvas 2D · Interactive garden</span><h2 class="d" id="canvasTitle">Emotion in bloom<span class="flower-mark" aria-hidden="true"></span></h2></div><p>Every click creates a new flower. Watch the garden grow, one different shape at a time. Move your pointer around the canvas to gently stir the blooms.</p></div>
-  <div class="canvas-frame"><img class="bloom-graphic bloom-graphic-grid" src="assets/images/objects/bloom-grid-cream.png" alt="" aria-hidden="true"><img class="bloom-graphic bloom-graphic-wave" src="assets/images/objects/bloom-wave-lines.png" alt="" aria-hidden="true"><img class="bloom-graphic bloom-graphic-flower" src="assets/images/objects/bloom-flower-cream.png" alt="" aria-hidden="true"><canvas class="bloom-canvas" id="bloomCanvas" aria-label="Interactive flower garden. Click or tap to add a different flower."></canvas><span class="garden-instruction">CLICK ANYWHERE TO BLOOM ✳</span><span class="garden-count"><strong id="flowerCount">00</strong> / FLOWERS</span></div>
-  <div class="canvas-controls"><div class="canvas-control-actions"><button class="control-button" id="resetBloom" type="button">Reset garden ↺</button><button class="control-button bloom-export" id="exportBloom" type="button">Export garden PNG ↗</button></div><span class="flower-caption" id="flowerCaption" aria-live="polite">Waiting for the first bloom…</span></div>
+  <div class="canvas-frame"><img class="bloom-graphic bloom-graphic-grid" src="assets/images/objects/bloom-grid-cream.png" alt="" aria-hidden="true"><img class="bloom-graphic bloom-graphic-wave" src="assets/images/objects/bloom-wave-lines.png" alt="" aria-hidden="true"><img class="bloom-graphic bloom-graphic-flower" src="assets/images/objects/bloom-flower-cream.png" alt="" aria-hidden="true"><canvas class="bloom-canvas" id="bloomCanvas" tabindex="0" aria-label="Interactive flower garden. Tap empty space to add a flower, select a flower to drag it, and use the controls to resize or remove it."></canvas><span class="garden-instruction">CLICK ANYWHERE TO BLOOM ✳</span><span class="garden-count"><strong id="flowerCount">00</strong> / FLOWERS</span></div>
+  <div class="canvas-controls"><div class="canvas-control-actions"><button class="control-button" id="resetBloom" type="button">Reset garden ↺</button><button class="control-button bloom-export" id="exportBloom" type="button">Export garden PNG ↗</button><button class="control-button bloom-edit-control" id="bloomSmaller" type="button" disabled aria-label="Make selected flower smaller">−</button><button class="control-button bloom-edit-control" id="bloomLarger" type="button" disabled aria-label="Make selected flower larger">+</button><button class="control-button bloom-edit-control" id="bloomDelete" type="button" disabled>Remove selected</button></div><span class="flower-caption" id="flowerCaption" aria-live="polite">Waiting for the first bloom…</span></div>
 </section>
 <section class="index-section reveal" aria-labelledby="workTitle">
   <div class="section-kicker"><span class="eyebrow">03 / Selected fields</span><h2 class="d" id="workTitle">Explore portfolio</h2></div>
@@ -97,7 +97,7 @@
   </nav>
 </footer>
 <script src="assets/js/site.js?v=about-complete-20261216-4" defer></script>
-<script src="assets/js/canvas-art.js?v=bloom-state-export-20261217-1" defer></script>
+<script src="assets/js/canvas-art.js?v=bloom-edit-controls-20261217-1" defer></script>
 <script type="module" src="assets/js/portfolio/scenes/home-scene.js"></script>
 <script type="module" src="assets/js/portfolio/scenes/home-loading.js"></script>
 <noscript><style>.portfolio-loader{display:none!important}</style></noscript>
