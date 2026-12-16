@@ -474,3 +474,18 @@ a:hover .flower-mark{transform:rotate(90deg)}
   .portfolio-loader,.loader-orbit,#skipLoading{transition:none;animation:none}
   .loader-progress span{animation:none;transform:scaleX(1)}
 }
+
+
+/* Small guidance for the Home scene's draggable 3D accents */
+.s-home .hero-interaction-hint{
+  color:var(--yellow);
+  opacity:.9;
+  font-size:9px;
+  letter-spacing:.16em;
+}
+@media(max-width:760px){
+  .s-home .hero-interaction-hint{order:3;width:100%;font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .s-home .hero-interaction-hint{opacity:1}
+}
