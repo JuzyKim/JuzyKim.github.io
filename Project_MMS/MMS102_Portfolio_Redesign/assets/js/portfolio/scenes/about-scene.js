@@ -10,7 +10,7 @@ if (host) {
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
     const startedAt = performance.now();
 
-    camera.position.set(mobile ? 0 : 0.15, 0.02, mobile ? 8.5 : 8.1);
+    camera.position.set(mobile ? 0 : 0.15, 0.02, mobile ? 9.6 : 9.1);
     camera.lookAt(0.65, 0.05, 0);
 
     scene.add(new THREE.HemisphereLight("#f5f3ce", "#460007", 2));
@@ -22,7 +22,41 @@ if (host) {
     scene.add(fill);
 
     const sculpture = createAboutSculpture(THREE, { mobile });
+    const targetFlowerScale = sculpture.userData.flower.scale.clone();
+    sculpture.userData.flower.scale.setScalar(0.08);
     scene.add(sculpture);
+
+    const petalMeshes = sculpture.userData.petalMeshes || [];
+    const leaves = sculpture.children.filter((child) => child.isMesh && child.geometry.type === "IcosahedronGeometry");
+    const leafTargets = leaves.map((leaf) => leaf.scale.clone());
+    leaves.forEach((leaf) => leaf.scale.setScalar(0.001));
+
+    function easeOut(value) {
+      const t = Math.max(0, Math.min(1, value));
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function applyEntrance(seconds) {
+      const flowerProgress = easeOut((seconds - 0.25) / 1.1);
+      const leavesProgress = easeOut((seconds - 0.72) / 0.9);
+      sculpture.userData.flower.scale.set(
+        targetFlowerScale.x * flowerProgress,
+        targetFlowerScale.y * flowerProgress,
+        targetFlowerScale.z * flowerProgress
+      );
+      petalMeshes.forEach((petal) => {
+        const petalProgress = easeOut((seconds - 0.8) / 1.1);
+        petal.scale.y = petal.userData.targetScaleY * petalProgress;
+      });
+      leaves.forEach((leaf, index) => {
+        const progress = easeOut((seconds - 0.85 - index * 0.08) / 0.8);
+        leaf.scale.set(
+          leafTargets[index].x * progress,
+          leafTargets[index].y * progress,
+          leafTargets[index].z * progress
+        );
+      });
+    }
 
     function onPointerMove(event) {
       if (!hero) return;
@@ -37,14 +71,21 @@ if (host) {
     hero?.addEventListener("pointermove", onPointerMove, { passive: true });
     hero?.addEventListener("pointerleave", onPointerLeave, { passive: true });
 
-    if (reducedMotion.matches) {
+    function finishForReducedMotion() {
+      if (!reducedMotion.matches) return;
+      applyEntrance(4);
       sculpture.rotation.set(0, 0, 0);
-      camera.position.z = mobile ? 8.5 : 8.1;
+      sculpture.position.y = 0.08;
+      camera.position.set(mobile ? 0 : 0.15, 0.02, mobile ? 8.5 : 8.1);
+      camera.lookAt(0.65, 0.05, 0);
     }
+    if (reducedMotion.matches) finishForReducedMotion();
+    reducedMotion.addEventListener?.("change", finishForReducedMotion);
 
     return {
       update(time) {
         const seconds = (time - startedAt) / 1000;
+        applyEntrance(seconds);
         pointer.x += (pointer.targetX - pointer.x) * 0.03;
         pointer.y += (pointer.targetY - pointer.y) * 0.03;
 
@@ -56,7 +97,9 @@ if (host) {
         sculpture.userData.flower.rotation.z = Math.sin(seconds * 0.4) * 0.035;
         sculpture.userData.orbitDots.forEach((dot) => {
           const phase = dot.userData.phase;
-          dot.position.y += Math.sin(seconds * 0.7 + phase) * 0.0008;
+          const base = dot.userData.basePosition;
+          dot.position.y = base.y + Math.sin(seconds * 0.7 + phase) * 0.09;
+          dot.position.x = base.x + Math.cos(seconds * 0.55 + phase) * 0.045;
         });
 
         camera.position.x += (0.15 + pointer.x * 0.14 - camera.position.x) * 0.025;
@@ -66,7 +109,13 @@ if (host) {
       dispose() {
         hero?.removeEventListener("pointermove", onPointerMove);
         hero?.removeEventListener("pointerleave", onPointerLeave);
+        reducedMotion.removeEventListener?.("change", finishForReducedMotion);
       }
     };
+  }).then((sceneApi) => {
+    document.body.dataset.aboutScene = sceneApi ? "ready" : "fallback";
+  }).catch((error) => {
+    console.warn("About scene initialisation failed.", error);
+    document.body.dataset.aboutScene = "fallback";
   });
 }
