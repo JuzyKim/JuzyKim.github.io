@@ -57,9 +57,10 @@
 
   const transitionStorageKey = 'portfolio:page-transition:v1';
 
-  function pageKey(pathname) {
+  function pageKey(pathname, hash = '') {
     const file = pathname.split('/').pop() || 'index.html';
     const key = file.replace('.html', '');
+    if (key === 'index' && hash === '#emotion-in-bloom') return 'emotion-in-bloom';
     return key === 'index' ? 'home' : key;
   }
 
@@ -67,13 +68,14 @@
     if (to === 'home' && hash === '#emotion-in-bloom') return 'bloom';
     if (from === 'home' && to === 'about') return 'about';
     if (from === 'about' && to === 'home') return 'home';
-    if (from === 'about' && to === 'emotion-in-bloom') return 'bloom';
+    if ((from === 'about' || from === 'home') && to === 'emotion-in-bloom') return 'bloom';
+    if (from === 'emotion-in-bloom' && to === 'about') return 'about';
     if (to === 'contact') return 'contact';
     if (from === 'emotion-in-bloom' && to === 'portfolio') return 'garden';
     return 'default';
   }
 
-  const currentPage = pageKey(window.location.pathname);
+  const currentPage = pageKey(window.location.pathname, window.location.hash);
   try {
     const pending = sessionStorage.getItem(transitionStorageKey);
     if (pending) {
@@ -113,7 +115,7 @@
     if (url.origin !== window.location.origin || !url.pathname.endsWith('.html') || url.pathname === window.location.pathname) return;
 
     const from = currentPage;
-    const to = pageKey(url.pathname);
+    const to = pageKey(url.pathname, url.hash);
     const kind = transitionKind(from, to, url.hash);
     try {
       sessionStorage.setItem(transitionStorageKey, JSON.stringify({
