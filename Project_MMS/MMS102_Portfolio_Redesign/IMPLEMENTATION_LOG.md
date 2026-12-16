@@ -64,3 +64,21 @@
 - Review the Home scene visually in a real browser at desktop and mobile breakpoints.
 - Refine scale, depth, object positions and text overlap based on actual screenshots.
 - Then connect the shared transition system and proceed to the separate About scene while retaining the existing Canvas garden fallback.
+
+## 2026-12-16 — Stage 5: standalone About Me and linked navigation
+- Added `about.html` as a standalone art-journal-style page, preserving the exact About paragraph already present on Home.
+- Added a dedicated procedural flower sculpture for the About hero: layered petals, central core, two orbital rings, leaf-like forms and floating accents in the approved palette.
+- Added staged flower opening and leaf appearance, gentle autonomous motion and pointer-driven camera/sculpture response.
+- Added reduced-motion handling and a CSS artwork fallback when WebGL cannot initialise.
+- Added the About route and Emotion in Bloom anchor to the shared menu on all eight pages; retained the six numbered portfolio categories (01–06).
+- Added a Home invitation link to the full About page; existing Home introduction remains in place.
+- Added session-based transition direction so Home → About and About → Home can animate across full-page navigation; Emotion in Bloom is now identified by its Home hash and gets the Bloom transition from any page.
+- Added a shared transition overlay to every page and aligned the cache-busting keys for the updated stylesheet and navigation script.
+- Verified all eight pages exist, every menu link targets an existing page or the existing `#emotion-in-bloom` anchor, and each page has exactly one transition overlay.
+- Verified syntax for the shared site script, shared scene runtime, both 3D model modules and all scene/loading modules.
+- Confirmed the flower cursor CSS still references the original SVG file; no cursor artwork was changed.
+- Browser-level visual QA remains outstanding; the branch has not been published to the existing GitHub Pages address.
+
+## Next
+- Perform actual browser QA of Home and About on desktop and mobile, then refine scale/positions/overlap from screenshots.
+- Continue into the standalone Emotion in Bloom scene with persistence and editing controls while preserving the current Canvas garden as fallback.
