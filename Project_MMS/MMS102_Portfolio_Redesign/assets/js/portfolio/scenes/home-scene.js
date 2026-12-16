@@ -65,12 +65,18 @@ if (host) {
     hero?.addEventListener("pointermove", onPointerMove, { passive: true });
     hero?.addEventListener("pointerleave", onPointerLeave, { passive: true });
 
-    if (reducedMotion.matches) {
+    const finishForReducedMotion = () => {
+      if (!reducedMotion.matches) return;
       applyGrowth(4);
       tree.scale.setScalar(baseScale);
-      camera.position.z = cameraEndZ;
+      camera.position.set(mobile ? 0.1 : 0.12, 0.05, cameraEndZ);
       camera.lookAt(cameraTarget);
-    }
+      tree.rotation.set(0, 0, 0);
+      tree.position.y = -0.06;
+    };
+
+    if (reducedMotion.matches) finishForReducedMotion();
+    reducedMotion.addEventListener?.("change", finishForReducedMotion);
 
     return {
       update(time) {
@@ -103,6 +109,7 @@ if (host) {
       dispose() {
         hero?.removeEventListener("pointermove", onPointerMove);
         hero?.removeEventListener("pointerleave", onPointerLeave);
+        reducedMotion.removeEventListener?.("change", finishForReducedMotion);
       }
     };
   }).then((sceneApi) => {
