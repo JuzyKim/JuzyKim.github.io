@@ -9,6 +9,7 @@ export function createAboutSculpture(THREE, { mobile = false } = {}) {
   const burgundy = new THREE.MeshStandardMaterial({ color: "#460007", roughness: 0.46 });
 
   const flower = new THREE.Group();
+  const petalMeshes = [];
   const petalGeometry = new THREE.SphereGeometry(0.32, mobile ? 10 : 16, mobile ? 8 : 12);
   const petalCount = mobile ? 7 : 10;
 
@@ -18,7 +19,10 @@ export function createAboutSculpture(THREE, { mobile = false } = {}) {
     petal.position.set(Math.cos(angle) * 0.57, Math.sin(angle) * 0.57, 0);
     petal.scale.set(0.82, 1.9, 0.48);
     petal.rotation.z = angle - Math.PI / 2;
+    petal.scale.y = 0.12;
+    petal.userData.targetScaleY = 1.9;
     flower.add(petal);
+    petalMeshes.push(petal);
   }
 
   const center = new THREE.Mesh(
@@ -76,6 +80,7 @@ export function createAboutSculpture(THREE, { mobile = false } = {}) {
       0.2 + index * 0.12
     );
     dot.userData.phase = index * 1.7;
+    dot.userData.basePosition = dot.position.clone();
     sculpture.add(dot);
     orbitDots.push(dot);
   });
@@ -85,6 +90,7 @@ export function createAboutSculpture(THREE, { mobile = false } = {}) {
   sculpture.userData.orbitA = orbitA;
   sculpture.userData.orbitB = orbitB;
   sculpture.userData.flower = flower;
+  sculpture.userData.petalMeshes = petalMeshes;
   sculpture.userData.orbitDots = orbitDots;
   return sculpture;
 }
