@@ -19,6 +19,14 @@
 - Recorded current limitations and architecture recommendations in `REDESIGN_ARCHITECTURE.md`.
 - Browser-level visual and cross-device QA has not yet been completed.
 
+## 2026-12-16 — Stage 2: architecture and technical preparation
+- Created `REDESIGN_ARCHITECTURE.md` with runtime layers, module boundaries, data flow, page-transition strategy, persistence rules, sound policy and verification requirements.
+- Created `ASSET_CONTENT_AUDIT.md` documenting existing media, missing local references, current page content and behaviours to preserve.
+- Confirmed 30 files are present in the redesign directory (28 copied source files plus two planning documents at the time of inventory; the audit document is the third planning document added by this entry).
+- Confirmed missing references: three MP4 videos, three MP3 audio tracks, and eight branding JPG images. These remain placeholders until the real assets are supplied.
+- Confirmed the flower cursor SVG and the copied core files remain unchanged from the safe-copy baseline.
+- Created and verified the isolated `portfolio-redesign` branch; all further work targets this branch.
+
 ## Next
-- Stage 2: complete dependency, asset and page-content inventory.
-- Stage 3: shared 3D runtime and first reference scene, after confirming the static-host dependency strategy.
+- Stage 3: pin a Three.js version compatible with the static GitHub Pages setup, implement the shared renderer lifecycle and create the first reference 3D scene.
+- Keep the current Canvas garden and all current page functions available as fallbacks while the new scene is being validated.
