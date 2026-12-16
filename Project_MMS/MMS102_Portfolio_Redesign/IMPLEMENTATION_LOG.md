@@ -82,3 +82,15 @@
 ## Next
 - Perform actual browser QA of Home and About on desktop and mobile, then refine scale/positions/overlap from screenshots.
 - Continue into the standalone Emotion in Bloom scene with persistence and editing controls while preserving the current Canvas garden as fallback.
+
+
+## Stage 6 — Emotion in Bloom 3D garden
+- Created dedicated `emotion-in-bloom.html` with a full scene host and shared portfolio navigation.
+- Added procedural 3D flowers, soil planting, pointer dragging, selection, resizing and deletion.
+- Added day/night lighting, wind-driven flower-head sway and drifting particles.
+- Added optional original synthesized sound effects; sound starts disabled and only activates after user interaction.
+- Added PNG export and enabled preserved WebGL drawing buffer only for this scene.
+- Shared the versioned `zhuldyz:emotion-in-bloom:v1` garden data format between the Home 2D garden and the dedicated 3D garden.
+- Corrected Reset behavior: the dedicated garden now remains empty after reset, including after reload.
+- Added a Home CTA and routed Bloom navigation entries on all existing portfolio pages to the dedicated scene.
+- Checks: JavaScript syntax checked for the new scene module; repository structure and branch updates verified. Live browser visual QA is still pending.

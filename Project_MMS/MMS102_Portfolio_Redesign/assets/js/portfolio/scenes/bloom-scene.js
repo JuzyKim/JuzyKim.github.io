@@ -237,11 +237,13 @@ if (host) {
     }
 
     function loadGarden() {
+      let hasStoredGarden = false;
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const state = JSON.parse(raw);
           if (state?.version === 1 && Array.isArray(state.flowers)) {
+            hasStoredGarden = true;
             state.flowers.slice(0, MAX_FLOWERS).forEach(item => {
               if (!Number.isFinite(item.x) || !Number.isFinite(item.y)) return;
               createFlower(
@@ -258,7 +260,8 @@ if (host) {
       } catch (error) {
         try { window.localStorage.removeItem(STORAGE_KEY); } catch (storageError) {}
       }
-      if (!flowers.length) {
+
+      if (!hasStoredGarden) {
         createFlower(-2.8, -0.8, 0, 1.15, 0, 0.4);
         createFlower(-1.5, 0.9, 2, 0.9, 0.2, 1.3);
         createFlower(0.1, -1.1, 4, 1.28, 0.4, 2.2);
@@ -381,8 +384,8 @@ if (host) {
       });
       flowers.length = 0;
       setSelection(null);
-      window.localStorage.removeItem(STORAGE_KEY);
-      loadGarden();
+      saveGarden();
+      if (status) status.textContent = "EMPTY GARDEN / READY TO GROW";
     }
 
     function setDayMode(isDay) {
