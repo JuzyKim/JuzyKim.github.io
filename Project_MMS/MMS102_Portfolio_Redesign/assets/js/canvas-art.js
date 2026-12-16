@@ -7,6 +7,9 @@
   const count = document.querySelector('#flowerCount');
   const caption = document.querySelector('#flowerCaption');
   const reset = document.querySelector('#resetBloom');
+  const exportButton = document.querySelector('#exportBloom');
+  const STORAGE_KEY = 'zhuldyz:emotion-in-bloom:v1';
+  const MAX_FLOWERS = 300;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const names = ['Daisy', 'Bloom', 'Star Flower', 'Layered Bloom', 'Sunflower', 'Wildflower'];
   const flowers = [];
@@ -14,13 +17,79 @@
   let pointer = { x: -1000, y: -1000, active: false };
 
   const palettes = [
-    ['#f5f3ce', '#e5dca5', '#e8b94f'],
-    ['#d9878d', '#f0b5a5', '#7b1e2b'],
-    ['#f5d56d', '#e8a947', '#5b5e28'],
-    ['#e8d5bd', '#c5a7a0', '#640011'],
-    ['#e6ad3e', '#f3d47c', '#70401f'],
-    ['#b6b783', '#d8c2a4', '#640011']
+    ['#f5f3ce', '#f5d84e', '#640011'],
+    ['#640011', '#f5f3ce', '#f5d84e'],
+    ['#f5d84e', '#f5f3ce', '#5b5e28'],
+    ['#f5f3ce', '#640011', '#5b5e28'],
+    ['#f5d84e', '#640011', '#460007'],
+    ['#5b5e28', '#f5f3ce', '#640011']
   ];
+
+
+  function updateReadout() {
+    count.textContent = String(flowers.length).padStart(2, '0');
+    if (!flowers.length) {
+      caption.textContent = 'Waiting for the first bloom…';
+      return;
+    }
+    const latest = flowers[flowers.length - 1];
+    caption.textContent = names[latest.type] + ' · ' + String(flowers.length).padStart(2, '0') + ' BLOOMS';
+  }
+
+  function saveGarden() {
+    try {
+      const state = {
+        version: 1,
+        flowers: flowers.slice(-MAX_FLOWERS).map(({ x, y, type, size, rotation, seed }) => ({
+          x, y, type, size, rotation, seed
+        }))
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+      caption.textContent = 'Garden is visible · browser storage unavailable';
+    }
+  }
+
+  function loadGarden() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const state = JSON.parse(raw);
+      if (!state || state.version !== 1 || !Array.isArray(state.flowers)) return;
+
+      state.flowers.slice(-MAX_FLOWERS).forEach(item => {
+        if (!item || !Number.isFinite(item.x) || !Number.isFinite(item.y)) return;
+        const type = Number.isInteger(item.type) ? Math.max(0, Math.min(names.length - 1, item.type)) : 0;
+        flowers.push({
+          x: Math.max(0, Math.min(1, item.x)),
+          y: Math.max(0, Math.min(1, item.y)),
+          type,
+          size: Number.isFinite(item.size) ? Math.max(12, Math.min(64, item.size)) : 24,
+          rotation: Number.isFinite(item.rotation) ? item.rotation : 0,
+          seed: Number.isFinite(item.seed) ? item.seed : 0,
+          born: performance.now() - 900
+        });
+      });
+      updateReadout();
+    } catch (error) {
+      try { window.localStorage.removeItem(STORAGE_KEY); } catch (storageError) {}
+    }
+  }
+
+  function exportGarden() {
+    const download = blob => {
+      const url = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'emotion-in-bloom.png';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      if (blob) window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    if (canvas.toBlob) canvas.toBlob(download, 'image/png');
+    else download(null);
+  }
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -57,13 +126,13 @@
   function drawStem(f, sway) {
     ctx.save();
     ctx.rotate(sway);
-    ctx.strokeStyle = '#858653';
+    ctx.strokeStyle = '#5b5e28';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, 7);
     ctx.quadraticCurveTo(-5, f.size * 1.25, Math.sin(f.seed) * 9, f.size * 2.35);
     ctx.stroke();
-    ctx.fillStyle = '#858653';
+    ctx.fillStyle = '#5b5e28';
     ctx.beginPath();
     ctx.ellipse(-9, f.size * 1.35, 10, 4, -.5, 0, Math.PI * 2);
     ctx.ellipse(9, f.size * 1.8, 9, 4, .5, 0, Math.PI * 2);
@@ -106,7 +175,7 @@
     ctx.fillStyle = palette[2];
     ctx.fill();
     if (type === 4) {
-      ctx.fillStyle = '#70401f';
+      ctx.fillStyle = '#460007';
       for (let i = 0; i < 9; i++) {
         const a = i * Math.PI * 2 / 9;
         ctx.beginPath();
@@ -169,8 +238,9 @@
       seed: Math.random() * Math.PI * 2,
       born: performance.now()
     });
-    count.textContent = String(flowers.length).padStart(2, '0');
-    caption.textContent = names[type] + ' · ' + String(flowers.length).padStart(2, '0');
+    if (flowers.length > MAX_FLOWERS) flowers.shift();
+    updateReadout();
+    saveGarden();
     cancelAnimationFrame(frame);
     draw(performance.now());
   }
@@ -187,14 +257,16 @@
   });
   reset.addEventListener('click', () => {
     flowers.length = 0;
-    count.textContent = '00';
-    caption.textContent = 'Waiting for the first bloom…';
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch (error) {}
+    updateReadout();
     cancelAnimationFrame(frame);
     draw(performance.now());
   });
+  if (exportButton) exportButton.addEventListener('click', exportGarden);
 
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
   else window.addEventListener('resize', resize);
+  loadGarden();
   resize();
   if (!reduced) frame = requestAnimationFrame(draw);
 })();
