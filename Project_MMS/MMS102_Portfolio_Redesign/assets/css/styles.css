@@ -336,7 +336,9 @@ a:hover .flower-mark{transform:rotate(90deg)}
   gap:1.4rem;
   padding:clamp(1.2rem,4vw,3.2rem);
   overflow:hidden;
-  background:var(--bord);
+  background:rgba(70,0,7,.84);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
   color:var(--lem);
   opacity:1;
   visibility:visible;
@@ -455,7 +457,7 @@ a:hover .flower-mark{transform:rotate(90deg)}
 @keyframes loader-progress-fill{to{transform:scaleX(1)}}
 @keyframes loader-orbit-turn{to{rotate:360deg}}
 @media(max-width:760px){
-  .portfolio-loader{padding:calc(1.1rem + env(safe-area-inset-top,0px)) 1.2rem calc(1.2rem + env(safe-area-inset-bottom,0px))}
+  .portfolio-loader{padding:calc(1.1rem + env(safe-area-inset-top,0px)) 1.2rem calc(1.2rem + env(safe-area-inset-bottom,0px));background:rgba(70,0,7,.9)}
   .loader-top{font-size:8px}
   .loader-top span:last-child{max-width:45%}
   .loader-title{font-size:clamp(3.9rem,15vw,7.5rem)}
