@@ -55,16 +55,88 @@
     revealItems.forEach(item => item.classList.add('is-visible'));
   }
 
+  const transitionStorageKey = 'portfolio:page-transition:v1';
+
+  function pageKey(pathname, hash = '') {
+    const file = pathname.split('/').pop() || 'index.html';
+    const key = file.replace('.html', '');
+    if (key === 'index' && hash === '#emotion-in-bloom') return 'emotion-in-bloom';
+    return key === 'index' ? 'home' : key;
+  }
+
+  function transitionKind(from, to, hash = '') {
+    if (to === 'home' && hash === '#emotion-in-bloom') return 'bloom';
+    if (from === 'home' && to === 'about') return 'about';
+    if (from === 'about' && to === 'home') return 'home';
+    if (to === 'emotion-in-bloom') return 'bloom';
+    if (from === 'emotion-in-bloom' && to === 'about') return 'about';
+    if (to === 'contact') return 'contact';
+    if (from === 'emotion-in-bloom' && to === 'portfolio') return 'garden';
+    return 'default';
+  }
+
+  const currentPage = pageKey(window.location.pathname, window.location.hash);
+  try {
+    const pending = sessionStorage.getItem(transitionStorageKey);
+    if (pending) {
+      sessionStorage.removeItem(transitionStorageKey);
+      const transition = JSON.parse(pending);
+      const isFresh = Date.now() - transition.time < 10000;
+      if (isFresh && transition.to === currentPage && !reduceMotion) {
+        document.body.dataset.transitionFrom = transition.from;
+        document.body.dataset.transitionTo = transition.to;
+        document.body.dataset.transitionKind = transition.kind || 'default';
+        document.body.classList.add('page-entering');
+        const incoming = document.querySelector('.page-transition');
+        if (incoming) incoming.dataset.transitionKind = transition.kind || 'default';
+        window.requestAnimationFrame(() => {
+          if (incoming) incoming.classList.add('is-entering');
+        });
+        window.setTimeout(() => {
+          document.body.classList.remove('page-entering');
+          delete document.body.dataset.transitionFrom;
+          delete document.body.dataset.transitionTo;
+          delete document.body.dataset.transitionKind;
+          if (incoming) {
+            incoming.classList.remove('is-entering');
+            delete incoming.dataset.transitionKind;
+          }
+        }, 820);
+      }
+    }
+  } catch (error) {
+    console.warn('Page transition state could not be restored.', error);
+  }
+
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
-    if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === '_blank') return;
     const url = new URL(link.href, window.location.href);
     if (url.origin !== window.location.origin || !url.pathname.endsWith('.html') || url.pathname === window.location.pathname) return;
+
+    const from = currentPage;
+    const to = pageKey(url.pathname, url.hash);
+    const kind = transitionKind(from, to, url.hash);
+    try {
+      sessionStorage.setItem(transitionStorageKey, JSON.stringify({
+        from,
+        to,
+        kind,
+        time: Date.now()
+      }));
+    } catch (error) {
+      // Navigation still works when session storage is unavailable.
+    }
+
     event.preventDefault();
     const overlay = document.querySelector('.page-transition');
-    if (!overlay || reduceMotion) { window.location.href = url.href; return; }
+    if (!overlay || reduceMotion) {
+      window.location.href = url.href;
+      return;
+    }
+    overlay.dataset.transitionKind = kind;
     overlay.classList.add('is-active');
-    window.setTimeout(() => { window.location.href = url.href; }, 250);
+    window.setTimeout(() => { window.location.href = url.href; }, 500);
   });
 
   // Custom flower cursor for mouse and trackpad users.
