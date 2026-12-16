@@ -886,3 +886,45 @@ body.s-about{
   .s-about .about-next-link::before,
   .s-about .about-next-flower{transition:none}
 }
+
+
+/* Static fallback artwork for browsers without a usable WebGL context */
+body.s-about[data-about-scene="fallback"] .about-hero::after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  top:18%;
+  right:5%;
+  width:clamp(210px,35vw,500px);
+  aspect-ratio:1;
+  border:1px solid rgba(245,216,78,.7);
+  border-radius:50%;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 50%,var(--cher) 0 12%,transparent 12.5%),
+    radial-gradient(circle at 50% 50%,var(--yellow) 0 20%,transparent 20.5%),
+    radial-gradient(ellipse at 50% 50%,transparent 0 43%,rgba(245,243,206,.72) 43.3% 43.7%,transparent 44%),
+    radial-gradient(circle at 38% 38%,var(--olive) 0 32%,transparent 32.5%);
+  box-shadow:inset 0 0 0 18px rgba(245,243,206,.025),0 0 0 18px rgba(245,216,78,.04);
+}
+body.s-about[data-about-scene="fallback"] .about-hero::before{
+  content:"ORGANIC FORM / DIGITAL STUDY";
+  position:absolute;
+  z-index:1;
+  top:23%;
+  right:2%;
+  color:var(--yellow);
+  writing-mode:vertical-rl;
+  font:700 8px/1 var(--sans);
+  letter-spacing:.2em;
+  pointer-events:none;
+}
+@media(max-width:760px){
+  body.s-about[data-about-scene="fallback"] .about-hero::after{
+    top:25%;
+    right:2%;
+    width:58vw;
+    opacity:.7;
+  }
+  body.s-about[data-about-scene="fallback"] .about-hero::before{display:none}
+}
