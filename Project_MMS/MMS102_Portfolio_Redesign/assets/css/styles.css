@@ -981,3 +981,69 @@ body.s-about[data-about-scene="fallback"] .about-hero::before{
   .canvas-controls .bloom-export{flex:1 1 100%}
   .canvas-controls .bloom-edit-control{flex:1}
 }
+
+
+/* Emotion in Bloom — dedicated 3D garden scene */
+body.s-bloom{
+  background:var(--bord);
+  color:var(--lem);
+  --ink:var(--lem);
+  --paper:var(--bord);
+  --line:rgba(245,243,206,.28);
+}
+.s-bloom .bar{background:var(--bord);color:var(--lem)}
+.bloom-experience{min-height:calc(100vh - 68px);padding:clamp(1.2rem,3vw,2.6rem)}
+.bloom-world{max-width:1600px;margin:0 auto}
+.bloom-world-top{display:flex;justify-content:space-between;align-items:end;gap:2rem;margin-bottom:1.2rem}
+.bloom-world-top h1{font-size:clamp(4rem,12vw,10rem);margin:.65rem 0 0;line-height:.76}
+.bloom-world-top h1 em{color:var(--yellow);font-style:normal}
+.bloom-world-top .flower-mark{color:var(--yellow);width:.42em;height:.42em}
+.bloom-world-intro{max-width:26rem;margin:0 0 .4rem;font-size:clamp(12px,1.15vw,14px)}
+.bloom-stage-wrap{position:relative;border:1px solid rgba(245,243,206,.38);background:var(--olive);overflow:hidden}
+.bloom-stage{
+  position:relative;
+  min-height:clamp(420px,62vh,760px);
+  height:clamp(420px,62vh,760px);
+  overflow:hidden;
+  touch-action:none;
+  background:radial-gradient(ellipse at 48% 34%,rgba(245,216,78,.13),transparent 48%),var(--olive);
+}
+.bloom-stage .portfolio-scene-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:1}
+.bloom-stage-decoration{position:absolute;inset:0;z-index:2;pointer-events:none}
+.bloom-stage-decoration img{position:absolute;display:block;height:auto;object-fit:contain;opacity:.23}
+.bloom-stage-decoration img:nth-child(1){width:clamp(80px,10vw,140px);left:2.5%;top:5%;transform:rotate(-13deg)}
+.bloom-stage-decoration img:nth-child(2){width:clamp(35px,4vw,58px);right:5%;top:13%;opacity:.55}
+.bloom-stage-decoration img:nth-child(3){width:clamp(65px,8vw,110px);right:3%;bottom:5%;opacity:.24}
+.bloom-stage-meta{position:absolute;z-index:4;left:1rem;right:1rem;bottom:.8rem;display:flex;justify-content:space-between;gap:1rem;pointer-events:none;color:var(--lem);font-size:8px;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.bloom-toolbar{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;padding:1rem 0;border-bottom:1px solid var(--line)}
+.bloom-tool-group{display:flex;gap:.55rem;flex-wrap:wrap}
+.bloom-tool-group .control-button{min-height:42px;padding:.65rem .85rem}
+.bloom-tool-group .control-button:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.bloom-tool-primary{background:var(--yellow);border-color:var(--yellow);color:var(--bord)}
+.bloom-tool-primary:hover{background:var(--lem);border-color:var(--lem);color:var(--bord)}
+.bloom-tool-export{border-color:var(--yellow);color:var(--yellow)}
+.bloom-tool-export:hover{background:var(--yellow);color:var(--bord)}
+.bloom-bottom-note{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-top:.7rem;color:var(--yellow);font-size:8px;letter-spacing:.13em}
+.s-bloom .site-footer{margin-top:0}
+@media(max-width:850px){
+  .bloom-world-top{align-items:start;flex-direction:column;gap:1rem}
+  .bloom-world-intro{max-width:40rem}
+  .bloom-toolbar{align-items:stretch}
+  .bloom-tool-group{width:100%}
+  .bloom-tool-group .control-button{flex:1}
+  .bloom-tool-settings .control-button{flex:1 1 30%}
+}
+@media(max-width:520px){
+  .bloom-experience{padding:1rem}
+  .bloom-world-top h1{font-size:clamp(3.8rem,18vw,6rem)}
+  .bloom-stage{height:58vh;min-height:390px}
+  .bloom-stage-meta{left:.6rem;right:.6rem;bottom:.55rem;font-size:7px}
+  .bloom-stage-meta span:nth-child(2){display:none}
+  .bloom-tool-group{gap:.4rem}
+  .bloom-tool-group .control-button{font-size:8px;padding:.6rem .5rem;letter-spacing:.06em}
+  .bloom-tool-settings .control-button{flex:1 1 42%}
+  .bloom-bottom-note{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .bloom-stage-decoration img{opacity:.14}
+}

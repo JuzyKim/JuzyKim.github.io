@@ -40,7 +40,8 @@ export async function mountThreeScene(host, buildScene) {
     renderer = new THREE.WebGLRenderer({
       alpha: true,
       antialias: !window.matchMedia("(max-width: 760px)").matches,
-      powerPreference: "high-performance"
+      powerPreference: "high-performance",
+      preserveDrawingBuffer: host.dataset.preserveDrawingBuffer === "true"
     });
   } catch (error) {
     host.dataset.sceneStatus = "unavailable";
