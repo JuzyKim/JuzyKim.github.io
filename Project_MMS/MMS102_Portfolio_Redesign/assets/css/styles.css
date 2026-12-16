@@ -298,3 +298,29 @@ a:hover .flower-mark{transform:rotate(90deg)}
   .s-home .hero-index{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){.s-home .hero::after{animation:none}}
+
+
+/* Shared 3D scene host — the existing CSS artwork remains the graceful fallback */
+.s-home .home-scene-host{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  pointer-events:none;
+}
+.s-home .home-scene-host .portfolio-scene-canvas{
+  display:block;
+  width:100%;
+  height:100%;
+  opacity:.96;
+}
+.s-home .home-scene-host[data-scene-status="unavailable"],
+.s-home .home-scene-host[data-scene-status="context-lost"]{
+  visibility:hidden;
+}
+@media(max-width:760px){
+  .s-home .home-scene-host .portfolio-scene-canvas{opacity:.72}
+}
+@media(prefers-reduced-motion:reduce){
+  .s-home .home-scene-host .portfolio-scene-canvas{opacity:.82}
+}
