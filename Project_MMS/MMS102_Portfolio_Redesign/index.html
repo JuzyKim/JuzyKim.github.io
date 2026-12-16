@@ -15,6 +15,19 @@
 </head>
 <body class="s-home">
 <div class="page-transition" aria-hidden="true"></div>
+<div class="portfolio-loader" id="portfolioLoader" role="status" aria-live="polite">
+  <div class="loader-top"><span>ZHULDYZ TASHBOLAT</span><span>INDEPENDENT VISUAL DESIGNER / 2026</span></div>
+  <div class="loader-orbit" aria-hidden="true"><span></span><i></i></div>
+  <div class="loader-center">
+    <span class="loader-eyebrow">A PERSONAL DIGITAL GARDEN</span>
+    <p class="loader-title d">GROWING<br><em>A VISUAL WORLD</em></p>
+  </div>
+  <div class="loader-bottom">
+    <div class="loader-progress"><span></span></div>
+    <span id="loaderStatus">GATHERING SHAPES AND COLOURS</span>
+    <button id="skipLoading" type="button">SKIP INTRO ↗</button>
+  </div>
+</div>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="bar">
   <button class="menu-toggle" id="menuToggle" type="button" aria-controls="siteMenu" aria-expanded="false"><span>Menu</span><span class="menu-icon" aria-hidden="true"><i></i><i></i></span></button>
@@ -75,5 +88,7 @@
 <script src="assets/js/site.js?v=flower-live-fix-20261214-1855" defer></script>
 <script src="assets/js/canvas-art.js" defer></script>
 <script type="module" src="assets/js/portfolio/scenes/home-scene.js"></script>
+<script type="module" src="assets/js/portfolio/scenes/home-loading.js"></script>
+<noscript><style>.portfolio-loader{display:none!important}</style></noscript>
 </body>
 </html>
