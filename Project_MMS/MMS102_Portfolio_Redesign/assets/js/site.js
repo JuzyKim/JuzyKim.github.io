@@ -68,7 +68,7 @@
     if (to === 'home' && hash === '#emotion-in-bloom') return 'bloom';
     if (from === 'home' && to === 'about') return 'about';
     if (from === 'about' && to === 'home') return 'home';
-    if ((from === 'about' || from === 'home') && to === 'emotion-in-bloom') return 'bloom';
+    if (to === 'emotion-in-bloom') return 'bloom';
     if (from === 'emotion-in-bloom' && to === 'about') return 'about';
     if (to === 'contact') return 'contact';
     if (from === 'emotion-in-bloom' && to === 'portfolio') return 'garden';
