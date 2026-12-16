@@ -758,3 +758,131 @@ body.s-about{
 @media(prefers-reduced-motion:reduce){
   .s-home .about-visit-link{transition:none}
 }
+
+
+/* Shared navigation hierarchy */
+.menu-category{
+  display:block;
+  margin:.8rem 0 .35rem;
+  padding-top:.7rem;
+  border-top:1px solid rgba(245,216,78,.45);
+  color:var(--yellow);
+  font:700 9px/1.4 var(--sans);
+  letter-spacing:.2em;
+  text-transform:uppercase;
+}
+.menu-category + a{margin-top:.05rem}
+
+/* About Me to Emotion in Bloom scene bridge */
+.s-about .about-next-scene{
+  padding:0 clamp(1.2rem,4vw,3.5rem) clamp(2rem,5vw,4rem);
+}
+.s-about .about-next-meta{
+  display:flex;
+  justify-content:space-between;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding:0 0 1rem;
+  color:var(--yellow);
+  border-bottom:1px solid var(--line);
+  font-size:9px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+}
+.s-about .about-next-link{
+  position:relative;
+  min-height:clamp(300px,48vw,590px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:2rem;
+  margin-top:1rem;
+  padding:clamp(1.2rem,4vw,3.5rem);
+  overflow:hidden;
+  border:1px solid rgba(245,216,78,.55);
+  background:var(--bord);
+  color:var(--lem);
+  text-decoration:none;
+  isolation:isolate;
+}
+.s-about .about-next-link::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:clamp(230px,42vw,540px);
+  aspect-ratio:1;
+  right:clamp(-4rem,4vw,3rem);
+  top:50%;
+  border:1px solid rgba(245,216,78,.55);
+  border-radius:50%;
+  transform:translateY(-50%);
+  transition:transform .7s cubic-bezier(.2,.8,.2,1),border-color .4s ease;
+  box-shadow:0 0 0 22px rgba(245,216,78,.035),0 0 0 56px rgba(245,243,206,.025);
+}
+.s-about .about-next-link:hover::before{
+  transform:translateY(-50%) scale(1.08) rotate(18deg);
+  border-color:var(--yellow);
+}
+.s-about .about-next-copy{position:relative;z-index:2;max-width:65%}
+.s-about .about-next-copy h2{
+  margin:.9rem 0 1rem;
+  font:400 clamp(3.8rem,11vw,10rem)/.78 var(--display);
+  letter-spacing:-.04em;
+  text-transform:uppercase;
+}
+.s-about .about-next-copy h2 span{color:var(--yellow)}
+.s-about .about-next-copy p{
+  max-width:23rem;
+  margin:0 0 1.6rem;
+  font-size:clamp(12px,1.2vw,14px);
+}
+.s-about .about-next-copy strong{
+  display:inline-flex;
+  align-items:center;
+  gap:1rem;
+  padding-bottom:.55rem;
+  border-bottom:1px solid var(--yellow);
+  color:var(--yellow);
+  font-size:10px;
+  letter-spacing:.16em;
+}
+.s-about .about-next-copy strong span{font-size:1.4rem}
+.s-about .about-next-flower{
+  position:absolute;
+  right:clamp(2rem,10vw,9rem);
+  top:50%;
+  width:clamp(150px,26vw,330px);
+  aspect-ratio:1;
+  transform:translateY(-50%);
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse 16% 34% at 50% 16%,var(--yellow) 0 66%,transparent 70%),
+    radial-gradient(ellipse 16% 34% at 50% 84%,var(--yellow) 0 66%,transparent 70%),
+    radial-gradient(ellipse 16% 34% at 16% 50%,var(--yellow) 0 66%,transparent 70%),
+    radial-gradient(ellipse 16% 34% at 84% 50%,var(--yellow) 0 66%,transparent 70%),
+    radial-gradient(ellipse 16% 34% at 26% 26%,var(--lem) 0 64%,transparent 70%),
+    radial-gradient(ellipse 16% 34% at 74% 26%,var(--lem) 0 64%,transparent 70%),
+    radial-gradient(ellipse 16% 34% at 26% 74%,var(--lem) 0 64%,transparent 70%),
+    radial-gradient(ellipse 16% 34% at 74% 74%,var(--lem) 0 64%,transparent 70%),
+    radial-gradient(circle at center,var(--cher) 0 15%,var(--olive) 16% 22%,transparent 23%);
+  filter:drop-shadow(0 0 30px rgba(245,216,78,.12));
+  transition:transform .7s cubic-bezier(.2,.8,.2,1),filter .7s ease;
+}
+.s-about .about-next-link:hover .about-next-flower{
+  transform:translateY(-50%) rotate(22deg) scale(1.08);
+  filter:drop-shadow(0 0 48px rgba(245,216,78,.3));
+}
+@media(max-width:760px){
+  .s-about .about-next-link{min-height:390px;align-items:flex-start}
+  .s-about .about-next-copy{max-width:100%}
+  .s-about .about-next-flower{width:clamp(135px,39vw,220px);right:-1rem;top:auto;bottom:-2rem;transform:none;opacity:.62}
+  .s-about .about-next-link:hover .about-next-flower{transform:rotate(22deg) scale(1.05)}
+}
+@media(max-width:420px){
+  .s-about .about-next-copy h2{font-size:clamp(3.2rem,15vw,4.5rem)}
+  .s-about .about-next-meta{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .s-about .about-next-link::before,
+  .s-about .about-next-flower{transition:none}
+}
