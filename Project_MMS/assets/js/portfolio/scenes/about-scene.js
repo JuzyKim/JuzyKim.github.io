@@ -1,5 +1,5 @@
 import { mountThreeScene } from "../core/scene-runtime.js";
-import { createAboutSculpture } from "../models/about-sculpture.js";
+import { createAboutSculpture } from "../models/about-sculpture.js?v=three-colours-1";
 
 const host = document.querySelector("[data-scene-host='about']");
 const hero = document.querySelector(".s-about .about-hero");
@@ -13,8 +13,8 @@ if (host) {
     camera.position.set(mobile ? 0 : 0.15, 0.02, mobile ? 9.6 : 9.1);
     camera.lookAt(0.65, 0.05, 0);
 
-    scene.add(new THREE.HemisphereLight("#f5f3ce", "#460007", 2));
-    const key = new THREE.DirectionalLight("#f5d84e", 2.15);
+    scene.add(new THREE.HemisphereLight("#f5f3ce", "#640011", 2));
+    const key = new THREE.DirectionalLight("#f5f3ce", 2.15);
     key.position.set(-3, 4, 5);
     scene.add(key);
     const fill = new THREE.DirectionalLight("#f5f3ce", 1.1);

@@ -3,14 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#460007">
+  <meta name="theme-color" content="#640011">
   <meta name="description" content="Zhuldyz Tashbolat — personal multimedia portfolio.">
   <title>Portfolio — Zhuldyz Tashbolat</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="assets/css/styles.css?v=bloom-edit-controls-20261217-1">
+  <link rel="stylesheet" href="assets/css/soundtrack.css?v=willow-1">
+  <link rel="stylesheet" href="assets/css/styles.css?v=three-colours-1">
+  <link rel="stylesheet" href="assets/css/home-work.css?v=three-colours-1">
   <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
   </script>
 </head>
 <body class="s-home">
@@ -39,6 +41,8 @@
   <nav class="menu-nav" aria-label="Main navigation">
   <a href="index.html" aria-current="page"><small>00 /</small>HOME</a>
   <a href="about.html"><small>ABOUT /</small>ABOUT ME</a>
+  <a href="portfolio.html"><small>WORK /</small>PORTFOLIO</a>
+  <a href="contact.html"><small>END /</small>CONTACT</a>
   <a href="emotion-in-bloom.html"><small>BLOOM /</small>EMOTION IN BLOOM</a>
   <span class="menu-category">SELECTED WORK</span>
   <a href="image-editing.html"><small>01 /</small>IMAGE EDITING</a>
@@ -51,10 +55,21 @@
 </div>
 <main id="main">
 <section class="hero" id="top">
-  <div class="home-scene-host" data-scene-host="home" aria-hidden="true"></div>
   <div class="hero-meta"><span>Graphic designer / Multimedia</span><span class="hero-interaction-hint">MOVE / DRAG / CLICK</span><span>Portfolio 2026</span></div>
   <div class="hero-symbols" aria-hidden="true"><span class="hero-symbol symbol-one">＋</span><span class="hero-symbol symbol-two">×</span><span class="hero-symbol symbol-three">＋</span><span class="hero-symbol symbol-four">×</span></div>
-  <h1 class="d">Zhuldyz<br>Tashbolat<span class="flower-mark" aria-hidden="true"></span></h1>
+  <div class="home-scene-host" data-scene-host="home" aria-hidden="true">
+    <picture class="willow-preview">
+      <source media="(max-width: 600px)" srcset="assets/models/Willow_01-scene-mobile.webp?v=three-colours-1">
+      <img src="assets/models/Willow_01-scene.webp?v=three-colours-1" alt="" fetchpriority="high">
+    </picture>
+  </div>
+  <div class="hero-scene-footer">
+    <div class="hero-scene-caption"><p>Graphic design<br>&amp; visual storytelling.</p><a class="hero-scroll-link" href="#home-title">Scroll to explore <span aria-hidden="true">↓</span></a></div>
+    <span class="hero-scene-index">Home / 00</span>
+  </div>
+</section>
+<section class="home-title-panel" id="home-title" aria-labelledby="homeTitle">
+  <h1 class="d" id="homeTitle">Zhuldyz <span>Tashbolat<span class="flower-mark" aria-hidden="true"></span></span></h1>
   <div class="hero-bottom">
     <p>A personal portfolio bringing together visual design, image and video editing, audio work and 3D graphics.</p>
     <nav class="hero-index" aria-label="Portfolio sections">
@@ -77,17 +92,54 @@
   <div class="canvas-controls"><div class="canvas-control-actions"><button class="control-button" id="resetBloom" type="button">Reset garden ↺</button><button class="control-button bloom-export" id="exportBloom" type="button">Export garden PNG ↗</button><button class="control-button bloom-edit-control" id="bloomSmaller" type="button" disabled aria-label="Make selected flower smaller">−</button><button class="control-button bloom-edit-control" id="bloomLarger" type="button" disabled aria-label="Make selected flower larger">+</button><button class="control-button bloom-edit-control" id="bloomDelete" type="button" disabled>Remove selected</button></div><span class="flower-caption" id="flowerCaption" aria-live="polite">Waiting for the first bloom…</span></div>
   <a class="control-button bloom-open-link" href="emotion-in-bloom.html">Enter the full 3D garden ↗</a>
 </section>
-<section class="index-section reveal" aria-labelledby="workTitle">
-  <div class="section-kicker"><span class="eyebrow">03 / Selected fields</span><h2 class="d" id="workTitle">Explore portfolio</h2></div>
-  <div class="index-grid">
-    <a class="index-card" href="image-editing.html"><span class="num">01 / IMAGE</span><strong>Image Editing</strong><span class="arrow" aria-hidden="true">↗</span></a>
-    <a class="index-card" href="video-editing.html"><span class="num">02 / VIDEO</span><strong>Video Editing</strong><span class="arrow" aria-hidden="true">↗</span></a>
-    <a class="index-card" href="audio-editing.html"><span class="num">03 / AUDIO</span><strong>Audio Editing</strong><span class="arrow" aria-hidden="true">↗</span></a>
-    <a class="index-card" href="3d-graphics.html"><span class="num">04 / 3D</span><strong>3D Graphics</strong><span class="arrow" aria-hidden="true">↗</span></a>
-    <a class="index-card" href="branding.html"><span class="num">05 / EXTRA</span><strong>Branding</strong><span class="arrow" aria-hidden="true">↗</span></a>
-    <a class="index-card" href="contributions.html"><span class="num">06 / CREDITS</span><strong>Contributions</strong><span class="arrow" aria-hidden="true">↗</span></a>
+<section class="home-work" id="home-work" aria-labelledby="workTitle">
+  <div class="home-work-heading">
+    <div><span class="eyebrow">03 / Creative directions</span><h2 class="d" id="workTitle">Explore<br>the work.</h2></div>
+    <p>Choose a direction to open its projects and explore the details.</p>
+    <div class="home-work-controls" aria-label="Gallery controls">
+      <button type="button" data-work-prev aria-label="Previous portfolio categories" aria-controls="homeWorkGallery" disabled>←</button>
+      <button type="button" data-work-next aria-label="Next portfolio categories" aria-controls="homeWorkGallery">→</button>
+    </div>
+  </div>
+  <div class="home-work-gallery" id="homeWorkGallery" tabindex="0" aria-label="Portfolio categories, scroll horizontally to explore">
+    <a class="home-work-card work-image" href="image-editing.html">
+      <span class="home-work-top"><small>01 / IMAGE</small><span aria-hidden="true">↗</span></span>
+      <span class="home-work-art" aria-hidden="true"><i class="work-orbit"></i><i class="work-frame"></i><i class="work-mark work-cross"></i></span>
+      <span class="home-work-copy"><strong>Image<br>Editing</strong><small>Composition / Retouch / Visual stories</small></span>
+    </a>
+    <a class="home-work-card work-video" href="video-editing.html">
+      <span class="home-work-top"><small>02 / MOTION</small><span aria-hidden="true">↗</span></span>
+      <span class="home-work-art" aria-hidden="true"><i class="work-frame"></i><i class="work-orbit"></i><i class="work-mark work-flower-cream"></i></span>
+      <span class="home-work-copy"><strong>Video<br>Editing</strong><small>Rhythm / Sequence / Motion</small></span>
+    </a>
+    <a class="home-work-card work-audio" href="audio-editing.html">
+      <span class="home-work-top"><small>03 / SOUND</small><span aria-hidden="true">↗</span></span>
+      <span class="home-work-art" aria-hidden="true"><i class="work-orbit"></i><i class="work-mark work-waves"></i><i class="work-mark work-cross"></i></span>
+      <span class="home-work-copy"><strong>Audio<br>Editing</strong><small>Sound / Texture / Atmosphere</small></span>
+    </a>
+    <a class="home-work-card work-space" href="3d-graphics.html">
+      <span class="home-work-top"><small>04 / SPACE</small><span aria-hidden="true">↗</span></span>
+      <span class="home-work-art" aria-hidden="true"><i class="work-frame"></i><i class="work-mark work-grid"></i><i class="work-orbit"></i><i class="work-mark work-cross"></i></span>
+      <span class="home-work-copy"><strong>3D<br>Graphics</strong><small>Form / Material / Dimension</small></span>
+    </a>
+    <a class="home-work-card work-identity" href="branding.html">
+      <span class="home-work-top"><small>05 / IDENTITY</small><span aria-hidden="true">↗</span></span>
+      <span class="home-work-art" aria-hidden="true"><i class="work-frame"></i><i class="work-orbit"></i><i class="work-mark work-flower-burgundy"></i></span>
+      <span class="home-work-copy"><strong>Branding</strong><small>Identity / Systems / Storytelling</small></span>
+    </a>
+    <a class="home-work-card work-process" href="contributions.html">
+      <span class="home-work-top"><small>06 / PROCESS</small><span aria-hidden="true">↗</span></span>
+      <span class="home-work-art" aria-hidden="true"><i class="work-line"></i><i class="work-line"></i><i class="work-mark work-cross"></i></span>
+      <span class="home-work-copy"><strong>Contri-<br>butions</strong><small>Process / Collaboration / Practice</small></span>
+    </a>
+  </div>
+  <div class="home-work-foot">
+    <span data-work-count aria-live="polite">01 — 02 / 06</span>
+    <span class="home-work-instruction">Swipe or drag to explore →</span>
   </div>
 </section>
+
+<section class="home-portfolio-invite reveal"><div><span class="eyebrow">04 / Selected work</span><h2 class="d">A closer look<br>at the work.</h2></div><a href="portfolio.html">ENTER PORTFOLIO <span aria-hidden="true">↗</span></a></section>
 </main>
 <footer class="site-footer">
   <span class="copy">© 2026 Zhuldyz Tashbolat</span>
@@ -97,9 +149,11 @@
     <a href="https://www.instagram.com/juzykim/" target="_blank" rel="noreferrer">Instagram</a>
   </nav>
 </footer>
-<script src="assets/js/site.js?v=about-complete-20261216-4" defer></script>
-<script src="assets/js/canvas-art.js?v=bloom-edit-controls-20261217-1" defer></script>
-<script type="module" src="assets/js/portfolio/scenes/home-scene.js"></script>
+<script src="assets/js/portfolio/soundtrack.js?v=willow-1" defer></script>
+<script src="assets/js/site.js?v=contact-scene-20261217-1" defer></script>
+<script src="assets/js/portfolio/home-work.js?v=animated-work-20261218" defer></script>
+<script src="assets/js/canvas-art.js?v=three-colours-1" defer></script>
+<script type="module" src="assets/js/portfolio/scenes/home-scene.js?v=three-colours-1"></script>
 <script type="module" src="assets/js/portfolio/scenes/home-loading.js"></script>
 <noscript><style>.portfolio-loader{display:none!important}</style></noscript>
 </body>

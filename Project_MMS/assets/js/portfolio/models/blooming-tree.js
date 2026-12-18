@@ -4,18 +4,18 @@ export function createBloomingTree(THREE, options = {}) {
   tree.name = "PortfolioBloomingTree";
 
   const branchMaterial = new THREE.MeshStandardMaterial({
-    color: "#5b5e28",
+    color: "#640011",
     roughness: 0.7,
     metalness: 0.02
   });
   const leafMaterials = [
     new THREE.MeshStandardMaterial({ color: "#5b5e28", roughness: 0.62 }),
     new THREE.MeshStandardMaterial({ color: "#f5f3ce", roughness: 0.58 }),
-    new THREE.MeshStandardMaterial({ color: "#f5d84e", roughness: 0.52 })
+    new THREE.MeshStandardMaterial({ color: "#f5f3ce", roughness: 0.52 })
   ];
   const flowerMaterials = [
     new THREE.MeshStandardMaterial({ color: "#f5f3ce", roughness: 0.42 }),
-    new THREE.MeshStandardMaterial({ color: "#f5d84e", roughness: 0.42 })
+    new THREE.MeshStandardMaterial({ color: "#f5f3ce", roughness: 0.42 })
   ];
   const flowerCenter = new THREE.MeshStandardMaterial({
     color: "#640011",
@@ -33,6 +33,11 @@ export function createBloomingTree(THREE, options = {}) {
   };
 
   branch([[0, -2.3, 0], [-0.08, -1.2, 0.02], [0.12, 0.1, 0], [0.02, 1.15, -0.02], [0.12, 2.2, 0]], 0.105, 0);
+  // Root flare: make the trunk visibly meet the ground instead of ending abruptly.
+  branch([[0, -1.55, 0.02], [-0.08, -1.92, 0.04], [-0.38, -2.18, 0.08], [-0.82, -2.28, 0.04]], 0.072, 0);
+  branch([[0.02, -1.68, 0.02], [0.12, -1.98, 0.06], [0.48, -2.2, 0.1], [0.9, -2.28, 0.06]], 0.068, 0);
+  branch([[0, -1.92, 0.04], [-0.12, -2.12, 0.18], [-0.34, -2.29, 0.22]], 0.045, 0);
+  branch([[0.04, -1.94, 0.04], [0.2, -2.12, 0.18], [0.42, -2.29, 0.22]], 0.043, 0);
   branch([[0.03, -0.15, 0], [-0.55, 0.45, 0.02], [-1.0, 1.0, 0.08], [-1.62, 1.42, 0.03]], 0.067, 0.22);
   branch([[0.05, 0.45, 0], [0.66, 0.92, -0.08], [1.14, 1.32, 0.06], [1.67, 1.5, 0.02]], 0.064, 0.38);
   branch([[0.03, 1.0, 0], [-0.43, 1.48, -0.06], [-0.72, 1.95, 0.02]], 0.048, 0.52);
@@ -110,7 +115,7 @@ export function createBloomingTree(THREE, options = {}) {
   addFlower(0.2, 1.35, 0.5, 0.52, 0);
 
   const orbitMaterial = new THREE.MeshBasicMaterial({
-    color: "#f5d84e",
+    color: "#f5f3ce",
     transparent: true,
     opacity: 0.72
   });
@@ -126,7 +131,7 @@ export function createBloomingTree(THREE, options = {}) {
   sculpture.userData.growthAnimations = growthAnimations;
   sculpture.add(tree);
   sculpture.scale.setScalar(mobile ? 0.78 : 1);
-  sculpture.position.set(mobile ? 1.15 : 2.1, -0.06, 0);
+  sculpture.position.set(0, -0.06, 0);
 
   return sculpture;
 }

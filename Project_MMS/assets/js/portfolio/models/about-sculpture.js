@@ -3,10 +3,10 @@ export function createAboutSculpture(THREE, { mobile = false } = {}) {
   sculpture.name = "AboutMeFlowerSculpture";
 
   const cream = new THREE.MeshStandardMaterial({ color: "#f5f3ce", roughness: 0.42 });
-  const yellow = new THREE.MeshStandardMaterial({ color: "#f5d84e", roughness: 0.36, metalness: 0.04 });
+  const yellow = new THREE.MeshStandardMaterial({ color: "#f5f3ce", roughness: 0.36, metalness: 0.04 });
   const olive = new THREE.MeshStandardMaterial({ color: "#5b5e28", roughness: 0.58 });
   const cherry = new THREE.MeshStandardMaterial({ color: "#640011", roughness: 0.4 });
-  const burgundy = new THREE.MeshStandardMaterial({ color: "#460007", roughness: 0.46 });
+  const burgundy = new THREE.MeshStandardMaterial({ color: "#640011", roughness: 0.46 });
 
   const flower = new THREE.Group();
   const petalMeshes = [];
@@ -15,7 +15,7 @@ export function createAboutSculpture(THREE, { mobile = false } = {}) {
 
   for (let i = 0; i < petalCount; i++) {
     const angle = (i / petalCount) * Math.PI * 2;
-    const petal = new THREE.Mesh(petalGeometry, i % 2 ? cream : yellow);
+    const petal = new THREE.Mesh(petalGeometry, i % 2 ? cream : olive);
     petal.position.set(Math.cos(angle) * 0.57, Math.sin(angle) * 0.57, 0);
     petal.scale.set(0.82, 1.9, 0.48);
     petal.rotation.z = angle - Math.PI / 2;
@@ -43,7 +43,7 @@ export function createAboutSculpture(THREE, { mobile = false } = {}) {
 
   const orbitA = new THREE.Mesh(
     new THREE.TorusGeometry(1.48, 0.012, 5, mobile ? 72 : 120),
-    new THREE.MeshBasicMaterial({ color: "#f5d84e", transparent: true, opacity: 0.82 })
+    new THREE.MeshBasicMaterial({ color: "#f5f3ce", transparent: true, opacity: 0.82 })
   );
   orbitA.rotation.set(0.76, 0.2, -0.32);
   sculpture.add(orbitA);

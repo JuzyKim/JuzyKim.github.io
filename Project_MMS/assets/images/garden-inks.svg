@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Map the two inks of the original transparent flower and line art
+       to cherry and pale yellow while preserving edge coverage. -->
+  <filter id="duotone" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values="
+      0 1 0 0 0
+      0 1 0 0 0
+      0 1 0 0 0
+      0 0 0 1 0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues=".392157 .392157 .960784 .960784"/>
+      <feFuncG type="table" tableValues="0 0 .952941 .952941"/>
+      <feFuncB type="table" tableValues=".066667 .066667 .807843 .807843"/>
+    </feComponentTransfer>
+  </filter>
+</svg>

@@ -1,6 +1,6 @@
 # Zhuldyz Tashbolat — MMS102 Multimedia Portfolio
 
-A multi-page personal multimedia portfolio built with HTML, CSS and JavaScript. It keeps the original burgundy / cherry / olive / cream visual identity and uses separate HTML pages for the required sections.
+A multi-page personal multimedia portfolio built with HTML, CSS and JavaScript. The three base colours are cherry (`#640011`), olive (`#5b5e28`) and pale yellow (`#f5f3ce`). Pale yellow text is used on cherry or olive surfaces, and cherry text on pale yellow. The 3D lighting produces natural variations of the palette. Project images and videos keep their own colours.
 
 ## Project structure
 
@@ -24,6 +24,12 @@ python -m http.server 8000
 ```
 
 Then open `http://localhost:8000` in a browser. Stop the server with `Ctrl+C`.
+
+## Background music
+
+[Under the Willow](assets/audio/under-the-willow.mp3) is an original 80-second instrumental loop made for this site with AI assistance. Its synthesized keys, sustained chords, leaf sounds and bird calls were rendered in Python with NumPy and SciPy, then encoded as a stereo MP3 with FFmpeg. It is separate from the student projects on the Audio Editing page. The file is stored directly in Git and does not require Git LFS.
+
+Use the Sound button on any page or click the Home tree to start the music. The switch and playback position are saved in the current tab. If a browser requires another gesture after navigation, press Resume. Playback pauses when the tab is hidden or a project starts playing. The 3D garden has its own Sound FX switch.
 
 ## Add your portfolio media
 

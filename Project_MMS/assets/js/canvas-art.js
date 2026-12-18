@@ -22,13 +22,13 @@
   let dragging = false;
 
   const palettes = [
-    ['#f5f3ce', '#f5d84e', '#640011'],
-    ['#640011', '#f5f3ce', '#f5d84e'],
-    ['#f5d84e', '#f5f3ce', '#5b5e28'],
-    ['#f5f3ce', '#640011', '#5b5e28'],
-    ['#f5d84e', '#640011', '#460007'],
-    ['#5b5e28', '#f5f3ce', '#640011']
-  ];
+      ["#f5f3ce", "#f5f3ce", "#640011"],
+      ["#640011", "#f5f3ce", "#5b5e28"],
+      ["#f5f3ce", "#5b5e28", "#640011"],
+      ["#5b5e28", "#f5f3ce", "#f5f3ce"],
+      ["#f5f3ce", "#f5f3ce", "#5b5e28"],
+      ["#f5f3ce", "#640011", "#f5f3ce"]
+    ];
 
 
   function updateReadout() {
@@ -297,7 +297,7 @@
         ctx.fillStyle = palette[(i + layer) % 2];
         petal(type, radius);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(70,0,7,.18)';
+        ctx.strokeStyle = 'rgba(245,243,206,.55)';
         ctx.lineWidth = 1;
         ctx.stroke();
         ctx.restore();
@@ -309,7 +309,7 @@
     ctx.fillStyle = palette[2];
     ctx.fill();
     if (type === 4) {
-      ctx.fillStyle = '#460007';
+      ctx.fillStyle = '#640011';
       for (let i = 0; i < 9; i++) {
         const a = i * Math.PI * 2 / 9;
         ctx.beginPath();
@@ -323,7 +323,7 @@
   function draw(now = performance.now()) {
     ctx.clearRect(0, 0, width, height);
     const bg = ctx.createLinearGradient(0, 0, width, height);
-    bg.addColorStop(0, '#460007');
+    bg.addColorStop(0, '#640011');
     bg.addColorStop(1, '#640011');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
@@ -356,12 +356,12 @@
         ctx.arc(f.x * width, f.y * height, f.size * 1.55, 0, Math.PI * 2);
         ctx.setLineDash([4, 5]);
         ctx.lineWidth = 1.5;
-        ctx.strokeStyle = '#f5d84e';
+        ctx.strokeStyle = '#f5f3ce';
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.beginPath();
         ctx.arc(f.x * width, f.y * height, 3, 0, Math.PI * 2);
-        ctx.fillStyle = '#f5d84e';
+        ctx.fillStyle = '#f5f3ce';
         ctx.fill();
         ctx.restore();
       }

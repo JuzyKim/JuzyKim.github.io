@@ -35,12 +35,12 @@ if (host) {
     let audioContext = null;
     let flowerSequence = 0;
     const palettes = [
-      ["#f5f3ce", "#f5d84e", "#640011"],
-      ["#640011", "#f5f3ce", "#f5d84e"],
-      ["#f5d84e", "#f5f3ce", "#5b5e28"],
-      ["#5b5e28", "#f5f3ce", "#640011"],
-      ["#f5f3ce", "#640011", "#460007"],
-      ["#f5d84e", "#640011", "#460007"]
+      ["#f5f3ce", "#f5f3ce", "#640011"],
+      ["#640011", "#f5f3ce", "#5b5e28"],
+      ["#f5f3ce", "#5b5e28", "#640011"],
+      ["#5b5e28", "#f5f3ce", "#f5f3ce"],
+      ["#f5f3ce", "#f5f3ce", "#5b5e28"],
+      ["#f5f3ce", "#640011", "#f5f3ce"]
     ];
     const names = ["Daisy", "Star flower", "Layered bloom", "Wildflower", "Sunflower", "Bell flower"];
 
@@ -51,10 +51,10 @@ if (host) {
     camera.fov = mobile ? 39 : 34;
     camera.updateProjectionMatrix();
 
-    const ambient = new THREE.HemisphereLight("#f5f3ce", "#460007", 2.05);
+    const ambient = new THREE.HemisphereLight("#f5f3ce", "#640011", 2.05);
     scene.add(ambient);
 
-    const sun = new THREE.DirectionalLight("#f5d84e", 2.4);
+    const sun = new THREE.DirectionalLight("#f5f3ce", 2.4);
     sun.position.set(-4, 8, 5);
     scene.add(sun);
 
@@ -63,7 +63,7 @@ if (host) {
     scene.add(fill);
 
     const soilMaterial = new THREE.MeshStandardMaterial({
-      color: "#460007",
+      color: "#640011",
       roughness: 0.96,
       metalness: 0
     });
@@ -74,7 +74,7 @@ if (host) {
     scene.add(soil);
 
     const ringMaterial = new THREE.MeshBasicMaterial({
-      color: "#f5d84e",
+      color: "#f5f3ce",
       transparent: true,
       opacity: 0.16
     });
@@ -97,7 +97,7 @@ if (host) {
     const particleGeometry = new THREE.BufferGeometry();
     particleGeometry.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
     const particleMaterial = new THREE.PointsMaterial({
-      color: "#f5d84e",
+      color: "#f5f3ce",
       size: mobile ? 0.055 : 0.065,
       transparent: true,
       opacity: 0.62,
@@ -108,7 +108,7 @@ if (host) {
 
     const selectionRing = new THREE.Mesh(
       new THREE.RingGeometry(0.43, 0.47, 48),
-      new THREE.MeshBasicMaterial({ color: "#f5d84e", transparent: true, opacity: 0.9, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: "#f5f3ce", transparent: true, opacity: 0.9, side: THREE.DoubleSide })
     );
     selectionRing.rotation.x = -Math.PI / 2;
     selectionRing.position.y = 0.035;
@@ -390,13 +390,13 @@ if (host) {
 
     function setDayMode(isDay) {
       dayMode = isDay;
-      const background = isDay ? "#5b5e28" : "#460007";
+      const background = isDay ? "#5b5e28" : "#640011";
       scene.background.set(background);
       scene.fog.color.set(background);
       ambient.intensity = isDay ? 2.05 : 0.72;
       sun.intensity = isDay ? 2.4 : 0.28;
       fill.intensity = isDay ? 0.9 : 0.38;
-      soilMaterial.color.set(isDay ? "#460007" : "#640011");
+      soilMaterial.color.set(isDay ? "#640011" : "#5b5e28");
       controls.dayNight.textContent = isDay ? "Switch to Night" : "Switch to Day";
     }
 

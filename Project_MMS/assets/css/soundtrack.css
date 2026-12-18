@@ -1,0 +1,64 @@
+/* Keep the name centered as the sound label changes. */
+header.bar.has-sound {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  padding-block: 2px;
+}
+.has-sound .menu-toggle { justify-self: start }
+.sound-tools {
+  display: flex;
+  justify-self: end;
+  align-items: center;
+  gap: 1.5rem;
+  white-space: nowrap;
+}
+.sound-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: end;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  height: 44px;
+  background: transparent;
+  color: inherit;
+  font: 400 11px/1 var(--sans);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.sound-switch:focus-visible { outline-offset: -2px }
+.sound-switch:hover .sound-label { text-decoration: underline; text-underline-offset: 4px }
+.sound-wave { display: inline-flex; gap: 3px; align-items: center; height: 18px }
+.sound-wave i { width: 2px; height: 4px; background: currentColor }
+.sound-wave i:nth-child(2), .sound-wave i:nth-child(4) { height: 9px }
+.sound-wave i:nth-child(3) { height: 14px }
+.sound-switch[data-state="on"] .sound-wave i {
+  animation: willow-sound 840ms ease-in-out var(--beat, 0s) infinite alternate;
+}
+.sound-wave i:nth-child(2n) { --beat: -.53s }
+.sound-wave i:nth-child(3n) { --beat: -.22s }
+.sound-wave i:last-child { --beat: -.67s }
+@keyframes willow-sound {
+  from { transform: scaleY(.38) }
+  to { transform: scaleY(1.5) }
+}
+@media (max-width: 960px) {
+  .sound-tools .top-note { display: none }
+  header.bar.has-sound { gap: .35rem }
+}
+@media (max-width: 460px) {
+  header.bar.has-sound { padding-inline: 12px }
+  .has-sound .brand { font-size: 1.05rem }
+  .sound-switch { gap: 6px; font-size: 9px; letter-spacing: .03em }
+  .sound-wave { gap: 2px }
+  .has-sound .menu-toggle { font-size: 10px; gap: .5rem }
+  .has-sound .menu-icon i { width: 22px }
+}
+@media (max-width: 340px) {
+  .has-sound .brand { font-size: .94rem }
+  .sound-wave { display: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound-switch[data-state="on"] .sound-wave i { animation: none }
+}

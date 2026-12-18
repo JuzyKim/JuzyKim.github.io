@@ -66,6 +66,8 @@
 
   function transitionKind(from, to, hash = '') {
     if (to === 'home' && hash === '#emotion-in-bloom') return 'bloom';
+    if (to === 'portfolio') return 'portfolio';
+    if (from === 'portfolio' && to === 'home') return 'home';
     if (from === 'home' && to === 'about') return 'about';
     if (from === 'about' && to === 'home') return 'home';
     if (to === 'emotion-in-bloom') return 'bloom';
