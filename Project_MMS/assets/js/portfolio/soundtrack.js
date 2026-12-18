@@ -61,7 +61,13 @@
       paused: 'Paused', retry: 'Retry sound', blocked: 'Resume'
     })[state];
     button.title = active ? 'Turn off background music' : 'Play Under the Willow';
-    if (hint) hint.textContent = choice === null || retry ? 'MOVE / DRAG / CLICK FOR SOUND' : defaultHint;
+    const prompt = choice === null || retry;
+    hero?.toggleAttribute('data-sound-prompt', prompt);
+    if (hint) {
+      const touch = window.matchMedia('(pointer: coarse)').matches;
+      hint.textContent = touch ? (prompt ? 'TAP FOR SOUND' : 'TOUCH TO EXPLORE')
+        : (prompt ? 'MOVE / DRAG / CLICK FOR SOUND' : defaultHint);
+    }
   }
 
   // Some mobile browsers only support hardware volume for media elements.
@@ -150,7 +156,12 @@
   // The first deliberate tap on the opening scene can also enable music.
   // Never undo a visitor's explicit mute, or treat a drag as consent.
   let start;
-  hero?.addEventListener('pointerdown', e => { start = [e.clientX, e.clientY]; });
+  hero?.addEventListener('pointerdown', e => {
+    start = e.isPrimary && e.button === 0 ? [e.clientX, e.clientY] : null;
+  });
+  hero?.addEventListener('pointermove', e => {
+    if (start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) >= 7) start = null;
+  }, { passive: true });
   hero?.addEventListener('pointercancel', () => { start = null; });
   hero?.addEventListener('click', e => {
     if (!start || (choice !== null && !retry) || e.target.closest('button,a,input,select,textarea')) return;

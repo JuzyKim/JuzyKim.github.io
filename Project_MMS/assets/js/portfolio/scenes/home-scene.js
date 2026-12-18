@@ -1,5 +1,5 @@
 import { mountThreeScene } from "../core/scene-runtime.js";
-
+import { createWillowLight } from "./willow-light.js?v=1";
 
 const host = document.querySelector("[data-scene-host='home']");
 const hero = document.querySelector(".s-home .hero");
@@ -45,7 +45,8 @@ if (hero) {
   }, { once: true });
 }
 
-if (host) {
+if (host && hero) {
+  const bindLeaves = createWillowLight(hero);
   mountThreeScene(host, ({ THREE, scene, camera, renderer, mobile }) => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
@@ -203,6 +204,7 @@ if (host) {
       normalized.scale.setScalar(1 / size.y);
       normalized.position.set(-center.x / size.y, -bounds.min.y / size.y, -center.z / size.y);
       proportions = { x: size.x / size.y, z: size.z / size.y };
+      bindLeaves(model);
       normalized.add(model);
       fitTree();
       shadow.visible = true;
