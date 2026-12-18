@@ -20,24 +20,27 @@
   height: var(--diameter);
   transform: translate3d(var(--x), var(--y), 0) translate(-50%, -50%);
   opacity: calc(var(--power, 0) * var(--scene-fade, 1));
-  background: radial-gradient(ellipse 25% 25% at var(--head), var(--lem), #f5f3ce91 29%, #f5f3ce26 67%, transparent);
+  background:
+    radial-gradient(ellipse 20% 21% at var(--flare), #f5f3cee0, #f5f3ce98 28%, #f5f3ce28 67%, transparent),
+    radial-gradient(ellipse 22% 19% at var(--tail), #f5f3ce4a, transparent 90%);
 }
 @supports (mask-image: radial-gradient(black, transparent)) or (-webkit-mask-image: radial-gradient(black, transparent)) {
   .willow-light {
     --wake:
-      radial-gradient(ellipse 23% 23% at var(--head), black 8%, #000b 40%, #0003 70%, transparent),
+      radial-gradient(ellipse 22% 22% at var(--head), black 18%, #000b 49%, #0003 78%, transparent),
       radial-gradient(ellipse 25% 25% at 50% 50%, #000c, #0007 41%, transparent 97%),
-      radial-gradient(ellipse 24% 24% at var(--tail), #0009, #0004 48%, transparent);
+      radial-gradient(ellipse 22% 23% at var(--tail), #000b, #0006 48%, transparent),
+      radial-gradient(ellipse 19% 21% at var(--echo), #0008, #0004 40%, transparent);
     -webkit-mask-image: var(--wake);
     mask-image: var(--wake);
-    -webkit-backdrop-filter: blur(12px) brightness(1.28);
-    backdrop-filter: blur(12px) brightness(1.28);
+    -webkit-backdrop-filter: blur(9px) brightness(1.5);
+    backdrop-filter: var(--glass, ) blur(9px) brightness(1.5);
   }
   .willow-light::after {
     content: "";
     position: absolute;
     inset: 0;
-    opacity: .23;
+    opacity: .29;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23f5f3ce' filter='url(%23grain)' d='M0 0h144v144H0z'/%3E%3C/svg%3E");
   }
 }
@@ -80,7 +83,7 @@
   translate: -50% -50%;
   width: auto;
   max-width: none;
-  height: min(100%, 100vw);
+  height: min(100%, 100vw, max(56vw, 86%));
   -webkit-mask-image: linear-gradient(transparent, black 3%, black 96%, transparent);
   mask-image: linear-gradient(transparent, black 3%, black 96%, transparent);
 }
@@ -96,4 +99,64 @@
 @media (max-height: 490px) and (orientation: landscape) {
   .s-home .hero { min-height: 275px; padding-block: 1rem; }
   .s-home .hero-scene-caption p { margin-bottom: .5rem; }
+}
+
+/* The landscape belongs only to the opening scene. */
+.s-home .bar {
+  background: radial-gradient(ellipse at 64% 140%, #420811 0, transparent 58%),
+              linear-gradient(110deg, #0c0305, #1d0207 70%, #120205);
+}
+.s-home .hero {
+  background: radial-gradient(ellipse at 52% 80%, var(--cher), #1b0309 70%, #0d0306);
+  padding-inline: clamp(1.25rem, 3.6vw, 5rem);
+}
+.s-home .hero .hero-meta span, .s-home .hero .hero-scene-index {
+  background: transparent;
+  box-shadow: none;
+}
+.s-home .hero-meta, .s-home .hero-scene-footer {
+  text-shadow: 0 1px 4px #180008, 0 0 16px #180008;
+}
+.willow-landscape, .willow-landscape canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.willow-landscape {
+  z-index: 0;
+  opacity: var(--scene-fade, 1);
+  overflow: hidden;
+}
+.s-home .hero .willow-preview img { filter: url(#willow-matte); }
+.s-home .hero .hero-symbol { color: #f5f3ce66; text-shadow: 1px 2px 8px #640011; }
+.s-home .hero .hero-symbols { opacity: calc(var(--caption-fade, 1) * .56); }
+@media (min-width: 1100px) {
+  .s-home .hero-meta { font-size: clamp(10px, .73vw, 14px); }
+  .s-home .hero .hero-interaction-hint { font-size: clamp(9px, .64vw, 12px); }
+  .s-home .hero-scene-caption p { font-size: clamp(1.1rem, 1.26vw, 1.55rem); }
+  .s-home .hero-scroll-link, .s-home .hero-scene-index { font-size: clamp(10px, .68vw, 13px); }
+}
+.s-home .hero .home-scene-host[data-tree-status="ready"][data-scene-status="ready"] .willow-preview {
+  display: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  .s-home .hero .willow-preview img { filter: url(#willow-mobile-matte); }
+}
+@media (max-width: 600px) and (max-aspect-ratio: 2/3) {
+  .s-home .hero .willow-preview img {
+    -webkit-mask-image: linear-gradient(black 72%, transparent 75%);
+    mask-image: linear-gradient(black 72%, transparent 75%);
+  }
+}
+
+@media (min-width: 761px) and (max-aspect-ratio: 17/10) {
+  .s-home .hero .symbol-one { right: 5%; top: 13%; }
+  .s-home .hero .symbol-four { left: 12%; top: 41%; }
+}
+@media (min-width: 1500px) {
+  .s-home .bar { padding-inline: 2.5vw; min-height: 53px; }
+  .s-home .brand { font-size: 1.6rem; }
+  .s-home .bar :is(.menu-toggle, .top-note, .sound-switch) { font-size: .82rem; }
 }

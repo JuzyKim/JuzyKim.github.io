@@ -1,5 +1,6 @@
 import { mountThreeScene } from "../core/scene-runtime.js";
-import { createWillowLight } from "./willow-light.js?v=1";
+import { createWillowLight } from "./willow-light.js?v=2";
+import { createLandscape } from "./willow-landscape.js?v=1";
 
 const host = document.querySelector("[data-scene-host='home']");
 const hero = document.querySelector(".s-home .hero");
@@ -34,19 +35,16 @@ function scheduleHomeScroll() {
 }
 if (hero) {
   syncHomeScroll();
+  if (sceneHeader && window.ResizeObserver) new ResizeObserver(scheduleHomeScroll).observe(sceneHeader);
   window.addEventListener("scroll", scheduleHomeScroll, { passive: true });
   window.addEventListener("resize", scheduleHomeScroll, { passive: true });
   motionPreference.addEventListener?.("change", scheduleHomeScroll);
-  window.addEventListener("pagehide", () => {
-    window.removeEventListener("scroll", scheduleHomeScroll);
-    window.removeEventListener("resize", scheduleHomeScroll);
-    motionPreference.removeEventListener?.("change", scheduleHomeScroll);
-    cancelAnimationFrame(scrollFrame);
-  }, { once: true });
+  window.addEventListener("pageshow", scheduleHomeScroll);
 }
 
 if (host && hero) {
   const bindLeaves = createWillowLight(hero);
+  createLandscape(hero);
   mountThreeScene(host, ({ THREE, scene, camera, renderer, mobile }) => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
@@ -63,7 +61,8 @@ if (host && hero) {
     let hoveredObject = null;
     let pulseStartedAt = -10000;
 
-    scene.background = new THREE.Color("#640011");
+    // Keep the hills and floating lights visible through the canopy.
+    scene.background = null;
     const cameraTarget = new THREE.Vector3(0, 0, 0);
     camera.fov = 38;
     camera.updateProjectionMatrix();
@@ -93,25 +92,6 @@ if (host && hero) {
     let disposed = false;
     let lastFrame = startTime;
     let actualHeight = 1;
-
-    // Original portfolio colors make a continuous ground plane; its soft
-    // illumination and foreshortening supply depth as the camera moves.
-    const floorCanvas = document.createElement("canvas");
-    floorCanvas.width = floorCanvas.height = 512;
-    const floorCtx = floorCanvas.getContext("2d");
-    const floorLight = floorCtx.createRadialGradient(258, 256, 8, 256, 256, 250);
-    floorLight.addColorStop(0, "#5b5e28");
-    floorLight.addColorStop(.16, "#640011");
-    floorLight.addColorStop(1, "#640011");
-    floorCtx.fillStyle = floorLight;
-    floorCtx.fillRect(0, 0, 512, 512);
-    const floorTexture = new THREE.CanvasTexture(floorCanvas);
-    floorTexture.colorSpace = THREE.SRGBColorSpace;
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40),
-      new THREE.MeshBasicMaterial({ map: floorTexture }));
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.set(0, -2.6, -2);
-    scene.add(floor);
 
     // Two small brand-mark sculptures establish a second plane of depth.
     const pedestalMaterial = new THREE.MeshStandardMaterial({
@@ -153,8 +133,8 @@ if (host && hero) {
     shadowCanvas.width = shadowCanvas.height = 128;
     const ctx = shadowCanvas.getContext("2d");
     const gradient = ctx.createRadialGradient(64, 64, 5, 64, 64, 64);
-    gradient.addColorStop(0, "rgba(100,0,17,.85)");
-    gradient.addColorStop(0.4, "rgba(100,0,17,.5)");
+    gradient.addColorStop(0, "rgba(16,0,5,.95)");
+    gradient.addColorStop(0.4, "rgba(32,0,8,.6)");
     gradient.addColorStop(1, "rgba(100,0,17,0)");
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 128, 128);
@@ -180,10 +160,25 @@ if (host && hero) {
       actualHeight = Math.min(fitVertical, fitHorizontal);
       tree.scale.setScalar(actualHeight);
       tree.position.y = -actualHeight / 2;
-      floor.position.y = tree.position.y - 0.025;
       shadow.position.y = tree.position.y - 0.012;
-      shadow.scale.set(actualHeight * 0.72, actualHeight * 0.65, 1);
-      distantForms.forEach(form => form.position.y = floor.position.y);
+      shadow.scale.set(actualHeight * 0.92, actualHeight * 0.85, 1);
+      // Keep the signs between the branches and the two near lights.
+      const spacing = Math.min(1.09, Math.max(.88, aspect / 2.2));
+      distantForms.forEach((form, index) => {
+        form.position.x = (index ? 5 : -5.3) * spacing;
+        form.position.y = tree.position.y - 0.025;
+        form.visible = aspect > 1.32;
+      });
+      if (!mobile) {
+        const side = Math.min(1, aspect / 1.96);
+        floaters.forEach((item, index) => {
+          const [x, y] = floaterDefinitions[index].position;
+          const base = item.userData.basePosition;
+          base.x = x * side;
+          base.y = y - (index === 1 ? (1 - side) * 1.7 : 0);
+          if (item !== draggedObject) item.position.copy(base);
+        });
+      }
     }
 
     const treeAssetUrl = new URL("../../../models/Willow_01.glb", import.meta.url).href;
@@ -247,6 +242,9 @@ if (host && hero) {
     floaterDefinitions.forEach((definition, index) => {
       const object = new THREE.Mesh(definition.geometry, floaterMaterials[definition.material]);
       object.position.set(...definition.position);
+      if (!mobile && definition.geometry.type === "TorusGeometry") {
+        object.rotation.set(1.06, -.51, 0);
+      }
       object.userData.basePosition = object.position.clone();
       object.userData.baseScale = object.scale.clone();
       object.userData.colorIndex = definition.material;

@@ -1,3 +1,34 @@
+// Red and green encode the light's horizontal and vertical refraction. Bake
+// the field once. The backdrop filter then samples the live scene underneath.
+function createLens(light) {
+  const filter = document.querySelector('#willow-glass');
+  const offset = filter.querySelector('feOffset');
+  const field = document.createElement('canvas');
+  field.width = field.height = 96;
+  const ctx = field.getContext('2d');
+  const pixels = ctx.createImageData(96, 96);
+  for (let i = 0; i < 96 * 96; i++) {
+    const x = (i % 96 - 47.5) / 24;
+    const y = (Math.floor(i / 96) - 47.5) / 24;
+    const falloff = Math.exp(-(x * x + y * y) * .77);
+    pixels.data[i * 4] = 128 + (Math.sin(5 * y + x) * 27 - x * 138) * falloff;
+    pixels.data[i * 4 + 1] = 128 + (Math.sin(6 * x - y) * 32 - y * 132) * falloff;
+    pixels.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(pixels, 0, 0);
+  filter.querySelector('feImage').setAttribute('href', field.toDataURL());
+  light.style.setProperty('--glass', 'url(#willow-glass)');
+  return {
+    resize(radius) {
+      filter.querySelector('feDisplacementMap').setAttribute('scale', radius * .88);
+    },
+    shift(dx, dy) {
+      offset.setAttribute('dx', Math.round(dx * .18));
+      offset.setAttribute('dy', Math.round(dy * .18));
+    }
+  };
+}
+
 // The same moving patch of light drives the poster, WebGL foliage and sound hint.
 // Work in CSS pixels so the soft edge lines up on high-DPI displays too.
 export function createWillowLight(hero) {
@@ -12,6 +43,8 @@ export function createWillowLight(hero) {
   const head = { x: 0, y: 0 };
   const middle = { x: 0, y: 0 };
   const tail = { x: 0, y: 0 };
+  const echo = { x: 0, y: 0 };
+  let lens;
   const label = { x: 0, y: 0 };
   let frame = 0, lastTime = 0, power = 0;
   let bounds, radius, labelWidth, labelHeight;
@@ -28,7 +61,12 @@ export function createWillowLight(hero) {
 
   function begin() {
     bounds = hero.getBoundingClientRect();
-    radius = Math.max(68, Math.min(210, bounds.height * .205, bounds.width * .27));
+    radius = Math.max(68, Math.min(210, bounds.height * .215, bounds.width * .28));
+    // Touch gets a soft pulse without the moving refraction.
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      lens ??= createLens(light);
+      lens.resize(radius);
+    }
     labelWidth = prompt.offsetWidth;
     labelHeight = prompt.offsetHeight;
     light.style.setProperty('--diameter', 4 * radius + 'px');
@@ -52,7 +90,7 @@ export function createWillowLight(hero) {
   function render(time) {
     const dt = Math.min(64, Math.max(1, time - lastTime));
     lastTime = time;
-    follow(head, pointer, 24, dt);
+    follow(head, pointer, 18, dt);
     follow(middle, head, 65, dt);
     // A single missed frame should not strand the glow behind the cursor.
     const gap = Math.hypot(middle.x - head.x, middle.y - head.y);
@@ -60,13 +98,20 @@ export function createWillowLight(hero) {
       middle.x = head.x + (middle.x - head.x) * radius / gap;
       middle.y = head.y + (middle.y - head.y) * radius / gap;
     }
-    follow(tail, middle, 88, dt);
+    follow(tail, middle, 62, dt);
+    follow(echo, tail, 83, dt);
     follow(label, pointer, 78, dt);
 
-    const dx = head.x - tail.x, dy = head.y - tail.y;
+    const dx = head.x - echo.x, dy = head.y - echo.y;
     const distance = Math.hypot(dx, dy);
-    const speed = Math.min(1, distance / (radius * .72));
-    power = Math.max(power * Math.exp(-dt / 155), Math.sqrt(speed));
+    const speed = Math.min(1, distance / (radius * .85));
+    power = Math.max(power * Math.exp(-dt / 134), Math.sqrt(speed));
+    const stretch = radius / Math.max(distance, radius);
+    lens?.shift(dx * stretch, dy * stretch);
+    light.style.setProperty('--echo', maskPosition(echo));
+    light.style.setProperty('--flare', maskPosition({
+      x: head.x - dx * stretch * .2, y: head.y - dy * stretch * .2
+    }));
     light.style.setProperty('--head', maskPosition(head));
     light.style.setProperty('--tail', maskPosition(tail));
     light.style.setProperty('--x', middle.x + 'px');
@@ -109,7 +154,7 @@ export function createWillowLight(hero) {
     pointer.y = event.clientY - bounds.top;
     const tap = event.pointerType === 'touch' && event.type === 'pointerdown';
     if (entering || tap) {
-      for (const point of [head, middle, tail, label]) Object.assign(point, pointer);
+      for (const point of [head, middle, tail, echo, label]) Object.assign(point, pointer);
       power = .48;
     }
     if (event.type === 'pointerdown') power = 1;
