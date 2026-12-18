@@ -1,6 +1,6 @@
 import { mountThreeScene } from "../core/scene-runtime.js";
-import { createWillowLight } from "./willow-light.js?v=2";
-import { createLandscape } from "./willow-landscape.js?v=1";
+import { bindLeaves } from "./willow-light.js?v=terrain-1";
+import { createLandscape } from "./willow-landscape.js?v=terrain-1";
 
 const host = document.querySelector("[data-scene-host='home']");
 const hero = document.querySelector(".s-home .hero");
@@ -43,8 +43,7 @@ if (hero) {
 }
 
 if (host && hero) {
-  const bindLeaves = createWillowLight(hero);
-  createLandscape(hero);
+  const mountLandscape = createLandscape(hero);
   mountThreeScene(host, ({ THREE, scene, camera, renderer, mobile }) => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
@@ -67,7 +66,7 @@ if (host && hero) {
     camera.fov = 38;
     camera.updateProjectionMatrix();
     const cameraEndZ = 8.5;
-    const cameraBaseY = 0.68;
+    const cameraBaseY = 1.05;
     let modelLoadedAt = -10000;
     let scrollDamped = sceneScroll;
     camera.position.set(0, cameraBaseY, cameraEndZ);
@@ -128,45 +127,27 @@ if (host && hero) {
       makeMark(5.0, -3.1, 0.65, -.32)
     ];
 
-    // A soft contact shadow grounds the original mesh in the composition.
-    const shadowCanvas = document.createElement("canvas");
-    shadowCanvas.width = shadowCanvas.height = 128;
-    const ctx = shadowCanvas.getContext("2d");
-    const gradient = ctx.createRadialGradient(64, 64, 5, 64, 64, 64);
-    gradient.addColorStop(0, "rgba(16,0,5,.95)");
-    gradient.addColorStop(0.4, "rgba(32,0,8,.6)");
-    gradient.addColorStop(1, "rgba(100,0,17,0)");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 128, 128);
-    const shadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(1, 1),
-      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas),
-        transparent: true, depthWrite: false })
-    );
-    shadow.material.map.colorSpace = THREE.SRGBColorSpace;
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.visible = false;
-    scene.add(shadow);
+    const landscape = mountLandscape(THREE, scene);
 
     function fitTree() {
       if (!proportions) return;
       const slope = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const aspect = camera.aspect;
-      const margin = aspect < 1.15 ? 1.12 : 1.18;
+      const margin = aspect < 1.15 ? 1.07 : 1.03;
       const fitVertical = 2 * slope * cameraEndZ * margin /
         (1 + slope * proportions.z * margin);
       const fitHorizontal = 2 * slope * cameraEndZ * aspect * margin /
         (proportions.x + slope * aspect * proportions.z * margin);
       actualHeight = Math.min(fitVertical, fitHorizontal);
       tree.scale.setScalar(actualHeight);
-      tree.position.y = -actualHeight / 2;
-      shadow.position.y = tree.position.y - 0.012;
-      shadow.scale.set(actualHeight * 0.92, actualHeight * 0.85, 1);
+      tree.position.y = -actualHeight / 2 + .075;
+      // The lowest trunk vertices sit slightly below the crest, even as the crown sways.
+      landscape.fit(tree.position.y + actualHeight * .024, aspect, cameraEndZ, cameraBaseY, slope);
       // Keep the signs between the branches and the two near lights.
       const spacing = Math.min(1.09, Math.max(.88, aspect / 2.2));
       distantForms.forEach((form, index) => {
         form.position.x = (index ? 5 : -5.3) * spacing;
-        form.position.y = tree.position.y - 0.025;
+        form.position.y = landscape.heightAt(form.position.x, form.position.z) - .018;
         form.visible = aspect > 1.32;
       });
       if (!mobile) {
@@ -202,7 +183,6 @@ if (host && hero) {
       bindLeaves(model);
       normalized.add(model);
       fitTree();
-      shadow.visible = true;
       modelLoadedAt = performance.now();
       if (!reducedMotion.matches) camera.position.z = cameraEndZ + (1 - sceneScroll) * 0.7;
       renderer.render(scene, camera);
@@ -339,6 +319,7 @@ if (host && hero) {
     return {
       update(time) {
         const elapsed = Math.max(0, (time - startTime) / 1000);
+        landscape.update(elapsed);
         const pulse = Math.max(0, 1 - (time - pulseStartedAt) / 760);
         const elapsedFrame = Math.max(0, Math.min(0.1, (time - lastFrame) / 1000));
         lastFrame = time;
@@ -348,7 +329,7 @@ if (host && hero) {
 
         scrollDamped += (sceneScroll - scrollDamped) * (1 - Math.exp(-9 * elapsedFrame));
         const approach = smooth(0, 0.8, scrollDamped);
-        tree.rotation.y = pointer.x * 0.25 + Math.sin(elapsed * 0.32) * 0.018 + pulse * 0.045;
+        tree.rotation.y = pointer.x * 0.095 + Math.sin(elapsed * 0.32) * 0.018 + pulse * 0.045;
         // Rotate about the grounded base; vertical movement comes from the camera.
         tree.rotation.x = 0;
         tree.rotation.z = 0;
@@ -367,8 +348,8 @@ if (host && hero) {
           object.rotation.y += object === draggedObject ? 0 : 0.004;
         });
 
-        camera.position.x += (pointer.x * (mobile ? 0.37 : 1.30) - camera.position.x) * damping;
-        camera.position.y += (cameraBaseY - pointer.y * (mobile ? 0.22 : 0.68) + approach * 0.22 - camera.position.y) * damping;
+        camera.position.x += (pointer.x * (mobile ? 0.48 : 1.46) - camera.position.x) * damping;
+        camera.position.y += (cameraBaseY - pointer.y * (mobile ? 0.26 : 0.61) + approach * 0.22 - camera.position.y) * damping;
         const entrance = 1 - smooth(0, 1400, time - modelLoadedAt);
         const targetZ = cameraEndZ + entrance * 0.7 - approach * (mobile ? 2.3 : 3.2) - pulse * 0.25;
         camera.position.z += (targetZ - camera.position.z) * damping;

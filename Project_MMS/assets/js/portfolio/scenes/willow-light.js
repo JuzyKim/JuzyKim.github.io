@@ -29,13 +29,25 @@ function createLens(light) {
   };
 }
 
-// The same moving patch of light drives the poster, WebGL foliage and sound hint.
-// Work in CSS pixels so the soft edge lines up on high-DPI displays too.
-export function createWillowLight(hero) {
-  const light = hero.querySelector('.willow-light');
-  const prompt = hero.querySelector('.willow-prompt');
-  const host = hero.querySelector('.home-scene-host');
-  const poster = host.querySelector('.willow-preview img');
+// A single lens follows the pointer throughout the document. Inside Home the
+// layer sits under the captions, with coordinates relative to the 3D canvas.
+function createWillowLight(hero) {
+  document.body.insertAdjacentHTML('beforeend', `
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="willow-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feImage preserveAspectRatio="none" width="100%" height="100%" result="flow"/>
+          <feDisplacementMap in="SourceGraphic" in2="flow" xChannelSelector="R" yChannelSelector="G" scale="90"/>
+          <feOffset/>
+        </filter>
+      </defs>
+    </svg>`);
+  const light = document.createElement('div');
+  light.className = 'willow-light';
+  light.setAttribute('aria-hidden', 'true');
+  document.body.append(light);
+  const prompt = hero?.querySelector('.willow-prompt');
+  let inScene = false;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const center = new Float32Array(4); // x, y, width and height in brush radii
   const breeze = new Float32Array(3); // direction and strength
@@ -55,20 +67,25 @@ export function createWillowLight(hero) {
     frame = power = breeze[2] = 0;
     bounds = null;
     light.style.setProperty('--power', '0');
-    hero.removeAttribute('data-show-prompt');
-    poster.style.removeProperty('transform');
+    hero?.removeAttribute('data-show-prompt');
   }
 
   function begin() {
-    bounds = hero.getBoundingClientRect();
+    const parent = inScene ? hero : document.body;
+    if (light.parentElement !== parent) parent.append(light);
+    bounds = inScene ? hero.getBoundingClientRect() : {
+      width: document.documentElement.clientWidth, height: innerHeight, left: 0, top: 0
+    };
     radius = Math.max(68, Math.min(210, bounds.height * .215, bounds.width * .28));
     // Touch gets a soft pulse without the moving refraction.
     if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
       lens ??= createLens(light);
       lens.resize(radius);
     }
-    labelWidth = prompt.offsetWidth;
-    labelHeight = prompt.offsetHeight;
+    if (inScene) {
+      labelWidth = prompt.offsetWidth;
+      labelHeight = prompt.offsetHeight;
+    }
     light.style.setProperty('--diameter', 4 * radius + 'px');
     center[2] = bounds.width / radius;
     center[3] = bounds.height / radius;
@@ -122,16 +139,9 @@ export function createWillowLight(hero) {
     center[1] = (bounds.height - middle.y) / radius;
     breeze[0] = dx / Math.max(radius, distance);
     breeze[1] = -dy / Math.max(radius, distance);
-    breeze[2] = power;
+    breeze[2] = inScene ? power : 0;
 
-    // The fallback still responds to the pointer when WebGL is unavailable.
-    if (host.dataset.treeStatus !== 'ready' || host.dataset.sceneStatus !== 'ready') {
-      const x = (0.5 - middle.x / bounds.width) * 1.6;
-      const y = (0.5 - middle.y / bounds.height) * 1.2;
-      poster.style.transform = `translate3d(${x}%, ${y}%, 0)`;
-    }
-
-    if (hero.hasAttribute('data-show-prompt') && hero.hasAttribute('data-sound-prompt')) {
+    if (inScene && hero.hasAttribute('data-show-prompt') && hero.hasAttribute('data-sound-prompt')) {
       const x = Math.max(12, Math.min(bounds.width - labelWidth - 12, label.x + 18));
       const y = label.y + labelHeight + 43 > bounds.height ? label.y - labelHeight - 27 : label.y + 27;
       const angle = Math.max(-8, Math.min(8, -dx * .04 + dy * .022));
@@ -147,7 +157,17 @@ export function createWillowLight(hero) {
 
   function move(event) {
     if (!event.isPrimary || motion.matches || event.button > 0) return;
-    if (event.target.closest('a,button,input,select,textarea')) return reset();
+    const target = event.target;
+    if (target.closest('.bar,.menu-overlay,.portfolio-loader,dialog,button,input,select,textarea,audio,video,[contenteditable]')) return reset();
+    const overTree = Boolean(hero?.contains(target));
+    if (inScene !== overTree) {
+      reset();
+      inScene = overTree;
+    }
+    if (inScene && target.closest('a')) return reset();
+    // Let links, gallery cards, the garden and 3D controls remain legible.
+    light.classList.toggle('is-subtle', Boolean(target.closest('a,p,h1,h2,h3,label,canvas,model-viewer,[role="button"],.bloom-stage')));
+    light.classList.toggle('on-cream', Boolean(target.closest('.home-title-panel, .s-image, .s-contrib, .contact-form-scene')));
     const entering = !bounds;
     if (entering) begin();
     pointer.x = event.clientX - bounds.left;
@@ -158,20 +178,20 @@ export function createWillowLight(hero) {
       power = .48;
     }
     if (event.type === 'pointerdown') power = 1;
-    hero.toggleAttribute('data-show-prompt', event.pointerType === 'mouse' && hero.hasAttribute('data-sound-prompt'));
+    if (inScene) hero.toggleAttribute('data-show-prompt', event.pointerType === 'mouse' && hero.hasAttribute('data-sound-prompt'));
     if (!frame) {
       lastTime = performance.now() - 16;
       frame = requestAnimationFrame(render);
     }
   }
 
-  hero.addEventListener('pointermove', move, { passive: true });
-  hero.addEventListener('pointerdown', move, { passive: true });
-  hero.addEventListener('pointerleave', event => {
+  document.addEventListener('pointermove', move, { passive: true });
+  document.addEventListener('pointerdown', move, { passive: true });
+  document.addEventListener('pointerleave', event => {
     // Touch dispatches pointerleave immediately after tap. Let its light fade.
     if (event.pointerType !== 'touch') reset();
   });
-  hero.addEventListener('pointercancel', reset);
+  document.addEventListener('pointercancel', reset);
   window.addEventListener('scroll', reset, { passive: true });
   window.addEventListener('resize', reset);
   window.addEventListener('blur', reset);
@@ -207,3 +227,5 @@ export function createWillowLight(hero) {
     });
   };
 }
+
+export const bindLeaves = createWillowLight(document.querySelector('.s-home .hero'));

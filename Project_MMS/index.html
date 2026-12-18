@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="assets/css/soundtrack.css?v=willow-1">
   <link rel="stylesheet" href="assets/css/styles.css?v=three-colours-1">
   <link rel="stylesheet" href="assets/css/home-work.css?v=three-colours-1">
-  <link rel="stylesheet" href="assets/css/willow-light.css?v=2">
+  <link rel="stylesheet" href="assets/css/willow-light.css?v=terrain-1">
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
   </script>
@@ -57,7 +57,8 @@
 <main id="main">
 <section class="hero" id="top">
   <div class="willow-landscape" aria-hidden="true">
-    <canvas class="willow-hills"></canvas>
+    <canvas class="willow-sky"></canvas>
+    <canvas class="willow-ground"></canvas>
     <canvas class="willow-orbs"></canvas>
   </div>
   <div class="hero-meta"><span>Graphic designer / Multimedia</span><span class="hero-interaction-hint">MOVE / DRAG / CLICK</span><span>Portfolio 2026</span></div>
@@ -70,11 +71,6 @@
           <feColorMatrix values="1 0 0 0 0   0 1 0 0 0   0 0 1 0 0   -4.6 3.7 .7 1.66 0"/>
           <feComponentTransfer><feFuncA type="table" tableValues="0 .06 .48 .94 1"/></feComponentTransfer>
         </filter>
-        <filter id="willow-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-          <feImage preserveAspectRatio="none" width="100%" height="100%" result="flow"/>
-          <feDisplacementMap in="SourceGraphic" in2="flow" xChannelSelector="R" yChannelSelector="G" scale="90"/>
-          <feOffset/>
-        </filter>
         <filter id="willow-mobile-matte" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
           <feColorMatrix values="1 0 0 0 0   0 1 0 0 0   0 0 1 0 0   -10 -3.5 15.8 2.72 0"/>
           <feComponentTransfer><feFuncA type="table" tableValues="0 .06 .48 .94 1"/></feComponentTransfer>
@@ -86,7 +82,6 @@
       <img src="assets/models/Willow_01-scene.webp?v=three-colours-1" alt="" fetchpriority="high">
     </picture>
   </div>
-  <div class="willow-light" aria-hidden="true"></div>
   <span class="willow-prompt" aria-hidden="true">Click <i></i> to enable sound</span>
   <div class="hero-scene-footer">
     <div class="hero-scene-caption"><p>Graphic design<br>&amp; visual storytelling.</p><a class="hero-scroll-link" href="#home-title">Scroll to explore <span aria-hidden="true">↓</span></a></div>
@@ -178,7 +173,7 @@
 <script src="assets/js/site.js?v=contact-scene-20261217-1" defer></script>
 <script src="assets/js/portfolio/home-work.js?v=animated-work-20261218" defer></script>
 <script src="assets/js/canvas-art.js?v=three-colours-1" defer></script>
-<script type="module" src="assets/js/portfolio/scenes/home-scene.js?v=lanterns-1"></script>
+<script type="module" src="assets/js/portfolio/scenes/home-scene.js?v=terrain-1"></script>
 <script type="module" src="assets/js/portfolio/scenes/home-loading.js"></script>
 <noscript><style>.portfolio-loader{display:none!important}</style></noscript>
 </body>

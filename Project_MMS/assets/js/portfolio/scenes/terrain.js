@@ -1,0 +1,190 @@
+// Height field in the willow's world coordinates. The trunk is at x=z=0
+// and the camera looks down the negative Z axis. Both renderers use this mesh.
+const { sin, cos, exp, max, min, hypot } = Math;
+const bell = t => exp(-t * t);
+const clamp = t => max(0, min(1, t));
+
+function terrainHeight(x, z) {
+  const mound = .79 * bell(x / 2.35) * bell(z / 2.1);
+  const banks = .6 * sin(1.18 * x + .45 * z + .6) * bell((z + 2.7) / 2.85);
+  const near = (1.55 + .54 * sin(.81 * x)) * bell((z + 7 + 1.5 * cos(.64 * x)) / 2.55);
+  const middle = (2.35 + .85 * sin(.44 * x - .7)) * bell((z + 13 - 1.9 * sin(.36 * x)) / 3.25);
+  const rear = (3.55 + 1.34 * cos(.36 * x + .82)) * bell((z + 22 + 2.4 * sin(.3 * x)) / 4.3);
+  const folds = .15 * sin(1.56 * x + .72 * z) + .08 * cos(2.55 * x - .91 * z);
+  // Level the centre and the two small plinths so nothing balances on a slope.
+  const centre = clamp((hypot(x,z) - .35) * .75);
+  const sign = clamp((hypot(max(0, Math.abs(x) - 5.7, 4.2 - Math.abs(x)), z + 3.4) - .75) * .84);
+  return (mound - .79 + (banks + near + middle + rear + folds) * centre) * sign - .25 * (1 - sign);
+}
+
+// Diffuse light on the folds with warm grazing highlights, atmospheric haze
+// and soft occlusion where the willow and the two signs meet the ground.
+function shade(x, z, y) {
+  const dx = (terrainHeight(x + .055, z) - y) / .055;
+  const dz = (terrainHeight(x, z + .055) - y) / .055;
+  const len = hypot(dx, 1, dz);
+  const key = clamp((.74 * dx + .55 + .45 * dz) / len);
+  const rim = clamp((.32 - .5 * dx + .91 * dz) / len);
+  const distance = clamp((-z - 2) / 26);
+  const texture = .034 * sin(11 * x + z) * sin(9 * z + 2 * x);
+  const warm = bell((Math.abs(x) - 5.7) / 1.55) * bell(z / 2.3);
+  const trunk = .82 * bell(x / 1.5) * bell(z / .73) + .56 * bell(x / .55) * bell(z / .34);
+  const sign = .63 * bell((Math.abs(x) - 5.05) / 1.05) * bell((z + 3.4) / .62);
+  const bounce = .17 * bell(z / 2.3) * bell(x / 3.8);
+  const lit = .14 + .43 * key + .27 * rim ** 5 + .16 * warm + .055 * y + texture + bounce;
+  return clamp(lit * (1 - .62 * distance) * (1 - clamp(trunk + sign)) + .04);
+}
+
+const ramp = [[20, 1, 7], [54, 3, 14], [100, 0, 17], [153, 23, 33], [230, 128, 81]];
+const palette = new Uint8Array(256 * 3);
+for (let i = 0; i < 256; i++) {
+  const u = i * 4 / 255, left = min(3, Math.floor(u));
+  for (let c = 0; c < 3; c++) {
+    palette[3*i+c] = ramp[left][c] + (ramp[left+1][c] - ramp[left][c]) * (u-left);
+  }
+}
+
+export function createTerrain() {
+  // Gradually increase horizontal and depth spacing towards the horizon.
+  const columns = 301, rows = 167;
+  const vertices = new Float32Array(columns * rows * 3);
+  const values = new Uint8Array(columns * rows);
+  for (let j = 0; j < rows; j++) {
+    const t = 1 - j / (rows - 1);
+    const z = 5.5 - 10 * t - 30 * t * t;
+    for (let i = 0; i < columns; i++) {
+      const u = 2 * i / (columns - 1) - 1;
+      const x = (8.5 - z) * u * (1.08 + 1.12 * u * u);
+      const y = terrainHeight(x, z);
+      const n = j * columns + i;
+      vertices[n * 3] = x;
+      vertices[n * 3 + 1] = y;
+      vertices[n * 3 + 2] = z;
+      values[n] = Math.round(shade(x, z, y) * 255);
+    }
+  }
+  return { columns, rows, vertices, values };
+}
+
+export function mountTerrain(THREE, scene, field) {
+  const { columns, rows, vertices, values } = field;
+  const geometry = new THREE.PlaneGeometry(1, 1, columns - 1, rows - 1);
+  geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+  geometry.computeVertexNormals();
+  const colors = new Float32Array(values.length * 3);
+  const color = new THREE.Color();
+  for (let i = 0; i < values.length; i++) {
+    const p = values[i] * 3;
+    color.setRGB(palette[p]/255, palette[p+1]/255, palette[p+2]/255, THREE.SRGBColorSpace);
+    color.toArray(colors, i * 3);
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  const material = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+  // Velvet-like sheen along the silhouettes changes with the viewing angle.
+  material.onBeforeCompile = shader => {
+    const varyings = 'varying float sheen; varying vec2 groundXZ;\n';
+    shader.vertexShader = varyings + shader.vertexShader.replace('#include <project_vertex>', `
+      #include <project_vertex>
+      groundXZ = position.xz;
+      float edge = 1.0 - clamp(dot(normalize(normalMatrix * normal), normalize(-mvPosition.xyz)), 0.0, 1.0);
+      sheen = pow(edge, 4.0);
+    `);
+    shader.fragmentShader = varyings + shader.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      float fibre = sin(groundXZ.x * 118. + 9. * sin(groundXZ.y * 4.2 + .8 * groundXZ.x));
+      float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))) - .5;
+      diffuseColor.rgb *= 1. + grain * .30 + .055 * fibre / (1. + fwidth(groundXZ.x) * 100.);
+      diffuseColor.rgb += vec3(.105, .022, .007) * sheen * smoothstep(.0, .125, diffuseColor.r);
+    `);
+  };
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'Willow hills';
+  scene.add(mesh);
+  return mesh;
+}
+
+export { terrainHeight };
+
+// When WebGL is unavailable, project the same surface from back to front.
+// Interpolate each row across screen columns and fill visible vertical spans.
+// This path only redraws while the camera is moving or the viewport changes.
+export function createGroundPreview(canvas, poster, field) {
+  const ctx = canvas.getContext('2d');
+  const { columns, rows, vertices, values } = field;
+  let image, previousY, previousLight, lastX, lastY, lastHeight, lastTall;
+  const slope = 2 * Math.tan(19 * Math.PI / 180);
+  const grain = new Int8Array(4096);
+  for (let i = 0; i < grain.length; i++) grain[i] = Math.round(11 * (Math.random() - .5));
+
+  return (pan, tilt) => {
+    const width = Math.min(1100, canvas.clientWidth);
+    const height = Math.round(width * canvas.clientHeight / canvas.clientWidth);
+    if (!width || !height) return;
+    const treeHeight = poster.clientHeight;
+    const isTall = poster.naturalHeight > poster.naturalWidth;
+    if (width !== canvas.width || height !== canvas.height || !image) {
+      canvas.width = width;
+      canvas.height = height;
+      image = ctx.createImageData(width, height);
+      previousY = new Float32Array(width);
+      previousLight = new Float32Array(width);
+    } else if (lastTall === isTall && lastHeight === treeHeight && Math.abs(pan-lastX) + Math.abs(tilt-lastY) < .003) {
+      return;
+    }
+    lastHeight = treeHeight;
+    lastX = pan;
+    lastY = tilt;
+    lastTall = isTall;
+    // The trunk lies at a different height in each transparent crop. Project
+    // the contact point once, then follow it when the view changes.
+    const offset = treeHeight / canvas.clientHeight * (isTall ? .19 : .381);
+    const base = -offset * slope * (8.5 ** 2 + 1.05 ** 2) / (8.5 - offset * slope * 1.05);
+    const scale = clamp(-base / 2.12) * .65 + .35;
+    const pixels = image.data;
+    pixels.fill(0);
+    const focal = height / slope;
+    const eyeX = pan * 1.2, eyeY = 1.05 - tilt * .63;
+    const radius = hypot(eyeX, 8.5), distance = hypot(radius, eyeY);
+    const sy = eyeX / radius, cy = 8.5 / radius;
+    const sp = eyeY / distance, cp = radius / distance;
+    const projected = -base * cp / (distance - base * sp) / slope;
+    const dx = -pan * min(11, width * .009);
+    const dy = (projected - offset) * canvas.clientHeight;
+    poster.style.transform = `translate3d(${dx}px,${dy / .93}px,0)`;
+    for (let j = 0; j < rows; j++) {
+      let u0, v0, l0;
+      for (let i = 0; i < columns; i++) {
+        const n = j * columns + i;
+        const x = vertices[n*3], y = base + vertices[n*3+1] * scale, z = vertices[n*3+2];
+        const forward = x * sy + z * cy;
+        const k = focal / max(.1, distance - forward * cp - y * sp);
+        const u = width / 2 + (x * cy - z * sy) * k;
+        const v = height / 2 - (y * cp - forward * sp) * k;
+        const light = values[n];
+        if (i && u > 0 && u0 < width) {
+          for (let col = max(0, Math.ceil(u0)); col < min(width, u); col++) {
+            const t = (col-u0) / (u-u0);
+            const end = v0 + (v-v0) * t;
+            const b = l0 + (light-l0) * t;
+            const start = previousY[col], a = previousLight[col];
+            if (j && end > start) {
+              const delta = (b-a) / (end-start);
+              for (let row = max(0, Math.ceil(start)); row < min(height, end); row++) {
+                const p = (row * width + col) * 4;
+                const value = 3 * max(0, min(255, Math.round(a + (row-start) * delta) + grain[(p >> 2) & 4095]));
+                pixels[p] = palette[value];
+                pixels[p+1] = palette[value+1];
+                pixels[p+2] = palette[value+2];
+                pixels[p+3] = 255;
+              }
+            }
+            previousY[col] = end;
+            previousLight[col] = b;
+          }
+        }
+        u0 = u; v0 = v; l0 = light;
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+  };
+}

@@ -19,11 +19,22 @@
   width: var(--diameter);
   height: var(--diameter);
   transform: translate3d(var(--x), var(--y), 0) translate(-50%, -50%);
-  opacity: calc(var(--power, 0) * var(--scene-fade, 1));
+  opacity: calc(var(--power, 0) * var(--scene-fade, 1) * var(--intensity, 1));
   background:
     radial-gradient(ellipse 20% 21% at var(--flare), #f5f3cee0, #f5f3ce98 28%, #f5f3ce28 67%, transparent),
     radial-gradient(ellipse 22% 19% at var(--tail), #f5f3ce4a, transparent 90%);
 }
+body > .willow-light {
+  position: fixed;
+  z-index: 16;
+  --intensity: .76;
+}
+body > .willow-light.on-cream {
+  background:
+    radial-gradient(ellipse 20% 21% at var(--flare), #f5f3cecf, transparent),
+    radial-gradient(ellipse 24% 23% at var(--tail), #64001188, #64001138 48%, transparent);
+}
+body > .willow-light.is-subtle { --intensity: .32; }
 @supports (mask-image: radial-gradient(black, transparent)) or (-webkit-mask-image: radial-gradient(black, transparent)) {
   .willow-light {
     --wake:
@@ -81,19 +92,29 @@
   top: 50%;
   left: 50%;
   translate: -50% -50%;
+  scale: .93;
   width: auto;
   max-width: none;
   height: min(100%, 100vw, max(56vw, 86%));
   -webkit-mask-image: linear-gradient(transparent, black 3%, black 96%, transparent);
   mask-image: linear-gradient(transparent, black 3%, black 96%, transparent);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .s-home .hero .willow-preview img { transition: transform .4s ease-out; }
-}
 @media (max-width: 600px) and (max-aspect-ratio: 2/3) {
   .s-home .hero .willow-preview img {
     width: 100%;
     height: auto;
+  }
+}
+/* Keep the caption readable as the near light passes behind it. */
+@media (max-height: 680px) {
+  .s-home .hero-scene-caption { position: relative; }
+  .s-home .hero-scene-caption::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: -3.75rem -4rem;
+    background: radial-gradient(ellipse closest-side, #210209bb 20%, #21020980 56%, transparent);
   }
 }
 @media (max-height: 490px) and (orientation: landscape) {
@@ -159,4 +180,10 @@
   .s-home .bar { padding-inline: 2.5vw; min-height: 53px; }
   .s-home .brand { font-size: 1.6rem; }
   .s-home .bar :is(.menu-toggle, .top-note, .sound-switch) { font-size: .82rem; }
+}
+
+/* Keep the projected ground underneath the still until the full scene is ready. */
+.has-terrain .willow-ground, .has-terrain .willow-orbs { display: none; }
+.willow-ground {
+  transform: translateY(var(--scene-travel, 0px)) scale(var(--poster-zoom, 1));
 }

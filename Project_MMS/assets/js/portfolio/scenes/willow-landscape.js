@@ -1,5 +1,5 @@
-// The landscape is painted once per size. Only the lights and a few drifting
-// sparks animate, separately from the 3D renderer so they work on the still too.
+import { createTerrain, createGroundPreview, mountTerrain, terrainHeight } from './terrain.js?v=1';
+
 const wide = [
   // x, y, radius in a 1900 × 852 scene, depth
   [.064, .350, 28, .40], [.322, .216, 21, .22], [.790, .389, 30, .53],
@@ -26,7 +26,7 @@ function stops(gradient, colors) {
   return gradient;
 }
 
-function paintHills(canvas) {
+function paintSky(canvas) {
   const { width: w, height: h } = canvas;
   const ctx = canvas.getContext('2d', { alpha: false });
   const random = seededRandom(102);
@@ -53,33 +53,13 @@ function paintHills(canvas) {
   haze(.81, .12, .26, .20, '#23030bea');
   haze(.52, .48, .32, .31, '#920419');
 
-  // Layer distant folds behind the foreground ridge.
-  const ridge = (path, y, bottom, colours) => {
-    const g = ctx.createLinearGradient(0, y, 0, bottom);
-    ctx.fillStyle = stops(g, colours);
-    ctx.fill(new Path2D(path + ' L1 1 L0 1 Z'));
-  };
-  ridge('M0 .10 C.17 .21 .28 -.08 .40 .08 S.65 .18 .73 .29 S.94 .24 1 .28', .04, .74,
-    [[0,'#1202054d'],[.12,'#110207b3'],[.28,'#4f031067'],[.65,'#130209a6'],[1,'#200509']]);
+  // Keep only the sky in this layer. The land is projected separately.
   haze(.36, .085, .13, .042, '#110305be');
   haze(.23, .055, .15, .022, '#720a1670');
   haze(.51, .15, .22, .10, '#29030781');
   haze(.73, .25, .21, .058, '#a309204b');
   haze(.49, .35, .26, .53, '#860618');
-  haze(.72, .33, .15, .14, '#26010cd9');
   haze(.13, .24, .28, .30, '#0b0205bb');
-  ridge('M0 .65 C.14 .62 .27 .65 .37 .40 S.59 .42 .73 .50 Q.85 .57 1 .46', .37, .88,
-    [[0,'#5f0112'],[.37,'#360410'],[.52,'#790820'],[.75,'#29050d'],[1,'#510b15']]);
-  haze(.13, .47, .23, .24, '#1e040dea');
-  haze(.87, .49, .25, .29, '#2b070ddd');
-  ridge('M0 .69 C.115 .60 .16 .675 .292 .52 S.5 .69 .647 .624 S.837 .795 1 .617', .52, 1,
-    [[0,'#36010b'],[.12,'#710719'],[.30,'#590211'],[.49,'#7b0d1d'],[.73,'#521015'],[1,'#29040a']]);
-  haze(.05, .67, .26, .095, '#4e080f82');
-  haze(.22, .71, .20, .16, '#340209b9');
-  haze(.52, .78, .36, .24, '#9e222656');
-  haze(.80, .76, .19, .125, '#2c030bd9');
-  haze(.20, .95, .45, .22, '#ac632e55');
-  haze(.50, .95, .24, .052, '#160106ea');
   haze(.5, .025, .68, .12, '#1002057a');
   ctx.restore();
 
@@ -142,10 +122,14 @@ function makeOrb() {
 }
 
 export function createLandscape(hero) {
-  const terrain = hero.querySelector('.willow-hills');
+  const sky = hero.querySelector('.willow-sky');
+  const host = hero.querySelector('.home-scene-host');
+  const poster = host.querySelector('.willow-preview img');
+  const field = createTerrain();
+  const preview = createGroundPreview(hero.querySelector('.willow-ground'), poster, field);
   const lights = hero.querySelector('.willow-orbs');
   const ctx = lights.getContext('2d');
-  if (!ctx) return;
+
   const orb = makeOrb();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const random = seededRandom(55);
@@ -159,6 +143,7 @@ export function createLandscape(hero) {
     x += ((reduced.matches ? 0 : targetX) - x) * ease;
     y += ((reduced.matches ? 0 : targetY) - y) * ease;
     last = ms;
+    preview(x, y);
     ctx.clearRect(0, 0, width, height);
     for (const [u, v, radius, depth] of layout) {
       const phase = time * (.55 + depth * .24) + radius;
@@ -183,8 +168,10 @@ export function createLandscape(hero) {
     frame = requestAnimationFrame(tick);
   }
   function sync() {
+    const ready = host.dataset.treeStatus === 'ready' && host.dataset.sceneStatus === 'ready';
+    hero.classList.toggle('has-terrain', ready);
     cancelAnimationFrame(frame);
-    if (document.hidden || !visible) return;
+    if (ready || document.hidden || !visible) return;
     paint(performance.now());
     if (!reduced.matches) frame = requestAnimationFrame(tick);
   }
@@ -197,12 +184,14 @@ export function createLandscape(hero) {
     layout = aspect < 1.32 ? tall : aspect < 1.99 ? medium : wide;
     scale = Math.min(width / (layout === tall ? 960 : 1570), height / 852);
     const ratio = Math.min(window.devicePixelRatio || 1, 1.5, 2048 / width, 1250 / height);
-    terrain.width = lights.width = Math.round(width * ratio);
-    terrain.height = lights.height = Math.round(height * ratio);
+    sky.width = lights.width = Math.round(width * ratio);
+    sky.height = lights.height = Math.round(height * ratio);
     ctx.setTransform(lights.width / width, 0, 0, lights.height / height, 0, 0);
-    paintHills(terrain);
+    paintSky(sky);
     sync();
   }
+  new MutationObserver(sync).observe(host, { attributes: true, attributeFilter: ['data-tree-status','data-scene-status'] });
+  poster.addEventListener('load', sync);
   resize();
   if (window.ResizeObserver) new ResizeObserver(resize).observe(hero);
   else window.addEventListener('resize', resize);
@@ -219,4 +208,66 @@ export function createLandscape(hero) {
     targetY = 2 * (event.clientY - rect.top) / height - 1;
   }, { passive: true });
   hero.addEventListener('pointerleave', () => { targetX = targetY = 0; });
+
+  return (THREE, scene) => {
+    const mesh = mountTerrain(THREE, scene, field);
+    const texture = new THREE.CanvasTexture(orb);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, fog: false });
+    const sprites = wide.map(() => {
+      const sprite = new THREE.Sprite(material);
+      scene.add(sprite);
+      return sprite;
+    });
+
+    // Pin tiny, irregularly spaced highlights just above the actual slopes.
+    const points = [], colors = [];
+    for (let i = 0; i < 4400; i++) {
+      const z = 3 - 23 * random() ** 1.6;
+      const x = (random() - .5) * (8.5 - z) * 2.2;
+      points.push(x, terrainHeight(x, z) + .015 + random() ** 4 * .2, z);
+      const a = .2 + random() ** 4 * .7;
+      colors.push(a, a * .72, a * .33);
+    }
+    const dustGeometry = new THREE.BufferGeometry();
+    dustGeometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+    dustGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    const dustMaterial = new THREE.PointsMaterial({
+      size: .035, vertexColors: true, transparent: true, opacity: .7, depthWrite: false
+    });
+    mesh.add(new THREE.Points(dustGeometry, dustMaterial));
+
+    function update(time) {
+      sprites.forEach((sprite, i) => {
+        const { start, depth, phase } = sprite.userData;
+        if (!start) return;
+        const t = phase + time * (.55 + depth * .24);
+        sprite.position.copy(start);
+        sprite.position.x += .062 * depth * Math.cos(t);
+        sprite.position.y += .096 * depth * Math.sin(t);
+      });
+    }
+    function fit(base, aspect, cameraZ, cameraY, slope) {
+      mesh.position.y = base;
+      mesh.scale.y = .35 + .65 * Math.min(1, -base / 2.12);
+      const slots = aspect < 1.32 ? tall : aspect < 1.99 ? medium : wide;
+      const unit = Math.min(aspect / (slots === tall ? 960 : 1570), 1 / 852);
+      slots.forEach(([u,v,radius,depth], i) => {
+        const sprite = sprites[i];
+        // Keep the front lanterns clear of the hillside on tall screens.
+        const z = slots === tall && v > .7 ? 3.6 : depth * 5.3 - 3.65;
+        const planeHeight = (cameraZ - z) * 2 * slope;
+        const start = new THREE.Vector3(
+          (u - .5) * planeHeight * aspect,
+          (.5 - v) * planeHeight + z * cameraY / cameraZ,
+          z
+        );
+        start.y = Math.max(start.y, base + mesh.scale.y * terrainHeight(start.x, z) + .35);
+        sprite.userData = { start, depth, phase: radius };
+        sprite.scale.setScalar(radius * 12.5 * unit * planeHeight);
+      });
+      update(0);
+    }
+    return { fit, update, heightAt: (x,z) => mesh.position.y + mesh.scale.y * terrainHeight(x,z) };
+  };
 }
