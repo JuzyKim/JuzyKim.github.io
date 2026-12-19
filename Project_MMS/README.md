@@ -1,5 +1,7 @@
 # Zhuldyz Tashbolat — MMS102 Multimedia Portfolio
 
+**Individual Project — Zhuldyz Tashbolat**
+
 A multi-page personal multimedia portfolio built with HTML, CSS and JavaScript. The three base colours are cherry (`#640011`), olive (`#5b5e28`) and pale yellow (`#f5f3ce`). Pale yellow text is used on cherry or olive surfaces, and cherry text on pale yellow. The 3D lighting produces natural variations of the palette. Project images and videos keep their own colours.
 
 ## Project structure
@@ -10,7 +12,6 @@ A multi-page personal multimedia portfolio built with HTML, CSS and JavaScript. 
 - `audio-editing.html` — labelled audio tracks with playback controls
 - `3d-graphics.html` — interactive 3D model viewer with orbit and zoom controls
 - `branding.html` — optional additional portfolio section
-- `contributions.html` and `CONTRIBUTION_REPORT.md` — contribution report template
 - `assets/css/styles.css` — shared visual design and responsive layout
 - `assets/js/` — navigation, gallery, Canvas 2D and 3D viewer controls
 - `assets/images/`, `assets/videos/`, `assets/audio/`, `assets/models/` — media assets
@@ -83,7 +84,7 @@ For each portfolio work, complete all of the following fields:
 2. Concept / purpose
 3. Tools and techniques
 4. Work performed (what you personally did)
-5. Author / contributors
+5. Author’s full name
 
 Do not leave the instructional placeholder text in the final submission. Use accurate details only.
 
@@ -115,10 +116,6 @@ Zhuldyz Tashbolat created the original mouse-fluid-blur demo. In the portfolio, 
 
 The Canvas artwork and site scripts are local and do not require a JavaScript framework.
 
-## Contribution report
-
-Complete `CONTRIBUTION_REPORT.md` and the table on `contributions.html`. If this is an individual project, remove the unused teammate row. If it is a group project, include every student and accurately describe their individual tasks. Do not claim work that was not completed by that student.
-
 ## Git / GitHub submission checklist
 
 GitHub version control is a required part of the project. Create one repository for the site and push the source files (not only a ZIP). Make meaningful commits as you work; do not fabricate or backdate commits.
@@ -129,7 +126,7 @@ Example setup (run in this project folder):
 git init
 git config user.name "Zhuldyz Tashbolat"
 git config user.email "YOUR_GITHUB_EMAIL"
-git add index.html image-editing.html video-editing.html audio-editing.html 3d-graphics.html branding.html contributions.html assets README.md CONTRIBUTION_REPORT.md
+git add index.html image-editing.html video-editing.html audio-editing.html 3d-graphics.html branding.html assets README.md
 git commit -m "Create portfolio structure and homepage"
 git branch -M main
 git remote add origin YOUR_GITHUB_REPOSITORY_URL
@@ -144,7 +141,6 @@ Continue committing meaningful changes with focused messages. Use Git LFS for la
 - [ ] Add your real images, videos and audio files
 - [ ] Replace every project placeholder with the required five details
 - [ ] Update all image alt text
-- [ ] Complete the contribution report accurately
 - [ ] Test every page and every media control
 - [ ] Test desktop, tablet and mobile layouts
 - [ ] Test keyboard navigation and reduced-motion behaviour

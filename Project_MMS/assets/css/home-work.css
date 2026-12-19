@@ -127,9 +127,6 @@
 .work-identity .work-frame {--size:54%;left:23%;top:6%;--angle:45deg}
 .work-identity .work-orbit {--size:32%;left:34%;top:32%}
 .work-identity .work-flower-burgundy {--size:34%;right:-1%;top:34%;--angle:-12deg}
-.work-process .work-line {width:80%;height:2px;background:currentColor;left:10%;top:44%;--angle:29deg;--swing:3deg}
-.work-process .work-line:nth-child(2) {--angle:-29deg}
-.work-process .work-cross {--size:37%;right:1%;top:35%;--angle:17deg}
 .home-work-foot {display:flex;justify-content:space-between;gap:1rem;padding:.85rem var(--work-gutter) 0;font-size:9px;letter-spacing:.13em;text-transform:uppercase}
 @media(max-width:760px) {
   .home-work-heading {grid-template-columns:1fr auto;align-items:end}
