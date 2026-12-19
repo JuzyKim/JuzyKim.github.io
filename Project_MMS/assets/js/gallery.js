@@ -8,6 +8,7 @@
   const prev = dialog.querySelector('#lightboxPrev');
   const next = dialog.querySelector('#lightboxNext');
   const close = dialog.querySelector('#lightboxClose');
+  const cursor = document.querySelector('.flower-cursor');
   const buttons = [...document.querySelectorAll('[data-gallery-src]')];
   let active = 0;
   let lastFocus = null;
@@ -31,14 +32,23 @@
   }
   buttons.forEach((button, index) => button.addEventListener('click', () => {
     lastFocus = button;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      dialog.showModal();
+      // A modal sits above every page layer, including the fixed flower cursor.
+      if (cursor) dialog.appendChild(cursor);
+    }
     show(index);
     close.focus();
   }));
   prev.addEventListener('click', () => show(active - 1));
   next.addEventListener('click', () => show(active + 1));
   close.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => { image.removeAttribute('src'); if (lastFocus) lastFocus.focus(); });
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    if (cursor) document.body.appendChild(cursor);
+    image.removeAttribute('src');
+    if (lastFocus) lastFocus.focus();
+  });
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener('keydown', event => {
     if (event.key === 'ArrowLeft') show(active - 1);
