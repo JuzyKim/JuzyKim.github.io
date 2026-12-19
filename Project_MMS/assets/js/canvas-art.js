@@ -1,3 +1,5 @@
+import { startGrowth, advanceGrowth, growthAt, petalOpening } from "./portfolio/bloom-growth.js?v=grow-1";
+
 (() => {
   const canvas = document.querySelector('#bloomCanvas');
   if (!canvas) return;
@@ -93,7 +95,7 @@
           size: Number.isFinite(item.size) ? Math.max(12, Math.min(64, item.size)) : 24,
           rotation: Number.isFinite(item.rotation) ? item.rotation : 0,
           seed: Number.isFinite(item.seed) ? item.seed : 0,
-          born: performance.now() - 900
+          growth: null
         });
       });
       updateReadout();
@@ -270,33 +272,63 @@
     }
   }
 
-  function drawStem(f, sway) {
-    ctx.save();
-    ctx.rotate(sway);
-    ctx.strokeStyle = '#5b5e28';
+  // The head is at (0, 0). Trace a partial quadratic upwards from the root
+  // so the stem stays in place as it grows and the leaves meet it exactly.
+  function drawStem(f, stage, rootX, rootY) {
+    const t = stage ? stage.stem : 1;
+    const bendX = -5, bendY = rootY * .53;
+    const controlX = rootX * (1 - t) + bendX * t;
+    const controlY = rootY * (1 - t) + bendY * t;
+    const tipX = (1 - t) * (controlX + t * bendX);
+    const tipY = (1 - t) * (controlY + t * bendY);
+    ctx.strokeStyle = ctx.fillStyle = '#5b5e28';
     ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(0, 7);
-    ctx.quadraticCurveTo(-5, f.size * 1.25, Math.sin(f.seed) * 9, f.size * 2.35);
+    ctx.moveTo(rootX, rootY);
+    ctx.quadraticCurveTo(controlX, controlY, tipX, tipY);
     ctx.stroke();
-    ctx.fillStyle = '#5b5e28';
-    ctx.beginPath();
-    ctx.ellipse(-9, f.size * 1.35, 10, 4, -.5, 0, Math.PI * 2);
-    ctx.ellipse(9, f.size * 1.8, 9, 4, .5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+
+    for (let i = 0; i < 2; i++) {
+      const amount = stage ? (i ? stage.upperLeaf : stage.lowerLeaf) : 1;
+      if (!amount) continue;
+      const u = i ? .55 : .32;
+      const x = (1 - u) * ((1 - u) * rootX + 2 * u * bendX);
+      const y = (1 - u) * ((1 - u) * rootY + 2 * u * bendY);
+      const angle = -Math.PI / 2 + (i ? -1 : 1) * amount * 1.09;
+      const length = (i ? 10 : 9) * amount;
+      ctx.beginPath();
+      ctx.ellipse(x + length * Math.cos(angle), y + length * Math.sin(angle),
+        length, 4 * amount, angle, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (stage && stage.bud && stage.center < 1) {
+      const bud = f.size * .26 * stage.bud * (1 - stage.center);
+      ctx.beginPath();
+      ctx.ellipse(tipX, tipY - bud, bud, bud * 1.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   function drawFlower(f, now) {
-    const age = reduced ? 1 : Math.max(0, Math.min(1, (now - f.born) / 620));
-    const grow = .12 + .88 * (1 - Math.pow(1 - age, 3));
+    if (f.growth && (reduced || !advanceGrowth(f.growth, now))) f.growth = null;
+    const stage = f.growth ? growthAt(f.growth.elapsed) : null;
     const sway = reduced ? 0 : Math.sin(now / 950 + f.seed) * .045;
-
+    const rootX = Math.sin(f.seed) * 9;
+    const rootY = Math.min(f.size * 2.35, Math.max(8, (1 - f.y) * height - 3));
     ctx.save();
     ctx.translate(f.x * width, f.y * height);
-    ctx.rotate(f.rotation + sway);
-    ctx.scale(grow, grow);
-    drawStem(f, sway);
+    ctx.rotate(f.rotation);
+    ctx.translate(rootX, rootY);
+    ctx.rotate(sway);
+    ctx.translate(-rootX, -rootY);
+    drawStem(f, stage, rootX, rootY);
+    if (stage) {
+      if (stage.bloom > 0) drawHead(ctx, f, stage);
+      ctx.restore();
+      return;
+    }
 
     // Cache the static petals per flower. The stem, growth and breeze stay live.
     const scale = Math.min(dpr, 1.5);
@@ -322,7 +354,7 @@
     ctx.restore();
   }
 
-  function drawHead(ctx, f) {
+  function drawHead(ctx, f, stage = null) {
     const type = f.type;
     const palette = palettes[type];
     const layers = type === 3 ? 2 : 1;
@@ -330,8 +362,11 @@
       const petals = type === 2 ? 10 : type === 4 ? 18 : type === 5 ? 7 : type === 1 ? 9 : 8;
       const radius = f.size * (layer === 0 ? 1 : .76);
       for (let i = 0; i < petals; i++) {
+        const open = stage ? petalOpening(stage.bloom, i, petals) : 1;
+        if (!open) continue;
         ctx.save();
         ctx.rotate((i / petals) * Math.PI * 2 + (type === 5 ? Math.sin(i * 4 + f.seed) * .12 : 0) + (layer ? Math.PI / petals : 0));
+        if (stage) ctx.scale(open, Math.sqrt(open));
         ctx.fillStyle = palette[(i + layer) % 2];
         petal(ctx, type, radius);
         ctx.fill();
@@ -342,6 +377,10 @@
       }
     }
 
+    if (stage) {
+      if (!stage.center) return;
+      ctx.scale(stage.center, stage.center);
+    }
     ctx.beginPath();
     ctx.arc(0, 0, f.size * (type === 4 ? .27 : .23), 0, Math.PI * 2);
     ctx.fillStyle = palette[2];
@@ -423,7 +462,7 @@
       x, y, type, size: 21 + (flowers.length % 3) * 4,
       rotation: (Math.random() - .5) * .22,
       seed: Math.random() * Math.PI * 2,
-      born: performance.now()
+      growth: reduced ? null : startGrowth()
     });
     if (flowers.length > MAX_FLOWERS) flowers.shift();
     updateReadout();

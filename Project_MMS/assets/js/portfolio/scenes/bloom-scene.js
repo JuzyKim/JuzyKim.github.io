@@ -1,3 +1,4 @@
+import { startGrowth, advanceGrowth, growthAt, petalOpening } from "../bloom-growth.js?v=grow-1";
 import { mountThreeScene } from "../core/scene-runtime.js";
 
 const host = document.querySelector("[data-scene-host='bloom']");
@@ -139,67 +140,135 @@ if (host) {
       }
     }
 
+    // Stage transforms live below the editable group. Resizing or dragging
+    // the plant never changes the time or the location of its roots.
+    const pose = new THREE.Object3D();
+    const closedBud = new THREE.Color("#82843d");
+    const adult = growthAt(Infinity);
+
+    function poseFlower(group, stage) {
+      const { stem, leaves, head, petals, center, heart, type } = group.userData;
+      const tip = .015 + stage.stem * 1.005;
+      const root = soil.position.y / group.scale.y;
+      const thickness = .48 + .52 * stage.stem;
+      stem.scale.set(thickness, tip - root, thickness);
+      stem.position.y = (tip + root) / 2;
+      head.position.y = tip;
+      head.visible = stage.bud > 0;
+
+      // The local origin of each leaf is its joint with the stem.
+      for (let i = 0; i < leaves.length; i++) {
+        const leaf = leaves[i];
+        const amount = i ? stage.upperLeaf : stage.lowerLeaf;
+        leaf.visible = amount > 0;
+        leaf.scale.set(.18 * amount, .038 * amount, .092 * amount);
+        leaf.rotation.z = 1.24 - 1.55 * amount + .14 * Math.sin(amount * Math.PI);
+      }
+      if (!head.visible) return;
+
+      // The green bud becomes the central disk as the petals peel away.
+      const radius = type === 4 ? .14 : .115;
+      const swell = stage.bud * (1 + .17 * Math.sin(stage.bloom * Math.PI));
+      const height = radius * swell * (1.44 - .44 * stage.center);
+      center.material.color.copy(closedBud).lerp(heart, stage.center);
+      center.scale.set(radius * swell, height, radius * swell);
+      center.position.y = height * (.8 - .52 * stage.center);
+
+      const unfurl = stage.bud * (.48 + .52 * stage.bloom);
+      const length = type === 4 ? .21 : .19;
+      const width = Math.min(.145, 1.25 / petals.count);
+      for (let i = 0; i < petals.count; i++) {
+        const angle = 2 * Math.PI * i / petals.count;
+        const open = petalOpening(stage.bloom, i, petals.count);
+        const lift = (1 - open) * 1.57 + .075 + (i % 2) * .09 - .24 * Math.sin(Math.PI * open);
+        // Rotate about the base, not the petal centre, so it stays attached.
+        const reach = length * unfurl;
+        const radial = (.092 - .06 * open) * stage.bud + reach * Math.cos(lift);
+        pose.position.set(radial * Math.cos(angle), reach * Math.sin(lift), radial * Math.sin(angle));
+        pose.rotation.set(0, -angle, lift, "YZX");
+        pose.scale.set(reach, .055 * unfurl, width * unfurl);
+        pose.updateMatrix();
+        petals.setMatrixAt(i, pose.matrix);
+      }
+      petals.instanceMatrix.needsUpdate = true;
+    }
+
     function createFlower(x, z, type = flowerSequence % names.length, scale = 1, rotation = 0, seed = Math.random() * 6.28) {
       const group = new THREE.Group();
       const flowerScale = Math.max(0.55, Math.min(1.85, scale));
-      const palette = palettes[type % palettes.length];
-      const stemMaterial = new THREE.MeshStandardMaterial({ color: "#5b5e28", roughness: 0.8 });
-      const leafMaterial = new THREE.MeshStandardMaterial({ color: "#5b5e28", roughness: 0.72 });
-      const petalMaterials = [
-        new THREE.MeshStandardMaterial({ color: palette[0], roughness: 0.48 }),
-        new THREE.MeshStandardMaterial({ color: palette[1], roughness: 0.42 })
-      ];
-      const centerMaterial = new THREE.MeshStandardMaterial({ color: palette[2], roughness: 0.5 });
-
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.055, 0.98, mobile ? 6 : 9), stemMaterial);
-      stem.position.y = 0.48;
-      group.add(stem);
-
-      const leafGeometry = new THREE.SphereGeometry(0.16, mobile ? 7 : 10, mobile ? 5 : 7);
-      [-1, 1].forEach((side, index) => {
-        const leaf = new THREE.Mesh(leafGeometry, leafMaterial);
-        leaf.position.set(side * 0.12, 0.37 + index * 0.15, 0.02);
-        leaf.scale.set(1.45, 0.24, 0.62);
-        leaf.rotation.z = side * -0.42;
-        group.add(leaf);
-      });
-
-      const head = new THREE.Group();
-      head.position.y = 1.02;
-      group.add(head);
-
-      const petalCount = type === 1 ? 10 : type === 4 ? 16 : type === 2 ? 12 : 8;
-      const petalGeometry = new THREE.SphereGeometry(1, mobile ? 7 : 10, mobile ? 5 : 8);
-      for (let i = 0; i < petalCount; i++) {
-        const angle = (i / petalCount) * Math.PI * 2;
-        const petal = new THREE.Mesh(petalGeometry, petalMaterials[i % 2]);
-        petal.position.set(Math.cos(angle) * 0.2, 0, Math.sin(angle) * 0.2);
-        petal.scale.set(0.15, 0.075, type === 4 ? 0.38 : 0.32);
-        petal.rotation.y = -angle;
-        head.add(petal);
-      }
-
-      const center = new THREE.Mesh(
-        new THREE.SphereGeometry(type === 4 ? 0.14 : 0.115, mobile ? 8 : 12, mobile ? 6 : 9),
-        centerMaterial
+      const palette = palettes[type];
+      const stem = new THREE.Mesh(
+        new THREE.CylinderGeometry(.026, .052, 1, mobile ? 6 : 9),
+        new THREE.MeshStandardMaterial({ color: "#5b5e28", roughness: .8 })
       );
-      center.position.y = 0.035;
-      head.add(center);
-
+      group.add(stem);
+      const leafGeometry = new THREE.SphereGeometry(1, mobile ? 7 : 10, mobile ? 5 : 7);
+      leafGeometry.translate(1, 0, 0);
+      const leafMaterial = new THREE.MeshStandardMaterial({ color: "#5b5e28", roughness: .72 });
+      const leaves = [0, 1].map(i => {
+        const leaf = new THREE.Mesh(leafGeometry, leafMaterial);
+        leaf.position.y = i ? .55 : .32;
+        leaf.rotation.order = "YZX";
+        leaf.rotation.y = i ? -.36 : Math.PI + .25;
+        group.add(leaf);
+        return leaf;
+      });
+      const head = new THREE.Group();
+      group.add(head);
+      const petalCount = type === 1 ? 10 : type === 4 ? 16 : type === 2 ? 12 : 8;
+      // A single draw per corolla, even when the petals open individually.
+      const petals = new THREE.InstancedMesh(
+        new THREE.SphereGeometry(1, mobile ? 7 : 10, mobile ? 5 : 8),
+        new THREE.MeshStandardMaterial({ roughness: .46 }),
+        petalCount
+      );
+      const tint = new THREE.Color();
+      for (let i = 0; i < petalCount; i++) petals.setColorAt(i, tint.set(palette[i % 2]));
+      // The closed bud is much smaller than the opened flower.
+      petals.boundingSphere = new THREE.Sphere(new THREE.Vector3(), .56);
+      const center = new THREE.Mesh(
+        new THREE.SphereGeometry(1, mobile ? 8 : 12, mobile ? 6 : 9),
+        new THREE.MeshStandardMaterial({ roughness: .5 })
+      );
+      head.add(petals, center);
       group.position.set(x, 0, z);
       group.rotation.y = rotation;
       group.scale.setScalar(flowerScale);
-      group.userData.flowerId = ++flowerSequence;
-      group.userData.type = type;
-      group.userData.scale = flowerScale;
-      group.userData.seed = seed;
-      group.userData.head = head;
-      group.userData.materials = [...petalMaterials, centerMaterial, stemMaterial, leafMaterial];
-      group.userData.sway = 0.02 + (seed % 0.06);
-
+      Object.assign(group.userData, {
+        flowerId: ++flowerSequence, type, scale: flowerScale, seed, stem, leaves, head, petals, center,
+        heart: new THREE.Color(palette[2]), sway: .02 + (seed % .06)
+      });
+      poseFlower(group, adult);
       flowers.push(group);
       scene.add(group);
       return group;
+    }
+
+    function plantFlower(x, z) {
+      const flower = createFlower(x, z);
+      if (!reducedMotion.matches) {
+        flower.userData.growth = startGrowth();
+        poseFlower(flower, growthAt(0));
+      }
+      setSelection(flower);
+      saveGarden();
+      playBloomSound();
+      if (status) status.textContent = "THE GARDEN IS READY";
+    }
+
+    // The shared runtime pauses its animation loop for reduced motion.
+    function renderStill() {
+      if (reducedMotion.matches) renderer.render(scene, camera);
+    }
+
+    function finishGrowth() {
+      if (!reducedMotion.matches) return;
+      for (const flower of flowers) {
+        if (!flower.userData.growth) continue;
+        poseFlower(flower, adult);
+        flower.userData.growth = null;
+      }
+      renderStill();
     }
 
     function serializeGarden() {
@@ -275,7 +344,11 @@ if (host) {
     function setSelection(group) {
       selected = group;
       selectionRing.visible = Boolean(group);
-      if (group) selectionRing.scale.setScalar(group.userData.scale * 1.25);
+      if (group) {
+        selectionRing.position.set(group.position.x, .035, group.position.z);
+        selectionRing.scale.setScalar(group.userData.scale * 1.25);
+      }
+      renderStill();
       updateControls();
     }
 
@@ -295,9 +368,10 @@ if (host) {
     function onPointerDown(event) {
       if (event.button !== undefined && event.button !== 0) return;
       eventToRay(event);
-      const meshes = flowers.flatMap(group => group.children.flatMap(child => child.children ? [child, ...child.children] : [child]));
-      const hits = raycaster.intersectObjects(meshes, true);
-      const hitFlower = hits.length ? selectedFromHit(hits[0].object) : null;
+      const hit = raycaster.intersectObjects(flowers, true).find(({ object }) =>
+        object.visible && object.parent.visible
+      );
+      const hitFlower = hit && selectedFromHit(hit.object);
 
       if (hitFlower) {
         setSelection(hitFlower);
@@ -309,12 +383,7 @@ if (host) {
       const groundHits = raycaster.intersectObject(soil, false);
       if (groundHits.length) {
         const point = groundHits[0].point;
-        const flower = createFlower(point.x, point.z, flowerSequence % names.length);
-        flower.position.x = Math.max(-6.7, Math.min(6.7, flower.position.x));
-        flower.position.z = Math.max(-4.1, Math.min(4.1, flower.position.z));
-        setSelection(flower);
-        saveGarden();
-        playBloomSound();
+        plantFlower(Math.max(-6.7, Math.min(6.7, point.x)), Math.max(-4.1, Math.min(4.1, point.z)));
       } else {
         setSelection(null);
       }
@@ -328,6 +397,7 @@ if (host) {
         selected.position.z = Math.max(-4.1, Math.min(4.1, hitPoint.z));
         selectionRing.position.x = selected.position.x;
         selectionRing.position.z = selected.position.z;
+        renderStill();
       }
     }
 
@@ -338,26 +408,44 @@ if (host) {
     }
 
     function addRandomFlower() {
-      const x = (Math.random() - 0.5) * 8.6;
-      const z = (Math.random() - 0.5) * 5.2;
-      const flower = createFlower(x, z);
-      setSelection(flower);
-      saveGarden();
-      playBloomSound();
+      // Keep the new sprout in view on narrow screens and clear of older blooms.
+      const p = new THREE.Vector3();
+      let bestX = 0, bestZ = 0, clearance = -Infinity;
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const z = (Math.random() - .5) * 4.9;
+        const halfWidth = (camera.position.z - z) * Math.tan(camera.fov * Math.PI / 360) * camera.aspect;
+        const x = (Math.random() * 2 - 1) * Math.min(4, halfWidth * .8);
+        p.set(x, 0, z).project(camera);
+        let space = Infinity;
+        for (const other of flowers) {
+          const distance = Math.hypot(x - other.position.x, z - other.position.z);
+          space = Math.min(space, distance - .5 * other.userData.scale);
+        }
+        if (Math.abs(p.y) < .9 && space > clearance) {
+          bestX = x;
+          bestZ = z;
+          clearance = space;
+          if (space > .65) break;
+        }
+      }
+      plantFlower(bestX, bestZ);
+    }
+
+    function disposeFlower(group) {
+      scene.remove(group);
+      group.userData.petals.dispose();
+      group.traverse(part => {
+        if (!part.isMesh || part === group.userData.leaves[1]) return;
+        part.geometry.dispose();
+        part.material.dispose();
+      });
     }
 
     function removeSelected() {
       if (!selected) return;
       const index = flowers.indexOf(selected);
       if (index >= 0) flowers.splice(index, 1);
-      scene.remove(selected);
-      selected.traverse(object => {
-        if (object.geometry) object.geometry.dispose();
-        if (object.material) {
-          const list = Array.isArray(object.material) ? object.material : [object.material];
-          list.forEach(material => material.dispose());
-        }
-      });
+      disposeFlower(selected);
       setSelection(null);
       saveGarden();
     }
@@ -366,22 +454,16 @@ if (host) {
       if (!selected) return;
       selected.userData.scale = Math.max(0.55, Math.min(1.85, selected.userData.scale * factor));
       selected.scale.setScalar(selected.userData.scale);
+      const { growth } = selected.userData;
+      poseFlower(selected, growth ? growthAt(growth.elapsed) : adult);
       selectionRing.scale.setScalar(selected.userData.scale * 1.25);
+      renderStill();
       saveGarden();
       updateControls();
     }
 
     function resetGarden() {
-      flowers.slice().forEach(group => {
-        scene.remove(group);
-        group.traverse(object => {
-          if (object.geometry) object.geometry.dispose();
-          if (object.material) {
-            const list = Array.isArray(object.material) ? object.material : [object.material];
-            list.forEach(material => material.dispose());
-          }
-        });
-      });
+      flowers.forEach(disposeFlower);
       flowers.length = 0;
       setSelection(null);
       saveGarden();
@@ -398,6 +480,7 @@ if (host) {
       fill.intensity = isDay ? 0.9 : 0.38;
       soilMaterial.color.set(isDay ? "#640011" : "#5b5e28");
       controls.dayNight.textContent = isDay ? "Switch to Night" : "Switch to Day";
+      renderStill();
     }
 
     function exportGarden() {
@@ -442,6 +525,7 @@ if (host) {
     renderer.domElement.addEventListener("pointerup", finishDrag);
     renderer.domElement.addEventListener("pointercancel", finishDrag);
 
+    reducedMotion.addEventListener("change", finishGrowth);
     loadGarden();
 
     if (status) status.textContent = "THE GARDEN IS READY";
@@ -451,7 +535,12 @@ if (host) {
       update(time) {
         const seconds = time * 0.001;
         flowers.forEach(group => {
-          const head = group.userData.head;
+          const { head, growth } = group.userData;
+          if (growth) {
+            const growing = advanceGrowth(growth, time);
+            poseFlower(group, growing ? growthAt(growth.elapsed) : adult);
+            if (!growing) group.userData.growth = null;
+          }
           const amount = windEnabled && !reducedMotion.matches ? group.userData.sway : 0.012;
           head.rotation.z = Math.sin(seconds * 0.75 + group.userData.seed) * amount;
           head.rotation.x = Math.cos(seconds * 0.55 + group.userData.seed) * amount * 0.6;
@@ -476,6 +565,8 @@ if (host) {
         }
       },
       dispose() {
+        reducedMotion.removeEventListener("change", finishGrowth);
+        flowers.forEach(group => group.userData.petals.dispose());
         controls.add.removeEventListener("click", addRandomFlower);
         controls.smaller.replaceWith(controls.smaller.cloneNode(true));
         controls.larger.replaceWith(controls.larger.cloneNode(true));
