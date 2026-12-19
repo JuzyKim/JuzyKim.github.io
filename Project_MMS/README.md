@@ -91,6 +91,10 @@ Do not leave the instructional placeholder text in the final submission. Use acc
 
 The home page includes a functional Canvas 2D composition (`assets/js/canvas-art.js`). Visitors can move the pointer, tap to add a flower, regenerate the composition and pause/resume motion. The menu, cards, buttons and reveal transitions use CSS/JavaScript animation. Reduced-motion preferences are respected.
 
+### Mouse fluid blur
+
+Zhuldyz Tashbolat created the original mouse-fluid-blur demo. In the portfolio, `willow-light.js` measures pointer travel and runs the flow in fixed 15 ms steps. On Home, `crystal-lens.js` applies her WebGL 2 velocity field, 15-sample grainy blur and highlight to the live willow and 260 drifting particles. `crystal-backdrop.js` adapts the same flow to HTML with a Canvas 2D displacement map and SVG backdrop filter. The trail fades at rest and switches off for reduced motion. The gallery dialog and media controls stay clear.
+
 ## Accessibility and responsive behaviour
 
 - Separate pages for each main section, with a shared menu and a clear link back to the home page
@@ -104,6 +108,7 @@ The home page includes a functional Canvas 2D composition (`assets/js/canvas-art
 ## External dependencies and credits
 
 - Google Fonts: Anton and Space Mono (loaded from Google Fonts; fallback fonts are provided)
+- Three.js 0.187.0 and its loaders, served by jsDelivr for the live 3D scenes
 - Google `<model-viewer>` 4.0.0 (loaded from Google's CDN on the 3D page)
 - Decorative cross motif retained from the original portfolio HTML supplied for this project
 - The demo GLB model is generated as a technical viewer test asset and is not a substitute for the student's own 3D portfolio work

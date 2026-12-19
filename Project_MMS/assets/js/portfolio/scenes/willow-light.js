@@ -1,5 +1,5 @@
-import { createCrystalLens, crystal } from './crystal-lens.js?v=1';
-import { createBackdrop } from './crystal-backdrop.js?v=1';
+import { createFluidBlur, CFG } from './crystal-lens.js?v=fluid-1';
+import { createBackdrop } from './crystal-backdrop.js?v=fluid-1';
 
 const hero = document.querySelector('.s-home .hero');
 const prompt = hero?.querySelector('.willow-prompt');
@@ -7,7 +7,7 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const light = document.createElement('div');
 light.className = 'willow-light';
 light.setAttribute('aria-hidden', 'true');
-light.style.setProperty('--clarity', crystal.clarityMix);
+light.style.setProperty('--clarity', '.9');
 document.body.append(light);
 
 const center = new Float32Array(4);
@@ -20,8 +20,11 @@ let inScene = false, drawing = false, clear = true;
 let frame = 0, lastTime = 0, lastMove = 0;
 let rendererReady = false;
 
-// Zhuldyz's WebGL 1 pointer and opening sweep. Reuse the current render
-// loop so there is just one simulation, even while the model is loading.
+// Both output paths use the same normalized stroke and fixed simulation step.
+// The prompt, leaves and meadow retain their gentler, damped movement.
+const flow = { x: .5, y: .5, fx: 0, fy: 0, steps: 0, fade: 0, clear: true };
+let remainder = 0;
+const trailMs = 2900;
 const demo = { active: false, start: 0, duration: 2400 };
 let interacted = false;
 let demoTimer = 0;
@@ -71,8 +74,22 @@ function useScene() {
   return inScene && rendererReady && hero.classList.contains('has-terrain');
 }
 
-// Use the original normalized pointer, time-based follow and velocity from
-// the crystal lens. Stop updating both render paths once the tail has faded.
+// Preserve pointer travel on high refresh displays until the next fluid step.
+function advanceFlow(dt, now, render) {
+  remainder += Math.min(dt, .1);
+  flow.steps = Math.floor(remainder / CFG.dt);
+  remainder -= flow.steps * CFG.dt;
+  flow.clear = clear;
+  flow.fade = Math.max(0, Math.min(1, (trailMs - (now - lastMove)) / 750));
+  if (flow.steps) {
+    flow.fx = (pointer.tx - flow.x) * CFG.mouseForce;
+    flow.fy = (pointer.ty - flow.y) * CFG.mouseForce * bounds.height / bounds.width;
+    flow.x = pointer.tx;
+    flow.y = pointer.ty;
+  }
+  render(flow);
+}
+
 function advance(now, render) {
   if (demo.active) {
     const p = Math.min(1, (now - demo.start) / demo.duration);
@@ -83,7 +100,7 @@ function advance(now, render) {
     if (!demo.active) hero.removeAttribute("data-show-prompt");
     lastMove = now;
   }
-  if (!bounds || (!drawing && now - lastMove > 1050)) {
+  if (!bounds || (!drawing && now - lastMove >= trailMs)) {
     breeze[2] = 0;
     clear = true;
     light.style.setProperty('--power', '0');
@@ -99,7 +116,7 @@ function advance(now, render) {
   pointer.vy = pointer.y - pointer.py;
   pointer.active = drawing;
   drawing = false;
-  render(pointer, dt, now * .001, clear);
+  advanceFlow(elapsed, now, render);
   clear = false;
   pointer.px = pointer.x;
   pointer.py = pointer.y;
@@ -124,7 +141,7 @@ function paintBackdrop(now) {
   }
   if (clear || now - lastTime >= 1000 / 45) {
     if (!advance(now, backdrop.render)) return;
-    light.style.setProperty('--power', '1');
+    light.style.setProperty('--power', String(flow.fade));
   }
   frame = requestAnimationFrame(paintBackdrop);
 }
@@ -139,6 +156,9 @@ function startDemoSweep() {
   lastTime = lastMove - 16;
   pointer.x = pointer.px = pointer.tx = .24;
   pointer.y = pointer.py = pointer.ty = .45;
+  flow.x = pointer.tx;
+  flow.y = pointer.ty;
+  remainder = 0;
   label.x = pointer.x * bounds.width + 18;
   label.y = (1 - pointer.y) * bounds.height - 10;
   hero.toggleAttribute('data-show-prompt', hero.hasAttribute('data-sound-prompt'));
@@ -189,7 +209,12 @@ function move(event) {
     label.y = event.clientY - bounds.top - 12;
     clear = true;
   }
-  if (clear) lastTime = lastMove - 16;
+  if (entering || clear && !drawing) {
+    flow.x = nx;
+    flow.y = ny;
+    remainder = 0;
+    lastTime = lastMove - 16;
+  }
   drawing = true;
   if (inScene) hero.toggleAttribute('data-show-prompt', event.pointerType === 'mouse' && hero.hasAttribute('data-sound-prompt'));
   if (!useScene() && !frame) {
@@ -224,14 +249,20 @@ export function attachLens(scene, renderer) {
   rendererReady = true;
   canvas.addEventListener('webglcontextrestored', restore);
   scene.onAfterRender = () => {
-    if (!bounds || !useScene() || (clear && !drawing)) return;
+    if (!rendererReady || motion.matches || !hero.classList.contains('has-terrain')) return;
+    const active = bounds && useScene() && (!clear || drawing);
+    if (!lens && !active) return;
     renderer.resetState();
     try {
-      lens ??= createCrystalLens(renderer.getContext());
-      advance(performance.now(), lens.render);
+      lens ??= createFluidBlur(renderer.getContext());
+      const now = performance.now();
+      lens.drawDust(now);
+      if (active) advance(now, lens.render);
     } catch (error) {
       console.warn('Switching to the backdrop lens.', error);
       rendererReady = false;
+      lens?.dispose();
+      lens = null;
       reset();
     } finally {
       renderer.resetState();
