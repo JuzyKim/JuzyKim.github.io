@@ -9,9 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="assets/css/soundtrack.css?v=willow-1">
-  <link rel="stylesheet" href="assets/css/styles.css?v=aligned-index-1">
-  <link rel="stylesheet" href="assets/css/home-work.css?v=three-colours-1">
-  <link rel="stylesheet" href="assets/css/willow-light.css?v=night-1">
+  <link rel="stylesheet" href="assets/css/styles.css?v=motifs-1">
+  <link rel="stylesheet" href="assets/css/home-work.css?v=motifs-1">
+  <link rel="stylesheet" href="assets/css/willow-light.css?v=motifs-1">
+  <link rel="stylesheet" href="assets/css/motifs.css?v=1">
+  <script defer src="assets/js/portfolio/motifs.js?v=1"></script>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
   </script>
@@ -61,7 +63,11 @@
     <canvas class="willow-orbs"></canvas>
   </div>
   <div class="hero-meta"><span>Graphic designer / Multimedia</span><span class="hero-interaction-hint">MOVE / DRAG / CLICK</span><span>Portfolio 2026</span></div>
-  <div class="hero-symbols" aria-hidden="true"><span class="hero-symbol symbol-one">＋</span><span class="hero-symbol symbol-two">×</span><span class="hero-symbol symbol-three">＋</span><span class="hero-symbol symbol-four">×</span></div>
+  <div class="garden-sky" aria-hidden="true">
+    <span data-motif="constellation"></span>
+    <span data-motif="butterfly" class="butterfly-near"></span>
+    <span data-motif="butterfly" class="butterfly-far"></span>
+  </div>
   <div class="home-scene-host" data-scene-host="home" aria-hidden="true">
     <svg width="0" height="0" focusable="false">
       <defs>
@@ -101,7 +107,7 @@
   </div>
 </section>
 <section class="intro-section reveal" aria-labelledby="introTitle">
-  <div><span class="eyebrow">01 / About</span></div>
+  <div class="about-signature"><span class="eyebrow">01 / About</span><span class="seed-stamp" data-motif="dandelion" aria-hidden="true"></span></div>
   <div><h2 id="introTitle">A little about me</h2><p>I’m Zhuldyz, a graphic design and multimedia student who enjoys turning ideas into expressive visual stories. I work with Illustrator, Photoshop and Figma, exploring visual identity, image-making and digital experiences. I like experimenting with composition, colour and details until each project finds its own visual language.</p><div class="intro-skills" aria-label="Design skills"><span>ILLUSTRATOR</span><span>PHOTOSHOP</span><span>FIGMA</span><span>VISUAL STORYTELLING</span></div><a class="about-visit-link" href="about.html">Discover more about me <span aria-hidden="true">↗</span></a></div>
 </section>
 <section class="canvas-section reveal" id="emotion-in-bloom" aria-labelledby="canvasTitle">
@@ -121,28 +127,28 @@
   </div>
   <div class="home-work-gallery" id="homeWorkGallery" tabindex="0" aria-label="Portfolio categories, scroll horizontally to explore">
     <a class="home-work-card work-image" href="image-editing.html">
-      <span class="home-work-top"><small>01 / IMAGE</small><span aria-hidden="true">↗</span></span>
-      <span class="home-work-art" aria-hidden="true"><i class="work-orbit"></i><i class="work-frame"></i><i class="work-mark work-cross"></i></span>
+      <span class="home-work-top"><small>01 / IMAGE</small><span aria-hidden="true"></span></span>
+      <span class="poster-art" data-motif="rosette" aria-hidden="true"></span>
       <span class="home-work-copy"><strong>Image<br>Editing</strong><small>Composition / Retouch / Visual stories</small></span>
     </a>
     <a class="home-work-card work-video" href="video-editing.html">
-      <span class="home-work-top"><small>02 / MOTION</small><span aria-hidden="true">↗</span></span>
-      <span class="home-work-art" aria-hidden="true"><i class="work-frame"></i><i class="work-orbit"></i><i class="work-mark work-flower-cream"></i></span>
+      <span class="home-work-top"><small>02 / MOTION</small><span aria-hidden="true"></span></span>
+      <span class="poster-art" data-motif="portal" aria-hidden="true"></span>
       <span class="home-work-copy"><strong>Video<br>Editing</strong><small>Rhythm / Sequence / Motion</small></span>
     </a>
     <a class="home-work-card work-audio" href="audio-editing.html">
-      <span class="home-work-top"><small>03 / SOUND</small><span aria-hidden="true">↗</span></span>
-      <span class="home-work-art" aria-hidden="true"><i class="work-orbit"></i><i class="work-mark work-waves"></i><i class="work-mark work-cross"></i></span>
+      <span class="home-work-top"><small>03 / SOUND</small><span aria-hidden="true"></span></span>
+      <span class="poster-art" data-motif="sound" aria-hidden="true"></span>
       <span class="home-work-copy"><strong>Audio<br>Editing</strong><small>Sound / Texture / Atmosphere</small></span>
     </a>
     <a class="home-work-card work-space" href="3d-graphics.html">
-      <span class="home-work-top"><small>04 / SPACE</small><span aria-hidden="true">↗</span></span>
-      <span class="home-work-art" aria-hidden="true"><i class="work-frame"></i><i class="work-mark work-grid"></i><i class="work-orbit"></i><i class="work-mark work-cross"></i></span>
+      <span class="home-work-top"><small>04 / SPACE</small><span aria-hidden="true"></span></span>
+      <span class="poster-art" data-motif="sculpture" aria-hidden="true"></span>
       <span class="home-work-copy"><strong>3D<br>Graphics</strong><small>Form / Material / Dimension</small></span>
     </a>
     <a class="home-work-card work-identity" href="branding.html">
-      <span class="home-work-top"><small>05 / IDENTITY</small><span aria-hidden="true">↗</span></span>
-      <span class="home-work-art" aria-hidden="true"><i class="work-frame"></i><i class="work-orbit"></i><i class="work-mark work-flower-burgundy"></i></span>
+      <span class="home-work-top"><small>05 / IDENTITY</small><span aria-hidden="true"></span></span>
+      <span class="poster-art" data-motif="emblem" aria-hidden="true"></span>
       <span class="home-work-copy"><strong>Branding</strong><small>Identity / Systems / Storytelling</small></span>
     </a>
   </div>
@@ -162,7 +168,7 @@
 </footer>
 <script src="assets/js/portfolio/soundtrack.js?v=willow-light-1" defer></script>
 <script src="assets/js/site.js?v=contact-scene-20261217-1" defer></script>
-<script src="assets/js/portfolio/home-work.js?v=animated-work-20261218" defer></script>
+<script src="assets/js/portfolio/home-work.js?v=motifs-1" defer></script>
 <script type="module" src="assets/js/canvas-art.js?v=grow-1"></script>
 <script type="module" src="assets/js/portfolio/scenes/home-scene.js?v=stars-1"></script>
 <script type="module" src="assets/js/portfolio/scenes/home-loading.js"></script>

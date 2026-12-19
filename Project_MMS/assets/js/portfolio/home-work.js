@@ -56,21 +56,6 @@
     }
   });
 
-  // The same original PNG motifs are used here as in the garden. Each layer
-  // follows the pointer at its own depth and drifts on its own CSS timeline.
-  cards.forEach(card => {
-    card.addEventListener('pointermove', event => {
-      if (event.pointerType === 'touch' || reducedMotion.matches || track.classList.contains('is-dragging')) return;
-      const box = card.getBoundingClientRect();
-      card.style.setProperty('--mx', ((event.clientX - box.left) / box.width - .5) * 34 + 'px');
-      card.style.setProperty('--my', ((event.clientY - box.top) / box.height - .5) * 26 + 'px');
-    }, {passive:true});
-    card.addEventListener('pointerleave', () => {
-      card.style.setProperty('--mx', '0px');
-      card.style.setProperty('--my', '0px');
-    });
-  });
-
   // Mouse drag complements native touch swipes/trackpad scrolling;
   // only suppress a link when the user actually drags rather than clicks.
   let drag = null;
@@ -90,7 +75,6 @@
       drag.moved = true;
       track.classList.add('is-dragging');
       track.setPointerCapture(event.pointerId);
-      cards.forEach(card => {card.style.setProperty('--mx','0px');card.style.setProperty('--my','0px');});
     }
     if (drag.moved) {
       event.preventDefault();

@@ -1,0 +1,163 @@
+/* Two inks per drawing. The same artwork follows each project from its
+   gallery cover to the section heading. */
+[data-motif] {
+  --motif-paper: var(--card-bg, var(--card-surface, var(--paper)));
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+[data-motif] svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.poster-art {
+  position: absolute;
+  z-index: 1;
+  width: 56%;
+  height: 74%;
+  top: 7%;
+  right: 1%;
+}
+.poster-art:is([data-motif="rosette"], [data-motif="portal"]) { right: 2.5%; }
+.poster-art[data-motif="sound"] { width: 59%; top: 6%; }
+.portfolio-category-card .poster-art { width: 58%; top: 7%; height: 63%; }
+@media (min-width: 1001px) {
+  .poster-art:is([data-motif="sculpture"], [data-motif="emblem"]) { top: 6%; height: 64%; }
+  .portfolio-category-card .poster-art:is([data-motif="sculpture"], [data-motif="emblem"]) { height: 60%; }
+}
+.home-work-top span, .portfolio-card-top span {
+  display: block;
+  width: .78em;
+  height: .78em;
+  background: currentColor;
+  clip-path: polygon(15% 0,100% 0,100% 85%,88% 85%,88% 20%,9% 100%,0 91%,80% 12%,15% 12%);
+}
+.s-about .about-story h2 { line-height: .94; }
+.s-portfolio .portfolio-category-card:focus-visible { outline-offset: -5px; }
+.page-hero { position: relative; padding-right: 29%; }
+.section-art {
+  position: absolute;
+  right: 1%;
+  top: 0;
+  width: 26%;
+  height: calc(100% - 1.4rem);
+}
+.page-hero h1 { font-size: clamp(3.5rem, 11.5vw, 10rem); }
+.about-signature {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.seed-stamp { width: min(93%, 270px); align-self: center; aspect-ratio: 1; }
+.seed-stamp text { font-family: var(--sans); }
+.contact-sprig { margin: 1.15rem auto 0 0; width: min(88%, 295px); aspect-ratio: 380/226; }
+.s-contact .contact-form-intro h2 { line-height: .92; }
+.garden-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: var(--lem);
+  pointer-events: none;
+  opacity: var(--caption-fade,1);
+}
+.garden-sky [data-motif] { position: absolute; aspect-ratio: 1; }
+.garden-sky [data-motif="constellation"] {
+  width: clamp(110px, 13vw, 265px);
+  right: 4%;
+  top: 20%;
+  transform: translateY(-50%);
+  opacity: .81;
+}
+.garden-sky [data-motif="butterfly"] { --motif-paper: var(--cher); }
+.butterfly-near { width: clamp(49px,5.6vw,104px); left: 20%; top: 40%; rotate: -23deg; }
+.butterfly-far { width: clamp(36px,3.5vw,74px); right: 13%; top: 52%; rotate: 28deg; }
+@media (max-aspect-ratio: 4/3) {
+  .butterfly-near { left: 9%; top: 53%; }
+  .butterfly-far { right: 9%; top: 34%; }
+  .garden-sky [data-motif="constellation"] { right: 19%; top: 16%; }
+}
+@media (max-width: 760px) {
+  .home-work-card .poster-art, .portfolio-category-card .poster-art {
+    width: 86%;
+    right: 6%;
+    top: 10%;
+    height: 52%;
+  }
+  .about-signature { flex-direction: row; justify-content: space-between; align-items: center; }
+  .seed-stamp { width: min(37vw,170px); flex-shrink: 0; }
+  .contact-sprig { margin-left: auto; margin-right: 4%; width: min(68%,240px); }
+}
+@media (max-width: 600px) {
+  .page-hero { padding-right: 0; gap: .8rem; }
+  .page-hero .eyebrow { margin-bottom: clamp(1.5rem, 26vw - 4rem, 3rem); }
+  .page-hero h1 { font-size: 15vw; }
+  .section-art { top: -.4rem; right: 0; width: min(26vw,110px); height: min(26vw,110px); }
+  .garden-sky [data-motif="constellation"] { width: 25vw; top: 18%; right: 19%; }
+}
+@media (min-width:761px) and (max-width:1000px) {
+  .poster-art, .portfolio-category-card .poster-art { width: 70%; height: 59%; right: 3%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .poster-art, .section-art, .seed-stamp, .garden-sky [data-motif] {
+    translate: var(--mx,0px) var(--my,0px);
+    transition: translate .65s cubic-bezier(.22,.8,.25,1), scale .55s ease;
+  }
+  :is(.home-work-card,.portfolio-category-card,.page-hero):is(:hover,:focus-visible) :is(.poster-art,.section-art) {
+    scale: 1.055;
+  }
+  .is-dragging .poster-art { translate: none; }
+  .motif-turn { animation: motif-spin 65s linear infinite; }
+  [data-motif="emblem"] .motif-turn { animation-direction: reverse; }
+  [data-motif="portal"] .motif-turn { animation-duration: 13s; }
+  .motif-bloom, .motif-bud, .motif-slab, .motif-gate, .motif-sound, .motif-loop {
+    transition: transform .7s cubic-bezier(.17,.72,.23,1);
+  }
+  :is(.home-work-card,.portfolio-category-card,.page-hero):is(:hover,:focus-visible) {
+    --bloom-angle: 32deg;
+    --slab-gap: 7px;
+    --loop-lift: -9px;
+    --gate-gap: 3px;
+    --wave: 1.16;
+  }
+  .motif-loop { transform: translateY(var(--loop-lift,0px)); }
+  .motif-bloom { transform: rotate(var(--bloom-angle,0deg)); }
+  .motif-flakes, .motif-seed { animation: motif-drift 5s ease-in-out infinite alternate; }
+  .motif-gate { transform: translateX(calc(var(--layer) * var(--gate-gap,0px))); }
+  .motif-slab { transform: translateY(calc(var(--layer) * var(--slab-gap,0px))); }
+  .motif-planet { animation: motif-rock 6s ease-in-out infinite alternate; }
+  .motif-sound { transform: scaleY(var(--wave,1)); }
+  .motif-meter { transform-box: fill-box; transform-origin: center; animation: motif-beat .9s ease-in-out infinite alternate; }
+  .motif-pulse { animation: motif-pulse 2.4s ease-in-out infinite alternate; }
+  .motif-seedhead { animation: motif-rock 5s ease-in-out infinite alternate; }
+  .contact-form-scene:is(:hover,:focus-within) .motif-bud,
+  .contact-flower-open .motif-bud { transform: rotate(-26deg); }
+  .garden-sky .butterfly-far { translate: calc(-.65 * var(--mx,0px)) calc(-.65 * var(--my,0px)); }
+  [data-motif="butterfly"] svg { animation: motif-flight 6s ease-in-out infinite alternate; }
+  .motif-wing { animation: motif-flutter 2.9s ease-in-out infinite; }
+  .butterfly-far svg, .butterfly-far .motif-wing { animation-delay: -1.8s; }
+  .motif-star { animation: motif-twinkle 2s ease-in-out infinite alternate; }
+  .motif-paused * { animation-play-state: paused !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-motif], [data-motif] * { transition: none !important; animation: none !important; }
+}
+@keyframes motif-spin { to { transform: rotate(360deg); } }
+@keyframes motif-drift { to { transform: translate(3px,-11px) rotate(5deg); } }
+@keyframes motif-rock { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes motif-beat { to { transform: scaleY(.35); } }
+@keyframes motif-pulse { to { transform: scale(.87); } }
+@keyframes motif-twinkle { from { opacity:.3; } to { opacity:1; } }
+@keyframes motif-flight {
+  0% { transform: translate(-9px,8px) rotate(8deg); }
+  50% { transform: translate(8px,-9px) rotate(-12deg); }
+  100% { transform: translate(19px,3px) rotate(5deg); }
+}
+@keyframes motif-flutter {
+  0%, 26%, 51%, 100% { transform: scaleX(1); }
+  13%, 38% { transform: scaleX(.41); }
+  74% { transform: scaleX(.84); }
+}
