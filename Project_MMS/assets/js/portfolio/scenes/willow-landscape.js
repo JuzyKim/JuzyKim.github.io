@@ -1,5 +1,5 @@
-import { createTerrain, createGroundPreview, mountTerrain, terrainHeight } from './terrain.js?v=tulips-1';
-import { mountMeadow } from './meadow.js?v=crimson-1';
+import { createTerrain, createGroundPreview, mountTerrain, terrainHeight } from './terrain.js?v=midnight-1';
+import { mountMeadow } from './meadow.js?v=midnight-1';
 
 const wide = [
   // x, y, radius in a 1900 × 852 scene, depth
@@ -77,9 +77,14 @@ function paintSky(canvas, layout, pixelRatio) {
       const low = Math.min(1, Math.max(0, (v + .045 * clouds) / .72));
       const grain = (random() - .5) * (3 + 12 * mist);
       const p = (j * dust.width + i) * 4;
-      pixels.data[p] = 5 + 55 * low ** 1.56 + 52 * mist + grain + clouds * 6;
-      pixels.data[p+1] = 6 + 7 * low + 39 * mist + grain + clouds * 6;
-      pixels.data[p+2] = 18 + 18 * low + 56 * mist + grain + clouds * 11;
+      const beam = bell((u - 1.02 + v * .46) / .31) * bell((v - .22) / .55) * (.73 + clouds * .5);
+      const veil = bell((v - .725 + .023 * Math.sin(x * 5) + .047 * clouds) / .059)
+        * (.83 + clouds * .56) * .164;
+      const tone = low ** 1.69;
+      const texture = grain * .62 + clouds * 5;
+      pixels.data[p] = 4 + 37 * tone + 31 * mist + texture + 23 * beam + 143 * veil;
+      pixels.data[p+1] = 3 + 18 * tone + 24 * mist + texture + 18 * beam + 107 * veil;
+      pixels.data[p+2] = 13 + 48 * tone + 50 * mist + texture + 39 * beam + 153 * veil;
       pixels.data[p+3] = 255;
     }
   }
@@ -102,7 +107,7 @@ function paintSky(canvas, layout, pixelRatio) {
     const r = (.25 + luminance * .78) * ratio;
     if (luminance > .92) halo(x, y, r * 4.5, '#ffefc452');
     ctx.fillStyle = i % 4 ? '#fff6d9' : '#d6deff';
-    ctx.globalAlpha = (.23 + .76 * luminance) * Math.min(1, (.77 - v) * 6);
+    ctx.globalAlpha = .75 * (.23 + .76 * luminance) * Math.min(1, (.77 - v) * 6);
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
@@ -124,15 +129,17 @@ function makeOrb() {
   const ctx = texture.getContext('2d');
   ctx.translate(400, 400);
   const light = ctx.createRadialGradient(0, 0, 0, 0, 0, 400);
+  ctx.globalAlpha = .56;
   ctx.fillStyle = stops(light, [
-    [0,'#fff6bc'], [.15,'#fff5b6'], [.17,'#ffd682f9'], [.20,'#ffb165de'],
-    [.26,'#ffa76193'], [.42,'#ec99534b'], [.66,'#ffbc6d1c'], [1,'#ffbe7a00']
+    [0,'#f7c77b'], [.148,'#f7c77b'], [.17,'#ff9e41e0'], [.21,'#ff9e4191'],
+    [.27,'#ff9e4153'], [.41,'#ff9e4126'], [.70,'#ff9e410a'], [1,'#ff9e4100']
   ]);
   ctx.fillRect(-400, -400, 800, 800);
+  ctx.globalAlpha = 1;
   ctx.beginPath();
   ctx.arc(0, 0, 64, 0, Math.PI * 2);
   const ball = ctx.createRadialGradient(26, -29, 2, 9, -9, 77);
-  ctx.fillStyle = stops(ball, [[0,'#fffef0'], [.54,'#f5f3ce'], [.84,'#e7dfb8'], [1,'#bdaa84']]);
+  ctx.fillStyle = stops(ball, [[0,'#fff1bf'], [.58,'#f7c77b'], [1,'#af6438']]);
   ctx.fill();
   ctx.clip();
   const random = seededRandom(24);
@@ -143,6 +150,58 @@ function makeOrb() {
     ctx.fill();
   }
   return texture;
+}
+
+function makeFirefly() {
+  const pin = document.createElement('canvas');
+  pin.width = pin.height = 80;
+  const ctx = pin.getContext('2d');
+  ctx.fillStyle = stops(ctx.createRadialGradient(40, 40, 0, 40, 40, 40), [
+    [0, '#fffaca'], [.089, '#ffeca8'], [.19, '#ffd5766e'], [.4, '#ffb53d26'], [1, '#ff941900']
+  ]);
+  ctx.fillRect(0, 0, 80, 80);
+  return pin;
+}
+
+// One draw call for the swarm. Keep each light near its own patch of grass
+// and use the scene clock so visibility and reduced motion work as usual.
+function mountFireflies(THREE, ground, pin) {
+  const seed = seededRandom(14576);
+  const positions = [], sizes = [];
+  for (let i = 0; i < 98; i++) {
+    sizes.push(.063 + .195 * seed() ** 2);
+    const x = (seed() - .5) * 12.5, z = 3 - 7 * seed() ** 2;
+    positions.push(x, terrainHeight(x, z) + .19 + seed() ** 2 * 1.8, z);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('sparkSize', new THREE.Float32BufferAttribute(sizes, 1));
+  const map = new THREE.CanvasTexture(pin);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const clock = { value: 0 };
+  const material = new THREE.PointsMaterial({
+    map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false
+  });
+  material.onBeforeCompile = shader => {
+    shader.uniforms.fireflyTime = clock;
+    shader.vertexShader = `
+      uniform float fireflyTime;
+      attribute float sparkSize;
+      varying float intensity;
+    ` + shader.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      float phase = position.x * 17. + position.z * 8.;
+      float t = phase + fireflyTime * (.32 + sparkSize);
+      transformed.xy += vec2(.095 * sin(t), .07 * cos(t * 1.3));
+      intensity = .69 + .29 * sin(phase + fireflyTime * (1. + sparkSize * 4.));
+    `).replace('gl_PointSize = size;', 'gl_PointSize = size * sparkSize * projectionMatrix[1][1];');
+    shader.fragmentShader = 'varying float intensity;\n' + shader.fragmentShader.replace(
+      '#include <opaque_fragment>', 'diffuseColor.a *= intensity;\n#include <opaque_fragment>');
+  };
+  const swarm = new THREE.Points(geometry, material);
+  swarm.name = 'Meadow fireflies';
+  ground.add(swarm);
+  return clock;
 }
 
 // The stills contain their own cutout foliage. Modulate only the visible
@@ -158,15 +217,15 @@ function lightPreview(host, poster) {
       ? ctx.createLinearGradient(.03, .57, .98, .41)
       : ctx.createLinearGradient(.27, .61, .77, .43);
     ctx.fillStyle = stops(gradient, [
-      [0, '#655f58'], [.29, '#77736a'], [.50, '#979182'],
-      [.72, '#c9bf9d'], [.91, '#f9edc2'], [1, '#fff3cb']
+      [0, '#251e30'], [.29, '#35283a'], [.50, '#493746'],
+      [.72, '#766042'], [.91, '#b59768'], [1, '#e2cb9b']
     ]);
     ctx.fillRect(0, 0, 1, 1);
     if (!tall) {
       // Keep detail on the light-coloured plinths at the edges of the still.
       ctx.fillStyle = stops(ctx.createLinearGradient(0, 0, 1, 0), [
-        [0, '#948e82'], [.18, '#948e82ad'], [.31, '#948e8200'],
-        [.70, '#baa99600'], [.82, '#baa996eb'], [1, '#baa996']
+        [0, '#564653'], [.18, '#564653ad'], [.31, '#56465300'],
+        [.70, '#69533700'], [.82, '#695337eb'], [1, '#695337']
       ]);
       ctx.fillRect(0, 0, 1, 1);
     }
@@ -203,12 +262,26 @@ export function createLandscape(hero) {
   const host = hero.querySelector('.home-scene-host');
   const poster = host.querySelector('.willow-preview img');
   lightPreview(host, poster);
+  // Bake the fine film texture once, outside the render loop.
+  const film = document.createElement('canvas');
+  film.width = 137;
+  film.height = 149;
+  const filmCtx = film.getContext('2d');
+  const grain = filmCtx.createImageData(film.width, film.height);
+  const noise = seededRandom(9351);
+  for (let i = 0; i < grain.data.length; i += 4) {
+    grain.data[i] = grain.data[i + 1] = grain.data[i + 2] = Math.floor(noise() * 256);
+    grain.data[i + 3] = 255;
+  }
+  filmCtx.putImageData(grain, 0, 0);
+  hero.querySelector('.garden-sky').style.setProperty('--night-grain', 'url(' + film.toDataURL() + ')');
   const field = createTerrain();
   const preview = createGroundPreview(hero.querySelector('.willow-ground'), poster, field);
   const lights = hero.querySelector('.willow-orbs');
   const ctx = lights.getContext('2d');
 
   const orb = makeOrb();
+  const firefly = makeFirefly();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const random = seededRandom(55);
   const dust = Array.from({ length: 240 }, () => [random(), random(), random() * 6]);
@@ -230,12 +303,20 @@ export function createLandscape(hero) {
       const size = radius * 12.5 * scale * (1 + .033 * Math.cos(phase * 1.7));
       ctx.drawImage(orb, cx - size / 2, cy - size / 2, size, size);
     }
+    for (let i = 0; i < 58; i++) {
+      const [u, v, phase] = dust[i];
+      const px = u * width + Math.sin(phase + time * .5) * 12;
+      const py = (.71 + .29 * v) * height + Math.cos(phase + time * .65) * 7;
+      const size = (8 + 3 * phase) * Math.max(.7, scale);
+      ctx.globalAlpha = .68 + .27 * Math.sin(phase + time * 1.4);
+      ctx.drawImage(firefly, px - size / 2, py - size / 2, size, size);
+    }
     ctx.fillStyle = '#f5f3ce';
     for (const [u, v, phase] of dust) {
       const px = u * width + 7 * Math.sin(time * .43 + phase) - x * phase * 3;
       const py = (v * height + height - (time * (phase + 1) % height)) % height - y * phase;
       const size = 1 + .34 * phase;
-      ctx.globalAlpha = (.35 + .3 * Math.sin(time * 1.4 + phase * 8)) * Math.min(1, v * 4);
+      ctx.globalAlpha = (.14 + .1 * Math.sin(time * 1.4 + phase * 8)) * Math.min(1, v * 4);
       ctx.fillRect(px - .55, py - size, 1.1, size * 2);
       ctx.fillRect(px - size, py - .55, size * 2, 1.1);
     }
@@ -303,10 +384,17 @@ export function createLandscape(hero) {
     const texture = new THREE.CanvasTexture(orb);
     texture.colorSpace = THREE.SRGBColorSpace;
     const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, fog: false });
+    // Only the two near orbs spill light onto the grass. Parent each light
+    // to its sprite so its reflection follows the same slow motion.
     const sprites = wide.map(() => {
       const sprite = new THREE.Sprite(material);
       scene.add(sprite);
       return sprite;
+    });
+    const lanterns = [4, 5].map(i => {
+      const light = new THREE.PointLight('#ff9e41', 0, 3.9, 1.6);
+      sprites[i].add(light);
+      return light;
     });
 
     // Pin tiny, irregularly spaced highlights just above the actual slopes.
@@ -322,12 +410,14 @@ export function createLandscape(hero) {
     dustGeometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
     dustGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     const dustMaterial = new THREE.PointsMaterial({
-      size: .035, vertexColors: true, transparent: true, opacity: .7, depthWrite: false
+      size: .035, vertexColors: true, transparent: true, opacity: .26, depthWrite: false
     });
     mesh.add(new THREE.Points(dustGeometry, dustMaterial));
 
+    const fireflyTime = mountFireflies(THREE, mesh, firefly);
     function update(time) {
       grass.update(time);
+      fireflyTime.value = time;
       sprites.forEach((sprite, i) => {
         const { start, depth, phase } = sprite.userData;
         if (!start) return;
@@ -342,6 +432,11 @@ export function createLandscape(hero) {
       mesh.scale.y = .35 + .65 * Math.min(1, -base / 2.12);
       grass.fit(aspect);
       const slots = aspect < 1.32 ? tall : aspect < 1.99 ? medium : wide;
+      // In portrait the two lanterns sit very close to the foreground.
+      // Attenuate their spill to keep the grass under the caption burgundy.
+      const spill = slots === tall ? .08 : 1;
+      lanterns[0].intensity = 3.705 * spill;
+      lanterns[1].intensity = 5.2 * spill;
       const unit = Math.min(aspect / (slots === tall ? 960 : 1570), 1 / 852);
       slots.forEach(([u,v,radius,depth], i) => {
         const sprite = sprites[i];

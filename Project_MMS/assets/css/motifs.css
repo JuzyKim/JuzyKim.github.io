@@ -69,12 +69,12 @@
   right: 4%;
   top: 20%;
   transform: translateY(-50%);
-  opacity: .81;
+  opacity: .58;
 }
 .garden-sky [data-motif="butterfly"] {
-  --motif-paper: var(--cher);
-  color: color-mix(in srgb, var(--lem) 60%, var(--olive));
-  opacity: .76;
+  --motif-paper: #1c1028;
+  color: #d2ac6f;
+  opacity: .38;
 }
 .butterfly-near { width: clamp(49px,5.6vw,104px); left: 20%; top: 40%; rotate: -23deg; }
 .butterfly-far { width: clamp(36px,3.5vw,74px); right: 13%; top: 52%; rotate: 28deg; }

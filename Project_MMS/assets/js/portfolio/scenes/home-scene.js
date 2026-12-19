@@ -1,8 +1,8 @@
 import { cameraZ as cameraEndZ, verticalFov, frameHeight, panRange, liftRange, frameWillow } from "./willow-camera.js?v=crimson-1";
 import { mountThreeScene } from "../core/scene-runtime.js";
-import { bindLeaves, attachLens, meadowBrush } from "./willow-light.js?v=fluid-1";
-import { sunlight } from "./terrain.js?v=tulips-1";
-import { createLandscape } from "./willow-landscape.js?v=tulips-1";
+import { bindLeaves, attachLens, meadowBrush } from "./willow-light.js?v=midnight-1";
+import { sunlight } from "./terrain.js?v=midnight-1";
+import { createLandscape } from "./willow-landscape.js?v=midnight-1";
 
 const host = document.querySelector("[data-scene-host='home']");
 const hero = document.querySelector(".s-home .hero");
@@ -70,11 +70,11 @@ if (host && hero) {
     camera.position.set(0, cameraBaseY, cameraEndZ);
     camera.lookAt(cameraTarget);
 
-    scene.fog = new THREE.FogExp2("#640011", 0.026);
+    scene.fog = new THREE.FogExp2("#1c1028", .022);
     // Light from high on the right, slightly behind the canopy. Its direction
     // stays fixed in world space as the camera pans around the tree.
-    scene.add(new THREE.HemisphereLight("#fff1d2", "#640011", .86));
-    const keyLight = new THREE.DirectionalLight("#fff3d6", 3.35);
+    scene.add(new THREE.HemisphereLight("#bcaadf", "#491625", .29));
+    const keyLight = new THREE.DirectionalLight("#ffe5b4", 2.05);
     keyLight.position.set(...sunlight).multiplyScalar(1.65);
     keyLight.castShadow = true;
     renderer.shadowMap.enabled = true;
@@ -87,12 +87,12 @@ if (host && hero) {
     shadow.bias = -.00045;
     shadow.normalBias = .021;
     shadow.radius = mobile ? 3 : 5;
-    shadow.intensity = .86;
+    shadow.intensity = .96;
     // Only the rooted forms cast shadows. Cache their map through camera
     // motion and the small, local leaf movements from the pointer.
     shadow.autoUpdate = false;
     scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight("#f5f3ce", .85);
+    const fillLight = new THREE.DirectionalLight("#8d8fc2", .14);
     fillLight.position.set(-1.8, 2.2, 5.3);
     scene.add(fillLight);
 
@@ -196,7 +196,7 @@ if (host && hero) {
         part.castShadow = true;
         part.receiveShadow = true;
       });
-      bindLeaves(model, crownHeight, keyLight.position.clone().normalize());
+      bindLeaves(model, crownHeight);
       normalized.add(model);
       fitTree();
       modelLoadedAt = performance.now();
@@ -438,7 +438,7 @@ function createTulips(THREE) {
   const satin = (color) => new THREE.MeshStandardMaterial({
     color, side: THREE.DoubleSide, roughness: .64, metalness: .12
   });
-  const ivory = satin('#e5d6a5');
+  const ivory = satin('#d6ae77');
   const honey = satin('#d9b074');
   const olive = satin('#888141');
   const plinth = new THREE.MeshStandardMaterial({color: '#640011', roughness: .87});

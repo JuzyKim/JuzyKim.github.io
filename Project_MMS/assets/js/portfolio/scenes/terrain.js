@@ -1,5 +1,5 @@
 import { cameraZ, eyeLevel, frameHeight, horizon, panRange, liftRange } from './willow-camera.js?v=crimson-1';
-import { soil, colourRow, plantMeadow, drawGrassRow } from './meadow.js?v=crimson-1';
+import { soil, colourRow, plantMeadow, drawGrassRow, shadeMeadow } from './meadow.js?v=midnight-1';
 
 // Height field in the willow's world coordinates. The trunk is at x=z=0
 // and the camera looks down the negative Z axis. Both renderers use this mesh.
@@ -83,6 +83,7 @@ export function mountTerrain(THREE, scene, field) {
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
   // Velvet-like sheen along the silhouettes changes with the viewing angle.
   material.onBeforeCompile = shader => {
+    shadeMeadow(shader);
     const varyings = 'varying float sheen; varying vec2 groundXZ;\n';
     shader.vertexShader = varyings + shader.vertexShader.replace('#include <project_vertex>', `
       #include <project_vertex>

@@ -80,6 +80,21 @@ export function plantMeadow({ columns, rows, vertices }, compact) {
   return { data: data.slice(0, count * stride), starts, count };
 }
 
+// Apply the same depth haze to the ground and grass tips to keep the
+// silhouetted blades continuous with the mist between the hills.
+export function shadeMeadow(shader) {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+    float distanceToEye = length(vViewPosition);
+    float haze = smoothstep(12., 36., distanceToEye);
+    float mist = .55 + .24 * sin(vViewPosition.x * 1.1 + vViewPosition.z * .42)
+                     + .21 * cos(vViewPosition.x * 1.7 - distanceToEye * 2.3);
+    outgoingLight *= vec3(.88, .46, 1.05);
+    outgoingLight += vec3(.002, .0005, .0026);
+    outgoingLight = mix(outgoingLight, vec3(.280, .148, .325), .39 * haze * (.19 + .23 * mist));
+    #include <opaque_fragment>
+  `);
+}
+
 // A single instanced draw for the meadow. Only the upper part of a blade
 // bends. Lighting and shadow lookup use the same transforms as the terrain.
 export function mountMeadow(THREE, ground, meadow, values, brush) {
@@ -116,6 +131,7 @@ export function mountMeadow(THREE, ground, meadow, values, brush) {
   const clock = { value: 0 };
   const material = new THREE.MeshLambertMaterial({ fog: false });
   material.onBeforeCompile = shader => {
+    shadeMeadow(shader);
     shader.uniforms.meadowTime = clock;
     shader.uniforms.brush = { value: brush.center };
     shader.uniforms.wind = { value: brush.breeze };

@@ -65,6 +65,42 @@ body > .willow-light.is-subtle { --intensity: .62; }
   .willow-prompt, .willow-light { display: none; }
 }
 
+/* Home 05 — keep the vignette below the typography and hit targets. */
+.s-home .home-scene-host::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 54% 43%, transparent 32%, rgba(1,0,11,.097) 65%, rgba(1,0,10,.44) 100%);
+}
+.s-home .garden-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--night-grain);
+  mix-blend-mode: overlay;
+  opacity: .034;
+}
+/* Two low banks of mist drift past the distant hills. */
+.s-home .garden-sky::before {
+  content: "";
+  position: absolute;
+  inset: 61% -8% 16%;
+  background: radial-gradient(ellipse 20% 28% at 18% 46%, #a18ad81f, transparent),
+              radial-gradient(ellipse 19% 25% at 83% 50%, #a18ad821, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .s-home .garden-sky::before { animation: willow-mist 18s ease-in-out infinite alternate; }
+}
+@keyframes willow-mist {
+  from { transform: translateX(-4%); }
+  to { transform: translateX(4%); }
+}
+/* Keep the loading still and non-WebGL view in the same night palette. */
+.s-home .willow-ground { filter: brightness(.50) saturate(.85); }
+.s-home .hero .willow-buds { filter: brightness(.51); }
+
 /* A centered crop with enough clearance for the parallax on tall screens. */
 .s-home .hero .willow-preview img,
 .s-home .hero .willow-buds {

@@ -277,27 +277,24 @@ export function attachLens(scene, renderer) {
 
 // Local wind pushes the leaf cards in the direction of travel. Work in
 // projected coordinates to keep the interaction aligned as the camera moves.
-export function bindLeaves(model, crownHeight, sunDirection) {
+export function bindLeaves(model, crownHeight) {
   model.traverse(mesh => {
     if (mesh.material?.name !== 'leaf_willow') return;
     mesh.material.onBeforeCompile = shader => {
       shader.uniforms.crownHeight = crownHeight;
-      shader.uniforms.sunDirection = { value: sunDirection };
       shader.uniforms.brush = { value: center };
       shader.uniforms.wind = { value: breeze };
       shader.vertexShader = `
         uniform float crownHeight;
-        uniform vec3 sunDirection;
+        varying vec3 leafP;
         varying float transmitted;
         uniform vec4 brush;
         uniform vec3 wind;
       ` + shader.vertexShader.replace('#include <project_vertex>', `
         #include <project_vertex>
-        // Individual leaves point in many directions. Approximate the light
-        // transmitted through the crown from their depth on the sunward side.
-        vec3 worldLeaf = (modelMatrix * vec4(transformed, 1.0)).xyz;
-        float depthInCrown = dot(worldLeaf / crownHeight, sunDirection);
-        transmitted = smoothstep(-.22, .43, depthInCrown);
+        // Normalized crown coordinates keep the warm rim in place on resize.
+        leafP = (modelMatrix * vec4(transformed, 1.0)).xyz / crownHeight;
+        transmitted = smoothstep(-.24, .5, dot(leafP, vec3(.94, .47, -.18)));
         if (wind.z > 0.0) {
           vec2 screen = 0.5 * (gl_Position.xy / gl_Position.w + 1.0);
           vec2 offset = screen * brush.zw - brush.xy;
@@ -310,10 +307,21 @@ export function bindLeaves(model, crownHeight, sunDirection) {
           gl_Position = projectionMatrix * mvPosition;
         }
       `);
-      shader.fragmentShader = 'varying float transmitted;\n' + shader.fragmentShader.replace(
+      shader.fragmentShader = 'varying vec3 leafP; varying float transmitted;\n' + shader.fragmentShader.replace(
         '#include <opaque_fragment>', `
-          outgoingLight *= mix(vec3(.78, .76, .72), vec3(1.32, 1.26, 1.09), transmitted);
-          outgoingLight += diffuseColor.rgb * vec3(.76, .65, .44) * transmitted * transmitted;
+          // A dim violet fill keeps the silhouette legible. Backlit edges
+          // pick up gold, broken up by the depth and position of each tip.
+          float wash = pow(transmitted, 1.75);
+          float lace = .72 + .26 * cos(leafP.x * 24. + 2. * sin(leafP.y * 9.) + leafP.z * 15.);
+          float rim = 1. - smoothstep(.008, .34, leafP.z);
+          rim *= rim * smoothstep(-.32, .28, leafP.x + .33 * leafP.y);
+          float upper = smoothstep(.27, .5, leafP.y + .06 * leafP.x);
+          vec3 night = mix(vec3(.58, .42, .27), vec3(.93, .57, .21), transmitted);
+          outgoingLight *= night * (.56 + .92 * wash);
+          outgoingLight += diffuseColor.rgb * (
+            vec3(.27, .16, .04) * wash * (.26 + .78 * lace) +
+            vec3(1.15, .85, .53) * (.73 * rim + .32 * upper) * lace
+          ) + vec3(.002, .0015, .004);
           #include <opaque_fragment>
         `);
     };
