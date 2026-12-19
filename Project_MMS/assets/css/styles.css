@@ -943,19 +943,11 @@ body.s-about[data-about-scene="fallback"] .about-hero::before{
 .canvas-controls .bloom-export:hover{background:var(--lem);color:var(--cher)}
 .canvas-frame{isolation:isolate}
 .canvas-frame .bloom-canvas{position:relative;z-index:0}
-.bloom-graphic{position:absolute;z-index:2;display:block;height:auto;pointer-events:none;user-select:none;opacity:.17}
-.bloom-graphic-grid{width:clamp(78px,12vw,148px);left:2.5%;bottom:4%;transform:rotate(-13deg)}
-.bloom-graphic-wave{width:clamp(78px,10vw,126px);right:3%;top:4%;transform:rotate(9deg);opacity:.27}
-.bloom-graphic-flower{width:clamp(70px,8vw,112px);right:13%;bottom:8%;opacity:.28;transform:rotate(12deg)}
 .canvas-frame .garden-instruction,.canvas-frame .garden-count{z-index:3}
 @media(max-width:620px){
   .canvas-control-actions{width:100%}
   .canvas-controls .control-button{flex:1}
-  .bloom-graphic-grid{width:70px;left:1%;bottom:6%}
-  .bloom-graphic-wave{width:64px;right:1%;top:5%}
-  .bloom-graphic-flower{width:58px;right:12%;bottom:9%}
 }
-@media(prefers-reduced-motion:reduce){.bloom-graphic{opacity:.12}}
 
 
 /* Emotion in Bloom — individual flower editing */
@@ -1445,5 +1437,5 @@ body.s-contact{background:var(--cher);color:var(--lem);--ink:var(--lem);--paper:
 .s-home .hero-interaction-hint{opacity:1}
 .s-home .hero-symbols{color:var(--lem)}
 .s-home .home-title-panel .hero-index a:focus-visible{outline-color:var(--cher)}
-.bloom-graphic,.bloom-stage-decoration img{filter:url("../images/garden-inks.svg#duotone")}
+.bloom-stage-decoration img{filter:url("../images/garden-inks.svg#duotone")}
 ::selection{background:var(--olive);color:var(--lem)}
