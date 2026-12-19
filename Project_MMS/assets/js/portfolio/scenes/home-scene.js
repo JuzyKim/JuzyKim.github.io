@@ -1,6 +1,6 @@
 import { cameraZ as cameraEndZ, verticalFov, frameHeight, panRange, liftRange, frameWillow } from "./willow-camera.js?v=crimson-1";
 import { mountThreeScene } from "../core/scene-runtime.js";
-import { bindLeaves, attachLens, meadowBrush } from "./willow-light.js?v=grass-1";
+import { bindLeaves, attachLens, meadowBrush } from "./willow-light.js?v=sweep-1";
 import { sunlight } from "./terrain.js?v=crimson-1";
 import { createLandscape } from "./willow-landscape.js?v=crimson-1";
 

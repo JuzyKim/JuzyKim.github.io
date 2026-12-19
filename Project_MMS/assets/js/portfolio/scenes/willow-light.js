@@ -20,7 +20,15 @@ let inScene = false, drawing = false, clear = true;
 let frame = 0, lastTime = 0, lastMove = 0;
 let rendererReady = false;
 
+// Zhuldyz's WebGL 1 pointer and opening sweep. Reuse the current render
+// loop so there is just one simulation, even while the model is loading.
+const demo = { active: false, start: 0, duration: 2400 };
+let interacted = false;
+let demoTimer = 0;
+
 function reset() {
+  demo.active = false;
+  clearTimeout(demoTimer);
   cancelAnimationFrame(frame);
   frame = 0;
   breeze[2] = 0;
@@ -46,16 +54,16 @@ function begin() {
   center[3] = bounds.height / radius;
 }
 
-function updateLabel(elapsed) {
+function updateLabel() {
   if (!hero.hasAttribute('data-show-prompt') || !hero.hasAttribute('data-sound-prompt')) return;
-  const tx = pointer.tx * bounds.width, ty = (1 - pointer.ty) * bounds.height;
-  const follow = 1 - .88 ** (elapsed * 60);
-  label.x += (tx - label.x) * follow;
-  label.y += (ty - label.y) * follow;
+  const tx = pointer.tx * bounds.width + 18;
+  const ty = (1 - pointer.ty) * bounds.height - 12;
+  label.x += (tx - label.x) * .12;
+  label.y += (ty - label.y) * .12;
   const rot = Math.max(-14, Math.min(14, (tx - label.x) * .18));
-  label.rot += (rot - label.rot) * (1 - .86 ** (elapsed * 60));
-  const x = Math.max(12, Math.min(bounds.width - labelWidth - 12, label.x + 18));
-  const y = label.y + labelHeight + 43 > bounds.height ? label.y - labelHeight - 27 : label.y + 27;
+  label.rot += (rot - label.rot) * .14;
+  const x = Math.max(12, Math.min(bounds.width - labelWidth - 12, label.x));
+  const y = Math.max(12, Math.min(bounds.height - labelHeight - 12, label.y));
   prompt.style.transform = `translate3d(${x}px,${y}px,0) rotate(${label.rot}deg)`;
 }
 
@@ -66,6 +74,15 @@ function useScene() {
 // Use the original normalized pointer, time-based follow and velocity from
 // the crystal lens. Stop updating both render paths once the tail has faded.
 function advance(now, render) {
+  if (demo.active) {
+    const p = Math.min(1, (now - demo.start) / demo.duration);
+    const ease = p * p * (3 - 2 * p);
+    pointer.tx = .24 + ease * .34;
+    pointer.ty = .45 + Math.sin(p * Math.PI) * .28;
+    drawing = demo.active = p < 1;
+    if (!demo.active) hero.removeAttribute("data-show-prompt");
+    lastMove = now;
+  }
   if (!bounds || (!drawing && now - lastMove > 1050)) {
     breeze[2] = 0;
     clear = true;
@@ -80,14 +97,14 @@ function advance(now, render) {
   pointer.y += (pointer.ty - pointer.y) * follow;
   pointer.vx = pointer.x - pointer.px;
   pointer.vy = pointer.y - pointer.py;
-  pointer.active = drawing || Math.hypot(pointer.vx, pointer.vy) > .001;
+  pointer.active = drawing;
   drawing = false;
   render(pointer, dt, now * .001, clear);
   clear = false;
   pointer.px = pointer.x;
   pointer.py = pointer.y;
   if (inScene) {
-    updateLabel(elapsed);
+    updateLabel();
     center[0] = pointer.x * center[2];
     center[1] = pointer.y * center[3];
     const dx = pointer.vx * center[2], dy = pointer.vy * center[3];
@@ -112,7 +129,42 @@ function paintBackdrop(now) {
   frame = requestAnimationFrame(paintBackdrop);
 }
 
+function startDemoSweep() {
+  if (interacted || motion.matches || document.hidden || scrollY > 1 ||
+      document.querySelector('.menu-overlay.is-open, dialog[open]')) return;
+  inScene = true;
+  begin();
+  demo.active = true;
+  demo.start = lastMove = performance.now();
+  lastTime = lastMove - 16;
+  pointer.x = pointer.px = pointer.tx = .24;
+  pointer.y = pointer.py = pointer.ty = .45;
+  label.x = pointer.x * bounds.width + 18;
+  label.y = (1 - pointer.y) * bounds.height - 10;
+  hero.toggleAttribute('data-show-prompt', hero.hasAttribute('data-sound-prompt'));
+  if (!useScene()) {
+    backdrop ??= createBackdrop(light);
+    backdrop.resize(bounds);
+    frame = requestAnimationFrame(paintBackdrop);
+  }
+}
+
+if (hero && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const loader = document.getElementById('portfolioLoader');
+  const scheduleSweep = () => { demoTimer = setTimeout(startDemoSweep, 350); };
+  if (loader && !loader.hidden) {
+    const observer = new MutationObserver(() => {
+      if (!loader.hidden) return;
+      observer.disconnect();
+      scheduleSweep();
+    });
+    observer.observe(loader, { attributes: true, attributeFilter: ['hidden'] });
+  } else scheduleSweep();
+}
+
 function move(event) {
+  interacted = true;
+  demo.active = false;
   if (!event.isPrimary || motion.matches || event.button > 0) return;
   const target = event.target;
   if (target.closest('.bar,.menu-overlay,.portfolio-loader,dialog,button,input,select,textarea,audio,video,[contenteditable]')) return reset();
@@ -133,8 +185,8 @@ function move(event) {
   if (entering || (event.pointerType === 'touch' && event.type === 'pointerdown')) {
     pointer.x = pointer.px = nx;
     pointer.y = pointer.py = ny;
-    label.x = event.clientX - bounds.left;
-    label.y = event.clientY - bounds.top;
+    label.x = event.clientX - bounds.left + 18;
+    label.y = event.clientY - bounds.top - 12;
     clear = true;
   }
   if (clear) lastTime = lastMove - 16;
