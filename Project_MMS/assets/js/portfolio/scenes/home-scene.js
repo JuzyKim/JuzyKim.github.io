@@ -1,5 +1,5 @@
 import { cameraZ as cameraEndZ, verticalFov, frameHeight, panRange, liftRange, frameWillow } from "./willow-camera.js?v=crimson-1";
-import { mountThreeScene } from "../core/scene-runtime.js?v=glide-1";
+import { mountThreeScene } from "../core/scene-runtime.js?v=trackpad-2";
 import { bindLeaves, attachLens, meadowBrush } from "./willow-light.js?v=midnight-1";
 import { sunlight } from "./terrain.js?v=midnight-1";
 import { createLandscape } from "./willow-landscape.js?v=midnight-1";
@@ -7,7 +7,7 @@ import { createLandscape } from "./willow-landscape.js?v=midnight-1";
 const host = document.querySelector("[data-scene-host='home']");
 const hero = document.querySelector(".s-home .hero");
 
-// The title, dissolve and camera share one gently damped scroll position.
+// Use the actual page position for both the camera and the section transition.
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 let sceneScroll = 0;
 let lastScroll = -Infinity;
@@ -19,40 +19,24 @@ const smooth = (min, max, value) => {
 if (hero) {
   const header = document.querySelector(".bar");
   const title = document.querySelector("#homeTitle");
-  const scrollTimeline = CSS.supports("animation-timeline: scroll(root block)");
-  let height, start, target, lastTime, frame = 0;
+  const scrollTimeline = CSS.supports("animation-timeline: scroll(root block)") &&
+    CSS.supports("animation-range: 0px 100px");
+  let height, start;
 
-  function paintScroll(time) {
-    frame = 0;
-    const dt = Math.max(0, time - lastTime);
-    lastTime = time;
-    sceneScroll += (target - sceneScroll) * (1 - Math.exp(-dt / 82));
-    if (Math.abs(target - sceneScroll) < .001) sceneScroll = target;
-    else frame = requestAnimationFrame(paintScroll);
-    hero.style.setProperty("--scene-fade", String(1 - smooth(.24, .98, sceneScroll)));
-    hero.style.setProperty("--caption-fade", String(1 - smooth(.06, .54, sceneScroll)));
-    hero.style.setProperty("--poster-zoom", String(1 + smooth(0, .9, sceneScroll) * .22));
-    const enter = motionPreference.matches ? 1 : smooth(.02, .63, sceneScroll);
-    title.style.transform = enter === 1 ? "" : `translateY(${(1 - enter) * Math.min(54, height * .07)}px)`;
-    title.style.opacity = enter === 1 ? "" : String(.35 + enter * .65);
-  }
-
-  function syncScroll(immediate = false) {
+  function syncScroll(measuring = false) {
     const progress = motionPreference.matches ? 0 : clamp01((scrollY - start) / height);
-    if (!immediate && progress === target) return;
-    target = progress;
-    if (!immediate) lastScroll = performance.now();
-    // Browsers without scroll timelines use the same travel distance in pixels.
-    if (!scrollTimeline) hero.style.setProperty("--scene-travel", target * height * .48 + "px");
-    if (immediate) {
-      cancelAnimationFrame(frame);
-      sceneScroll = target;
-      lastTime = performance.now();
-      paintScroll(lastTime);
-    } else if (!frame) {
-      lastTime = performance.now();
-      frame = requestAnimationFrame(paintScroll);
-    }
+    if (!measuring && progress === sceneScroll) return;
+    sceneScroll = progress;
+    if (!measuring) lastScroll = performance.now();
+    // The compositor handles the entire transition on supported browsers.
+    if (scrollTimeline) return;
+    hero.style.setProperty("--scene-travel", progress * height * .48 + "px");
+    hero.style.setProperty("--scene-fade", String(1 - smooth(.24, .98, progress)));
+    hero.style.setProperty("--caption-fade", String(1 - smooth(.06, .54, progress)));
+    hero.style.setProperty("--poster-zoom", String(1 + smooth(0, .9, progress) * .22));
+    const enter = motionPreference.matches ? 1 : smooth(0, .63, progress);
+    title.style.transform = enter === 1 ? "" : `translateY(${20 * (1 - enter)}px)`;
+    title.style.opacity = enter === 1 ? "" : String(.35 + enter * .65);
   }
 
   function measure() {
@@ -60,7 +44,7 @@ if (hero) {
     hero.style.setProperty("--home-header-height", bar + "px");
     const rect = hero.getBoundingClientRect();
     height = Math.max(1, rect.height);
-    hero.style.setProperty("--scene-height", height + "px");
+    hero.parentElement.style.setProperty("--scene-height", height + "px");
     start = rect.top + scrollY - bar;
     syncScroll(true);
   }
@@ -71,9 +55,6 @@ if (hero) {
     if (header) observer.observe(header);
   } else window.addEventListener("resize", measure);
   window.addEventListener("scroll", () => syncScroll(), { passive: true });
-  window.addEventListener("wheel", event => {
-    if (event.defaultPrevented && target < 1) lastScroll = performance.now();
-  }, { passive: true });
   motionPreference.addEventListener?.("change", measure);
   window.addEventListener("pageshow", measure);
 }
@@ -373,6 +354,7 @@ if (host && hero) {
     reducedMotion.addEventListener?.("change", finishForReducedMotion);
 
     return {
+      limitQueuedFrames: true,
       update(time) {
         // On slow GPUs let the compositor pan and fade the existing image
         // during a swipe. Resume live camera motion as soon as it settles.

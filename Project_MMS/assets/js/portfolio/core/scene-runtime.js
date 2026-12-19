@@ -78,12 +78,26 @@ export async function mountThreeScene(host, buildScene) {
   let isPageVisible = !document.hidden;
   let isDisposed = false;
   const hasAnimation = typeof sceneParts.update === "function";
+  const gl = sceneParts.limitQueuedFrames ? renderer.getContext() : null;
+  let pending = null;
+
+  function releaseFrame() {
+    if (pending) gl.deleteSync(pending);
+    pending = null;
+  }
 
   function renderFrame(time = 0) {
     if (isDisposed || !isVisible || !isPageVisible) return;
+    // Never block the input thread or queue a backlog of expensive frames.
+    // A zero timeout checks whether the GPU has finished the previous one.
+    if (pending) {
+      if (!reducedMotion.matches && gl.clientWaitSync(pending, 0, 0) === gl.TIMEOUT_EXPIRED) return;
+      releaseFrame();
+    }
     // An expensive scene can reuse its last frame while the page is moving.
     if (hasAnimation && !reducedMotion.matches && sceneParts.update(time) === false) return;
     renderer.render(scene, camera);
+    if (gl && !reducedMotion.matches) pending = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
   }
 
   function schedule() {
@@ -103,6 +117,7 @@ export async function mountThreeScene(host, buildScene) {
 
   function resize() {
     if (isDisposed) return;
+    releaseFrame();
     const width = Math.max(1, host.clientWidth);
     const height = Math.max(1, host.clientHeight);
     renderer.setSize(width, height, false);
@@ -141,6 +156,7 @@ export async function mountThreeScene(host, buildScene) {
   const onMotionChange = () => schedule();
   const onContextLost = (event) => {
     event.preventDefault();
+    pending = null;
     cancelAnimationFrame(frameId);
     host.dataset.sceneStatus = "context-lost";
   };
@@ -157,6 +173,7 @@ export async function mountThreeScene(host, buildScene) {
   function dispose() {
     if (isDisposed) return;
     isDisposed = true;
+    releaseFrame();
     cancelAnimationFrame(frameId);
     resizeObserver?.disconnect();
     visibilityObserver?.disconnect();
