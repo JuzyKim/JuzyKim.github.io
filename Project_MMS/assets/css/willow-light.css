@@ -151,8 +151,14 @@ body > .willow-light.is-subtle { --intensity: .62; }
   }
 }
 
-@media (min-width: 761px) and (max-aspect-ratio: 17/10) {
+/* Leave a gap between the crescent and the nearest moving cross. */
+@media (max-aspect-ratio: 2/1) {
   .s-home .hero .symbol-one { right: 5%; top: 13%; }
+}
+@media (max-width: 380px) {
+  .s-home .hero-meta { row-gap: .35rem; }
+}
+@media (min-width: 761px) and (max-aspect-ratio: 17/10) {
   .s-home .hero .symbol-four { left: 12%; top: 41%; }
 }
 @media (min-width: 1500px) {

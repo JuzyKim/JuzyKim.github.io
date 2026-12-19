@@ -1,7 +1,7 @@
 import { mountThreeScene } from "../core/scene-runtime.js";
 import { bindLeaves, attachLens } from "./willow-light.js?v=sun-1";
 import { sunlight } from "./terrain.js?v=sun-1";
-import { createLandscape } from "./willow-landscape.js?v=sun-1";
+import { createLandscape } from "./willow-landscape.js?v=night-1";
 
 const host = document.querySelector("[data-scene-host='home']");
 const hero = document.querySelector(".s-home .hero");
@@ -72,10 +72,10 @@ if (host && hero) {
     camera.lookAt(cameraTarget);
 
     scene.fog = new THREE.FogExp2("#640011", 0.026);
-    // Sun from high on the right, slightly behind the canopy. Its direction
+    // Light from high on the right, slightly behind the canopy. Its direction
     // stays fixed in world space as the camera pans around the tree.
     scene.add(new THREE.HemisphereLight("#fff1d2", "#640011", .86));
-    const keyLight = new THREE.DirectionalLight("#ffe9c2", 3.65);
+    const keyLight = new THREE.DirectionalLight("#fff3d6", 3.35);
     keyLight.position.set(...sunlight).multiplyScalar(1.65);
     keyLight.castShadow = true;
     renderer.shadowMap.enabled = true;

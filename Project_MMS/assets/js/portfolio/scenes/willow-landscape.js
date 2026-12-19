@@ -26,86 +26,125 @@ function stops(gradient, colors) {
   return gradient;
 }
 
-function paintSky(canvas) {
+// Distant sky texture shared by the Three.js scene and the canvas preview.
+// Generate it on resize only, keeping the stars still as the foreground moves.
+function paintSky(canvas, layout, pixelRatio) {
   const { width: w, height: h } = canvas;
   const ctx = canvas.getContext('2d', { alpha: false });
-  const random = seededRandom(102);
-  ctx.save();
-  ctx.scale(w, h);
-  const fill = (colour) => {
-    ctx.fillStyle = colour;
-    ctx.fillRect(0, 0, 1, 1);
-  };
-  function haze(x, y, rx, ry, shade) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(rx, ry);
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    ctx.fillStyle = stops(g, [[0, shade], [1, shade.slice(0, 7) + '00']]);
-    ctx.fillRect(-1, -1, 2, 2);
-    ctx.restore();
+  const random = seededRandom(1402);
+  const portrait = layout === tall;
+  const ratio = Math.max(1, pixelRatio);
+  ctx.fillStyle = '#3c0d24';
+  ctx.fillRect(0, 0, w, h);
+
+  // Layer several scales of noise into an irregular band of distant stars.
+  // The dark dust lane breaks up the light, leaving the right sky open.
+  const tile = new Float32Array(256 * 256);
+  for (let i = 0; i < tile.length; i++) tile[i] = random() - .5;
+  function noise(x, y) {
+    const u = Math.floor(x), v = Math.floor(y);
+    const tx = x - u, ty = y - v;
+    const fx = tx * tx * (3 - 2 * tx), fy = ty * ty * (3 - 2 * ty);
+    const a = (v & 255) * 256, b = ((v + 1) & 255) * 256;
+    const l = u & 255, r = (u + 1) & 255;
+    return (tile[a+l] * (1-fx) + tile[a+r] * fx) * (1-fy) +
+           (tile[b+l] * (1-fx) + tile[b+r] * fx) * fy;
   }
-  fill(stops(ctx.createLinearGradient(0, 0, 0, 1), [
-    [0,'#0e0206'], [.36,'#21030c'], [.68,'#31050f'], [1,'#100307']
-  ]));
-  haze(.63, .03, .51, .57, '#760514');
-  haze(.67, .23, .28, .15, '#97091fb8');
-  haze(.81, .12, .26, .20, '#60071678');
-  haze(.52, .48, .32, .31, '#920419');
-
-  // Keep only the sky in this layer. The land is projected separately.
-  haze(.36, .085, .13, .042, '#110305be');
-  haze(.23, .055, .15, .022, '#720a1670');
-  haze(.51, .15, .22, .10, '#29030781');
-  haze(.73, .25, .21, .058, '#a309204b');
-  haze(.49, .35, .26, .53, '#860618');
-  haze(.13, .24, .28, .30, '#0b0205bb');
-  haze(.5, .025, .68, .12, '#1002057a');
-
-  ctx.restore();
-
-  // Long fibres and short flecks give the red slopes a worn paper texture.
-  for (const [width, height, opacity] of [[62, 25, .24], [730, 112, .23], [w, h, .20]]) {
-    const layer = document.createElement('canvas');
-    layer.width = width; layer.height = height;
-    const g = layer.getContext('2d');
-    const pixels = g.createImageData(width, height);
-    for (let i = 0; i < pixels.data.length; i += 4) {
-      const value = random() * 255;
-      pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = value;
-      pixels.data[i + 3] = 255;
+  const dust = document.createElement('canvas');
+  dust.width = Math.min(1000, w);
+  dust.height = Math.min(540, Math.ceil(h * .67));
+  const g = dust.getContext('2d');
+  const pixels = g.createImageData(dust.width, dust.height);
+  const band = x => .31 - .64 * x + .03 * Math.sin(8.4 * x);
+  const bell = x => Math.exp(-x * x);
+  for (let j = 0; j < dust.height; j++) {
+    const v = j / dust.height * .67;
+    for (let i = 0; i < dust.width; i++) {
+      const u = i / dust.width, x = u * w / h;
+      let a = x * 6, b = v * 6, amplitude = .66, clouds = 0;
+      for (let k = 0; k < 7; k++) {
+        clouds += noise(a, b) * amplitude;
+        const next = 1.69 * a - 1.27 * b + 3.8;
+        b = 1.27 * a + 1.69 * b;
+        a = next;
+        amplitude *= .64;
+      }
+      const gap = (v - band(u)) / (portrait ? .105 : .079);
+      const cloud = bell(gap + clouds * .88) * Math.max(0, .48 + clouds * 1.65);
+      const lane = 1 - .79 * bell((gap + .16 + noise(x * 9, v * 11) * .92) / .32);
+      const mist = cloud * lane;
+      const low = Math.min(1, Math.max(0, (v + .045 * clouds) / .47));
+      const grain = (random() - .5) * (3 + 12 * mist);
+      const p = (j * dust.width + i) * 4;
+      pixels.data[p] = 5 + 55 * low ** 1.56 + 52 * mist + grain + clouds * 6;
+      pixels.data[p+1] = 6 + 7 * low + 39 * mist + grain + clouds * 6;
+      pixels.data[p+2] = 18 + 18 * low + 56 * mist + grain + clouds * 11;
+      pixels.data[p+3] = 255;
     }
-    g.putImageData(pixels, 0, 0);
-    ctx.globalAlpha = opacity;
-    ctx.globalCompositeOperation = 'overlay';
-    ctx.drawImage(layer, 0, 0, w, h);
   }
-  ctx.save();
-  ctx.scale(w, h);
-  ctx.globalAlpha = 1;
-  // Broad, feathered shafts from an off-screen source. The sky becomes a
-  // scene texture, so the crystal lens refracts the sunlit dust as well.
+  g.putImageData(pixels, 0, 0);
+  ctx.drawImage(dust, 0, 0, w, Math.ceil(h * .67));
+
+  function halo(x, y, r, colour) {
+    const gradient = ctx.createRadialGradient(x, y, 0, x, y, r);
+    ctx.fillStyle = stops(gradient, [[0, colour], [1, colour.slice(0, 7) + '00']]);
+    ctx.fillRect(x-r, y-r, r*2, r*2);
+  }
+  const mx = w * (portrait ? .65 : layout === medium ? .837 : .793);
+  const my = h * (portrait && w < h ? .164 : .15);
+  const radius = portrait ? Math.min(w * .041, h * .036) : Math.min(h * .043, w * .021);
   ctx.globalCompositeOperation = 'screen';
-  haze(1.04, -.04, .58, .54, '#ffb96581');
-  haze(.89, .16, .43, .46, '#ff884129');
-  const shafts = ctx.createLinearGradient(.31, .08, .74, .78);
-  fill(stops(shafts, [
-    [0,'#ffdf9a00'], [.15,'#ffdf9a00'], [.28,'#ffdf9a21'], [.32,'#ffdf9a12'],
-    [.38,'#ffdf9a32'], [.49,'#ffdf9a09'], [.54,'#ffdf9a15'], [.68,'#ffdf9a00']
-  ]));
-  ctx.restore();
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = '#f5f3ce';
-  for (let i = 0; i < w * h / 157; i++) {
-    const x = random() * w, y = random() * h;
-    const size = .75 + random() ** 3 * 2.25;
-    ctx.globalAlpha = (.072 + random() * .32) * Math.min(1, y / h * 4, (1 - y / h) * 5);
+  halo(mx, my, radius * 8, '#68648e48');
+  halo(mx, my, radius * 3.6, '#f5e7c32b');
+
+  const count = Math.round(w * h / (ratio * ratio) / 398);
+  for (let i = 0; i < count; i++) {
+    const u = random();
+    const v = i < count * .67 ? random() * .56 : band(u) + (random() + random() - 1) * .12;
+    if (v < 0 || v > .56) continue;
+    const x = u * w, y = v * h;
+    const luminance = random() ** 5;
+    const r = (.25 + luminance * .78) * ratio;
+    if (luminance > .92) halo(x, y, r * 4.5, '#ffefc452');
+    ctx.fillStyle = i % 4 ? '#fff6d9' : '#d6deff';
+    ctx.globalAlpha = (.23 + .76 * luminance) * Math.min(1, (.56 - v) * 6);
     ctx.beginPath();
-    ctx.moveTo(x, y - size); ctx.lineTo(x + size * .85, y);
-    ctx.lineTo(x, y + size); ctx.lineTo(x - size * .85, y);
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    if (luminance > .98) {
+      ctx.globalAlpha = .54;
+      ctx.fillRect(x - .32 * r, y - 3 * r, .64 * r, 6 * r);
+      ctx.fillRect(x - 2 * r, y - .32 * r, 4 * r, .64 * r);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Small waxing moon above the right ridge, below the information line.
+  halo(mx + radius * .35, my, radius * 1.78, '#fff2bd5c');
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.save();
+  ctx.translate(mx, my);
+  ctx.scale(radius, radius);
+  ctx.beginPath();
+  ctx.arc(0, 0, 1, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = stops(ctx.createLinearGradient(-1, -.5, 1, .4), [
+    [0, '#d8c59c'], [.60, '#fffbd9'], [1, '#fff6cd']
+  ]);
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.fillStyle = '#78544222';
+  for (let i = 0; i < 260; i++) {
+    ctx.beginPath();
+    ctx.arc(random()*2-1, random()*2-1, .01 + random() ** 3 * .073, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.globalAlpha = 1;
+  ctx.fillStyle = stops(ctx.createRadialGradient(-.4, -.32, .15, -.4, -.32, 1.04), [
+    [0, '#241d33'], [.94, '#33283e'], [1, '#574553']
+  ]);
+  ctx.beginPath();
+  ctx.arc(-.40, -.32, 1.04, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 }
 
 // Bake the falloff and surface shading once, then reuse the sprite at each depth.
@@ -256,7 +295,7 @@ export function createLandscape(hero) {
     sky.width = lights.width = Math.round(width * ratio);
     sky.height = lights.height = Math.round(height * ratio);
     ctx.setTransform(lights.width / width, 0, 0, lights.height / height, 0, 0);
-    paintSky(sky);
+    paintSky(sky, layout, ratio);
     if (skyTexture) {
       skyTexture.dispose();
       skyTexture.needsUpdate = true;
