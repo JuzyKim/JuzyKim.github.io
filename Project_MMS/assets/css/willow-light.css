@@ -222,3 +222,19 @@ body > .willow-light.is-subtle { --intensity: .62; }
 .willow-ground {
   transform: translateY(var(--scene-travel, 0px)) scale(var(--poster-zoom, 1));
 }
+
+/* Keep the foreground on the same scroll timeline as the page, even when
+   the browser is still drawing the next frame of the 3D scene. */
+@keyframes willow-travel {
+  from { translate: 0 0; }
+  to { translate: 0 48%; }
+}
+@supports (animation-timeline: scroll(root block)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .s-home .hero .home-scene-host, .s-home .willow-ground {
+      animation: willow-travel auto linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px var(--scene-height, 100svh);
+    }
+  }
+}

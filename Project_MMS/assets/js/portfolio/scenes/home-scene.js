@@ -1,5 +1,5 @@
 import { cameraZ as cameraEndZ, verticalFov, frameHeight, panRange, liftRange, frameWillow } from "./willow-camera.js?v=crimson-1";
-import { mountThreeScene } from "../core/scene-runtime.js";
+import { mountThreeScene } from "../core/scene-runtime.js?v=glide-1";
 import { bindLeaves, attachLens, meadowBrush } from "./willow-light.js?v=midnight-1";
 import { sunlight } from "./terrain.js?v=midnight-1";
 import { createLandscape } from "./willow-landscape.js?v=midnight-1";
@@ -7,41 +7,75 @@ import { createLandscape } from "./willow-landscape.js?v=midnight-1";
 const host = document.querySelector("[data-scene-host='home']");
 const hero = document.querySelector(".s-home .hero");
 
-// Keep scrolling native and use the visible portion of the opening scene
-// to drive camera movement and the dissolve into the portfolio title.
+// The title, dissolve and camera share one gently damped scroll position.
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 let sceneScroll = 0;
-let scrollFrame = 0;
+let lastScroll = -Infinity;
 const clamp01 = (value) => Math.min(1, Math.max(0, value));
 const smooth = (min, max, value) => {
   const t = clamp01((value - min) / (max - min));
   return t * t * (3 - 2 * t);
 };
-const sceneHeader = document.querySelector(".bar");
-
-function syncHomeScroll() {
-  scrollFrame = 0;
-  if (!hero) return;
-  const rect = hero.getBoundingClientRect();
-  const headerHeight = sceneHeader?.getBoundingClientRect().height || 48;
-  hero.style.setProperty("--home-header-height", headerHeight + "px");
-  sceneScroll = clamp01((headerHeight - rect.top) / Math.max(1, rect.height));
-  const progress = motionPreference.matches ? 0 : sceneScroll;
-  hero.style.setProperty("--scene-fade", String(1 - smooth(0.25, 0.88, progress)));
-  hero.style.setProperty("--scene-travel", (progress * rect.height * 0.20) + "px");
-  hero.style.setProperty("--poster-zoom", String(1 + smooth(0, 0.85, progress) * 0.65));
-  hero.style.setProperty("--caption-fade", String(1 - smooth(0.08, 0.45, progress)));
-}
-function scheduleHomeScroll() {
-  if (!scrollFrame) scrollFrame = requestAnimationFrame(syncHomeScroll);
-}
 if (hero) {
-  syncHomeScroll();
-  if (sceneHeader && window.ResizeObserver) new ResizeObserver(scheduleHomeScroll).observe(sceneHeader);
-  window.addEventListener("scroll", scheduleHomeScroll, { passive: true });
-  window.addEventListener("resize", scheduleHomeScroll, { passive: true });
-  motionPreference.addEventListener?.("change", scheduleHomeScroll);
-  window.addEventListener("pageshow", scheduleHomeScroll);
+  const header = document.querySelector(".bar");
+  const title = document.querySelector("#homeTitle");
+  const scrollTimeline = CSS.supports("animation-timeline: scroll(root block)");
+  let height, start, target, lastTime, frame = 0;
+
+  function paintScroll(time) {
+    frame = 0;
+    const dt = Math.max(0, time - lastTime);
+    lastTime = time;
+    sceneScroll += (target - sceneScroll) * (1 - Math.exp(-dt / 82));
+    if (Math.abs(target - sceneScroll) < .001) sceneScroll = target;
+    else frame = requestAnimationFrame(paintScroll);
+    hero.style.setProperty("--scene-fade", String(1 - smooth(.24, .98, sceneScroll)));
+    hero.style.setProperty("--caption-fade", String(1 - smooth(.06, .54, sceneScroll)));
+    hero.style.setProperty("--poster-zoom", String(1 + smooth(0, .9, sceneScroll) * .22));
+    const enter = motionPreference.matches ? 1 : smooth(.02, .63, sceneScroll);
+    title.style.transform = enter === 1 ? "" : `translateY(${(1 - enter) * Math.min(54, height * .07)}px)`;
+    title.style.opacity = enter === 1 ? "" : String(.35 + enter * .65);
+  }
+
+  function syncScroll(immediate = false) {
+    const progress = motionPreference.matches ? 0 : clamp01((scrollY - start) / height);
+    if (!immediate && progress === target) return;
+    target = progress;
+    if (!immediate) lastScroll = performance.now();
+    // Browsers without scroll timelines use the same travel distance in pixels.
+    if (!scrollTimeline) hero.style.setProperty("--scene-travel", target * height * .48 + "px");
+    if (immediate) {
+      cancelAnimationFrame(frame);
+      sceneScroll = target;
+      lastTime = performance.now();
+      paintScroll(lastTime);
+    } else if (!frame) {
+      lastTime = performance.now();
+      frame = requestAnimationFrame(paintScroll);
+    }
+  }
+
+  function measure() {
+    const bar = header?.getBoundingClientRect().height || 48;
+    hero.style.setProperty("--home-header-height", bar + "px");
+    const rect = hero.getBoundingClientRect();
+    height = Math.max(1, rect.height);
+    hero.style.setProperty("--scene-height", height + "px");
+    start = rect.top + scrollY - bar;
+    syncScroll(true);
+  }
+  measure();
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(measure);
+    observer.observe(hero);
+    if (header) observer.observe(header);
+  } else window.addEventListener("resize", measure);
+  window.addEventListener("scroll", () => syncScroll(), { passive: true });
+  window.addEventListener("wheel", event => {
+    if (event.defaultPrevented && target < 1) lastScroll = performance.now();
+  }, { passive: true });
+  motionPreference.addEventListener?.("change", measure);
+  window.addEventListener("pageshow", measure);
 }
 
 if (host && hero) {
@@ -66,7 +100,6 @@ if (host && hero) {
     let cameraBaseY = frameWillow(camera);
     const cameraTarget = new THREE.Vector3(0, cameraBaseY, 0);
     let modelLoadedAt = -10000;
-    let scrollDamped = sceneScroll;
     camera.position.set(0, cameraBaseY, cameraEndZ);
     camera.lookAt(cameraTarget);
 
@@ -105,6 +138,7 @@ if (host && hero) {
     let proportions = null;
     let disposed = false;
     let lastFrame = startTime;
+    let slowUntil = 0;
     let actualHeight = 1;
 
     const tulips = createTulips(THREE);
@@ -315,10 +349,16 @@ if (host && hero) {
       hoveredObject = null;
     }
 
+    function cancelDrag() {
+      draggedObject = dragStart = null;
+      onPointerLeave();
+    }
+
     hero?.addEventListener("pointermove", onPointerMove, { passive: true });
     hero?.addEventListener("pointerdown", onPointerDown);
     hero?.addEventListener("pointerleave", onPointerLeave, { passive: true });
     window.addEventListener("pointerup", onPointerUp, { passive: true });
+    hero.addEventListener("pointercancel", cancelDrag);
 
     const finishForReducedMotion = () => {
       if (!reducedMotion.matches) return;
@@ -334,6 +374,12 @@ if (host && hero) {
 
     return {
       update(time) {
+        // On slow GPUs let the compositor pan and fade the existing image
+        // during a swipe. Resume live camera motion as soon as it settles.
+        if (time - lastFrame > 60) slowUntil = time + 2000;
+        if (time < slowUntil && time - lastScroll < 140 && host.dataset.treeStatus === "ready") {
+          return false;
+        }
         const elapsed = Math.max(0, (time - startTime) / 1000);
         landscape.update(elapsed);
         const pulse = Math.max(0, 1 - (time - pulseStartedAt) / 760);
@@ -343,8 +389,7 @@ if (host && hero) {
         pointer.x += (pointer.targetX - pointer.x) * damping;
         pointer.y += (pointer.targetY - pointer.y) * damping;
 
-        scrollDamped += (sceneScroll - scrollDamped) * (1 - Math.exp(-9 * elapsedFrame));
-        const approach = smooth(0, 0.8, scrollDamped);
+        const approach = smooth(0, 0.9, sceneScroll);
         tree.rotation.y = pointer.x * 0.095 + Math.sin(elapsed * 0.32) * 0.018 + pulse * 0.045;
         // Rotate about the grounded base; vertical movement comes from the camera.
         tree.rotation.x = 0;
@@ -387,6 +432,7 @@ if (host && hero) {
         hero?.removeEventListener("pointerdown", onPointerDown);
         hero?.removeEventListener("pointerleave", onPointerLeave);
         window.removeEventListener("pointerup", onPointerUp);
+        hero.removeEventListener("pointercancel", cancelDrag);
         reducedMotion.removeEventListener?.("change", finishForReducedMotion);
       }
     };

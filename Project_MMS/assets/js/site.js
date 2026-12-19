@@ -4,7 +4,69 @@
   const close = document.querySelector('#menuClose');
   let returnFocus = null;
   let closeTimer = null;
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduceMotion = motion.matches;
+
+  // Ease vertical wheel/trackpad input on the real document scroll position.
+  // Touch keeps the platform's momentum, pinch zoom and pull-to-refresh.
+  const root = document.scrollingElement;
+  const nativeWheel = '.menu-overlay, dialog, model-viewer, video, audio, input, textarea, select, [contenteditable], .bloom-stage';
+  let wheelFrame = 0;
+  let position, lead, destination, lastTime;
+
+  function stopWheel() {
+    cancelAnimationFrame(wheelFrame);
+    wheelFrame = 0;
+  }
+
+  function glide(time) {
+    wheelFrame = 0;
+    // Yield to the scrollbar, browser history or a link that moved the page.
+    if (document.body.style.overflow === 'hidden' || Math.abs(scrollY - position) > 1) return;
+    const dt = lastTime === null ? 16 : Math.max(0, Math.min(80, time - lastTime));
+    lastTime = time;
+    // Two short smoothing stages round off both ends without overshooting.
+    lead += (destination - lead) * (1 - Math.exp(-dt / 52));
+    position += (lead - position) * (1 - Math.exp(-dt / 82));
+    if (Math.abs(destination - position) < .75) position = destination;
+    window.scrollTo({ top: position, behavior: 'instant' });
+    if (position !== destination) wheelFrame = requestAnimationFrame(glide);
+  }
+
+  function onWheel(event) {
+    const unit = event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? innerHeight : 1;
+    if (!event.cancelable || event.defaultPrevented || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
+        document.body.style.overflow === 'hidden' || event.target.closest?.(nativeWheel)) {
+      stopWheel();
+      return;
+    }
+    const delta = event.deltaY * unit;
+    const end = Math.max(0, root.scrollHeight - root.clientHeight);
+    if (!wheelFrame || Math.abs(scrollY - position) > 1 || delta * (destination - position) < 0) {
+      // A reversal should respond immediately, even mid-glide.
+      position = lead = destination = scrollY;
+      lastTime = null;
+    }
+    destination = Math.max(0, Math.min(end, destination + delta));
+    if (destination === position && !wheelFrame) return;
+    event.preventDefault();
+    if (!wheelFrame) wheelFrame = requestAnimationFrame(glide);
+  }
+
+  function syncWheel() {
+    stopWheel();
+    if (motion.matches) window.removeEventListener('wheel', onWheel);
+    else window.addEventListener('wheel', onWheel, { passive: false });
+  }
+  if (root) {
+    syncWheel();
+    motion.addEventListener?.('change', syncWheel);
+    for (const name of ['pointerdown', 'touchstart', 'keydown', 'hashchange', 'pagehide', 'blur']) {
+      window.addEventListener(name, stopWheel, { passive: true, capture: true });
+    }
+  }
+
   if (toggle && menu && close) {
     const openMenu = () => {
       returnFocus = document.activeElement;

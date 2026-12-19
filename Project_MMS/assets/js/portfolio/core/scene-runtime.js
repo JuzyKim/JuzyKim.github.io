@@ -81,7 +81,8 @@ export async function mountThreeScene(host, buildScene) {
 
   function renderFrame(time = 0) {
     if (isDisposed || !isVisible || !isPageVisible) return;
-    if (hasAnimation && !reducedMotion.matches) sceneParts.update(time);
+    // An expensive scene can reuse its last frame while the page is moving.
+    if (hasAnimation && !reducedMotion.matches && sceneParts.update(time) === false) return;
     renderer.render(scene, camera);
   }
 
