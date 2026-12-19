@@ -1162,18 +1162,7 @@ body.s-portfolio[data-portfolio-scene="fallback"] .portfolio-scene-host{opacity:
 }
 
 
-/* Home invitation to the dedicated Portfolio scene */
-.s-home .home-portfolio-invite{
-  display:flex;justify-content:space-between;align-items:end;gap:2rem;flex-wrap:wrap;
-  padding:clamp(2rem,6vw,5rem) clamp(1rem,3vw,2.5rem);
-  background:var(--cher);color:var(--lem);border-top:1px solid rgba(245,243,206,.4);
-}
-.s-home .home-portfolio-invite h2{font-size:clamp(3.5rem,9vw,8rem);line-height:.82;margin:1rem 0 0}
-.s-home .home-portfolio-invite a{display:inline-flex;align-items:center;gap:1rem;padding-bottom:.7rem;border-bottom:1px solid var(--lem);color:var(--lem);text-decoration:none;font-size:9px;letter-spacing:.15em}
-.s-home .home-portfolio-invite a span{font-size:1.5rem;transition:transform .25s ease}
-.s-home .home-portfolio-invite a:hover span{transform:translate(4px,-4px)}
 .page-transition[data-transition-kind="portfolio"]{background:var(--lem)}
-@media(max-width:520px){.s-home .home-portfolio-invite{align-items:flex-start;flex-direction:column}}
 
 
 /* Contact — full-screen closing transformation in red and yellow */
