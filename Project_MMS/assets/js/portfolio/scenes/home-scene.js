@@ -1,7 +1,7 @@
 import { mountThreeScene } from "../core/scene-runtime.js";
-import { bindLeaves, attachLens } from "./willow-light.js?v=sun-1";
-import { sunlight } from "./terrain.js?v=sun-1";
-import { createLandscape } from "./willow-landscape.js?v=night-1";
+import { bindLeaves, attachLens, meadowBrush } from "./willow-light.js?v=grass-1";
+import { sunlight } from "./terrain.js?v=grass-1";
+import { createLandscape } from "./willow-landscape.js?v=grass-1";
 
 const host = document.querySelector("[data-scene-host='home']");
 const hero = document.querySelector(".s-home .hero");
@@ -144,7 +144,7 @@ if (host && hero) {
       makeMark(5.0, -3.1, 0.65, -.32)
     ];
 
-    const landscape = mountLandscape(THREE, scene);
+    const landscape = mountLandscape(THREE, scene, meadowBrush);
     const crownHeight = { value: 1 };
     const detachLens = attachLens(scene, renderer);
 

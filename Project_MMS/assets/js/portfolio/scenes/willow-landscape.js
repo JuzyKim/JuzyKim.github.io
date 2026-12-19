@@ -1,4 +1,5 @@
-import { createTerrain, createGroundPreview, mountTerrain, terrainHeight } from './terrain.js?v=sun-1';
+import { createTerrain, createGroundPreview, mountTerrain, terrainHeight } from './terrain.js?v=grass-1';
+import { mountMeadow } from './meadow.js?v=grass-1';
 
 const wide = [
   // x, y, radius in a 1900 × 852 scene, depth
@@ -321,7 +322,7 @@ export function createLandscape(hero) {
   }, { passive: true });
   hero.addEventListener('pointerleave', () => { targetX = targetY = 0; });
 
-  return (THREE, scene) => {
+  return (THREE, scene, brush) => {
     // Include the sky in the same framebuffer as the leaves and the hills.
     skyTexture = new THREE.CanvasTexture(sky);
     skyTexture.colorSpace = THREE.SRGBColorSpace;
@@ -329,6 +330,7 @@ export function createLandscape(hero) {
     skyTexture.minFilter = THREE.LinearFilter;
     scene.background = skyTexture;
     const mesh = mountTerrain(THREE, scene, field);
+    const grass = mountMeadow(THREE, mesh, field.meadow, field.values, brush);
     const texture = new THREE.CanvasTexture(orb);
     texture.colorSpace = THREE.SRGBColorSpace;
     const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, fog: false });
@@ -356,6 +358,7 @@ export function createLandscape(hero) {
     mesh.add(new THREE.Points(dustGeometry, dustMaterial));
 
     function update(time) {
+      grass.update(time);
       sprites.forEach((sprite, i) => {
         const { start, depth, phase } = sprite.userData;
         if (!start) return;
@@ -368,6 +371,7 @@ export function createLandscape(hero) {
     function fit(base, aspect, cameraZ, cameraY, slope) {
       mesh.position.y = base;
       mesh.scale.y = .35 + .65 * Math.min(1, -base / 2.12);
+      grass.fit(aspect);
       const slots = aspect < 1.32 ? tall : aspect < 1.99 ? medium : wide;
       const unit = Math.min(aspect / (slots === tall ? 960 : 1570), 1 / 852);
       slots.forEach(([u,v,radius,depth], i) => {

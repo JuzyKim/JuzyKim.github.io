@@ -12,6 +12,7 @@ document.body.append(light);
 
 const center = new Float32Array(4);
 const breeze = new Float32Array(3);
+export const meadowBrush = { center, breeze };
 const pointer = { tx: .5, ty: .5, x: .5, y: .5, px: .5, py: .5, vx: 0, vy: 0, active: false };
 const label = { x: 0, y: 0, rot: 0 };
 let bounds, backdrop, radius, labelWidth, labelHeight;

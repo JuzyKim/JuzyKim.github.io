@@ -1,3 +1,5 @@
+import { soil, colourRow, plantMeadow, drawGrassRow } from './meadow.js?v=grass-1';
+
 // Height field in the willow's world coordinates. The trunk is at x=z=0
 // and the camera looks down the negative Z axis. Both renderers use this mesh.
 const { sin, cos, exp, max, min, hypot } = Math;
@@ -40,15 +42,6 @@ function shade(x, z, y) {
   return clamp(lit * (1 - .58 * distance) * (1 - clamp(trunk + sign)) + .04);
 }
 
-const ramp = [[20, 1, 7], [54, 3, 14], [100, 0, 17], [153, 23, 33], [230, 128, 81]];
-const palette = new Uint8Array(256 * 3);
-for (let i = 0; i < 256; i++) {
-  const u = i * 4 / 255, left = min(3, Math.floor(u));
-  for (let c = 0; c < 3; c++) {
-    palette[3*i+c] = ramp[left][c] + (ramp[left+1][c] - ramp[left][c]) * (u-left);
-  }
-}
-
 export function createTerrain() {
   // Gradually increase horizontal and depth spacing towards the horizon.
   const columns = 301, rows = 167;
@@ -68,7 +61,9 @@ export function createTerrain() {
       values[n] = Math.round(shade(x, z, y) * 255);
     }
   }
-  return { columns, rows, vertices, values };
+  const field = { columns, rows, vertices, values };
+  field.meadow = plantMeadow(field, matchMedia('(max-width: 760px)').matches);
+  return field;
 }
 
 export function mountTerrain(THREE, scene, field) {
@@ -79,8 +74,8 @@ export function mountTerrain(THREE, scene, field) {
   const colors = new Float32Array(values.length * 3);
   const color = new THREE.Color();
   for (let i = 0; i < values.length; i++) {
-    const p = values[i] * 3;
-    color.setRGB(palette[p]/255, palette[p+1]/255, palette[p+2]/255, THREE.SRGBColorSpace);
+    const p = (colourRow(vertices[i*3+2]) + values[i]) * 3;
+    color.setRGB(soil[p]/255, soil[p+1]/255, soil[p+2]/255, THREE.SRGBColorSpace);
     color.toArray(colors, i * 3);
   }
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -99,7 +94,7 @@ export function mountTerrain(THREE, scene, field) {
       float fibre = sin(groundXZ.x * 118. + 9. * sin(groundXZ.y * 4.2 + .8 * groundXZ.x));
       float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))) - .5;
       diffuseColor.rgb *= 1. + grain * .30 + .055 * fibre / (1. + fwidth(groundXZ.x) * 100.);
-      diffuseColor.rgb += vec3(.105, .022, .007) * sheen * smoothstep(.0, .125, diffuseColor.r);
+      diffuseColor.rgb += mix(vec3(.105, .022, .007), vec3(.04, .038, .008), smoothstep(-18., -6., groundXZ.y)) * sheen * smoothstep(.0, .125, diffuseColor.r);
     `);
   };
   const mesh = new THREE.Mesh(geometry, material);
@@ -184,11 +179,13 @@ export function createGroundPreview(canvas, poster, field) {
     const radius = hypot(eyeX, 8.5), distance = hypot(radius, eyeY);
     const sy = eyeX / radius, cy = 8.5 / radius;
     const sp = eyeY / distance, cp = radius / distance;
+    const view = { meadow: field.meadow, values, image, base, scale, focal, distance, sy, cy, sp, cp };
     const projected = -base * cp / (distance - base * sp) / slope;
     const dx = -pan * min(11, width * .009);
     const dy = (projected - offset) * canvas.clientHeight;
     poster.style.transform = `translate3d(${dx}px,${dy / .93}px,0)`;
     for (let j = 0; j < rows; j++) {
+      const tone = colourRow(vertices[3 * j * columns + 2]);
       let u0, v0, l0;
       for (let i = 0; i < columns; i++) {
         const n = j * columns + i;
@@ -208,10 +205,10 @@ export function createGroundPreview(canvas, poster, field) {
               const delta = (b-a) / (end-start);
               for (let row = max(0, Math.ceil(start)); row < min(height, end); row++) {
                 const p = (row * width + col) * 4;
-                const value = 3 * max(0, min(255, Math.round(a + (row-start) * delta) + grain[(p >> 2) & 4095]));
-                pixels[p] = palette[value];
-                pixels[p+1] = palette[value+1];
-                pixels[p+2] = palette[value+2];
+                const value = 3 * (tone + max(0, min(255, Math.round(a + (row-start) * delta) + grain[(p >> 2) & 4095])));
+                pixels[p] = soil[value];
+                pixels[p+1] = soil[value+1];
+                pixels[p+2] = soil[value+2];
                 pixels[p+3] = 255;
               }
             }
@@ -221,6 +218,7 @@ export function createGroundPreview(canvas, poster, field) {
         }
         u0 = u; v0 = v; l0 = light;
       }
+      drawGrassRow(view, j, tone);
     }
     ctx.putImageData(image, 0, 0);
   };
