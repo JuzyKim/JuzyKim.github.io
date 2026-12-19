@@ -12,47 +12,26 @@
   user-select: none;
 }
 
-/* One bounded patch of frosted light. The masks merge along the pointer's path.
-   Both the model and the poster are behind the filter. Captions are above it. */
+/* HTML uses the live displacement map. On Home the WebGL pass renders
+   directly in the scene canvas, leaving the caption and prompt untouched. */
 .willow-light {
+  width: 100%;
+  height: 100%;
   z-index: 1;
-  width: var(--diameter);
-  height: var(--diameter);
-  transform: translate3d(var(--x), var(--y), 0) translate(-50%, -50%);
-  opacity: calc(var(--power, 0) * var(--scene-fade, 1) * var(--intensity, 1));
-  background:
-    radial-gradient(ellipse 20% 21% at var(--flare), #f5f3cee0, #f5f3ce98 28%, #f5f3ce28 67%, transparent),
-    radial-gradient(ellipse 22% 19% at var(--tail), #f5f3ce4a, transparent 90%);
+  opacity: calc(var(--power, 0) * var(--clarity, .42) * var(--intensity, 1) * var(--scene-fade, 1));
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: url(#willow-glass);
 }
 body > .willow-light {
   position: fixed;
   z-index: 16;
-  --intensity: .76;
 }
-body > .willow-light.on-cream {
-  background:
-    radial-gradient(ellipse 20% 21% at var(--flare), #f5f3cecf, transparent),
-    radial-gradient(ellipse 24% 23% at var(--tail), #64001188, #64001138 48%, transparent);
-}
-body > .willow-light.is-subtle { --intensity: .32; }
-@supports (mask-image: radial-gradient(black, transparent)) or (-webkit-mask-image: radial-gradient(black, transparent)) {
+body > .willow-light.is-subtle { --intensity: .62; }
+@supports not (backdrop-filter: url(#willow-glass)) {
   .willow-light {
-    --wake:
-      radial-gradient(ellipse 22% 22% at var(--head), black 18%, #000b 49%, #0003 78%, transparent),
-      radial-gradient(ellipse 25% 25% at 50% 50%, #000c, #0007 41%, transparent 97%),
-      radial-gradient(ellipse 22% 23% at var(--tail), #000b, #0006 48%, transparent),
-      radial-gradient(ellipse 19% 21% at var(--echo), #0008, #0004 40%, transparent);
-    -webkit-mask-image: var(--wake);
-    mask-image: var(--wake);
-    -webkit-backdrop-filter: blur(9px) brightness(1.5);
-    backdrop-filter: var(--glass, ) blur(9px) brightness(1.5);
-  }
-  .willow-light::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    opacity: .29;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23f5f3ce' filter='url(%23grain)' d='M0 0h144v144H0z'/%3E%3C/svg%3E");
+    -webkit-mask-image: radial-gradient(circle 28vmin at var(--x) var(--y), black, transparent);
+    mask-image: radial-gradient(circle 28vmin at var(--x) var(--y), black, transparent);
+    backdrop-filter: blur(4px);
   }
 }
 .willow-prompt {
@@ -183,7 +162,7 @@ body > .willow-light.is-subtle { --intensity: .32; }
 }
 
 /* Keep the projected ground underneath the still until the full scene is ready. */
-.has-terrain .willow-ground, .has-terrain .willow-orbs { display: none; }
+.has-terrain .willow-landscape { visibility: hidden; }
 .willow-ground {
   transform: translateY(var(--scene-travel, 0px)) scale(var(--poster-zoom, 1));
 }

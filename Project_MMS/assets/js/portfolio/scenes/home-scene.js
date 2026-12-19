@@ -1,6 +1,6 @@
 import { mountThreeScene } from "../core/scene-runtime.js";
-import { bindLeaves } from "./willow-light.js?v=terrain-1";
-import { createLandscape } from "./willow-landscape.js?v=terrain-1";
+import { bindLeaves, attachLens } from "./willow-light.js?v=crystal-1";
+import { createLandscape } from "./willow-landscape.js?v=crystal-1";
 
 const host = document.querySelector("[data-scene-host='home']");
 const hero = document.querySelector(".s-home .hero");
@@ -128,6 +128,7 @@ if (host && hero) {
     ];
 
     const landscape = mountLandscape(THREE, scene);
+    const detachLens = attachLens(scene, renderer);
 
     function fitTree() {
       if (!proportions) return;
@@ -364,6 +365,8 @@ if (host && hero) {
       },
       dispose() {
         disposed = true;
+        detachLens();
+        landscape.dispose();
         hero?.removeEventListener("pointermove", onPointerMove);
         hero?.removeEventListener("pointerdown", onPointerDown);
         hero?.removeEventListener("pointerleave", onPointerLeave);

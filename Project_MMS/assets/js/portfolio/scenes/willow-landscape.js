@@ -123,6 +123,7 @@ function makeOrb() {
 
 export function createLandscape(hero) {
   const sky = hero.querySelector('.willow-sky');
+  let skyTexture;
   const host = hero.querySelector('.home-scene-host');
   const poster = host.querySelector('.willow-preview img');
   const field = createTerrain();
@@ -188,6 +189,10 @@ export function createLandscape(hero) {
     sky.height = lights.height = Math.round(height * ratio);
     ctx.setTransform(lights.width / width, 0, 0, lights.height / height, 0, 0);
     paintSky(sky);
+    if (skyTexture) {
+      skyTexture.dispose();
+      skyTexture.needsUpdate = true;
+    }
     sync();
   }
   new MutationObserver(sync).observe(host, { attributes: true, attributeFilter: ['data-tree-status','data-scene-status'] });
@@ -210,6 +215,12 @@ export function createLandscape(hero) {
   hero.addEventListener('pointerleave', () => { targetX = targetY = 0; });
 
   return (THREE, scene) => {
+    // Include the sky in the same framebuffer as the leaves and the hills.
+    skyTexture = new THREE.CanvasTexture(sky);
+    skyTexture.colorSpace = THREE.SRGBColorSpace;
+    skyTexture.generateMipmaps = false;
+    skyTexture.minFilter = THREE.LinearFilter;
+    scene.background = skyTexture;
     const mesh = mountTerrain(THREE, scene, field);
     const texture = new THREE.CanvasTexture(orb);
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -268,6 +279,14 @@ export function createLandscape(hero) {
       });
       update(0);
     }
-    return { fit, update, heightAt: (x,z) => mesh.position.y + mesh.scale.y * terrainHeight(x,z) };
+    return {
+      fit,
+      update,
+      dispose() {
+        skyTexture.dispose();
+        skyTexture = null;
+      },
+      heightAt: (x, z) => mesh.position.y + mesh.scale.y * terrainHeight(x, z)
+    };
   };
 }
