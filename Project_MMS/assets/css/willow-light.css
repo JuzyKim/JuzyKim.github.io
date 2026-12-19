@@ -66,8 +66,10 @@ body > .willow-light.is-subtle { --intensity: .62; }
 }
 
 /* A centered crop with enough clearance for the parallax on tall screens. */
-.s-home .hero .willow-preview img {
+.s-home .hero .willow-preview img,
+.s-home .hero .willow-buds {
   position: absolute;
+  transform: var(--still-pan, none);
   top: 50%;
   left: 50%;
   translate: -50% -50%;
@@ -75,11 +77,19 @@ body > .willow-light.is-subtle { --intensity: .62; }
   width: auto;
   max-width: none;
   height: min(100%, 100vw, max(56vw, 86%));
+}
+/* Cut out the original marks on the wide still. The preview tulips use
+   the same 1440 × 801 coordinates and pan with the existing stems. */
+.s-home .hero .willow-preview img {
+  clip-path: polygon(0 0,100% 0,100% 53%,79% 53%,79% 67.55%,100% 67.55%,
+                     100% 100%,0 100%,0 62.55%,20% 62.55%,20% 49%,0 49%);
   -webkit-mask-image: linear-gradient(transparent, black 3%, black 96%, transparent);
   mask-image: linear-gradient(transparent, black 3%, black 96%, transparent);
 }
 @media (max-width: 600px) and (max-aspect-ratio: 2/3) {
+  .s-home .hero .willow-buds { display: none; }
   .s-home .hero .willow-preview img {
+    clip-path: none;
     width: 100%;
     height: auto;
   }
@@ -133,8 +143,21 @@ body > .willow-light.is-subtle { --intensity: .62; }
 @media (min-width: 1100px) {
   .s-home .hero-meta { font-size: clamp(10px, .73vw, 14px); }
   .s-home .hero .hero-interaction-hint { font-size: clamp(9px, .64vw, 12px); }
-  .s-home .hero-scene-caption p { font-size: clamp(1.1rem, 1.26vw, 1.55rem); }
+  .s-home .hero-scene-caption p { font-size: clamp(1rem, 1.05vw, 1.4rem); }
   .s-home .hero-scroll-link, .s-home .hero-scene-index { font-size: clamp(10px, .68vw, 13px); }
+}
+/* Give the caption its own column beside the left tulip on smaller displays. */
+@media (orientation: landscape) and (max-width: 1450px), (min-aspect-ratio: 6/5) and (max-aspect-ratio: 7/4) {
+  .s-home .hero-scene-caption p {
+    max-width: 20ch;
+    text-wrap: balance;
+    font-size: clamp(.8125rem, 1.12vw, 1.25rem);
+    line-height: 1.34;
+    margin-bottom: .5rem;
+  }
+}
+@media (min-aspect-ratio: 6/5) and (max-aspect-ratio: 3/2), (orientation: landscape) and (max-width: 850px) {
+  .s-home .hero-scene-caption p { max-width: 15ch; }
 }
 .s-home .hero .home-scene-host[data-tree-status="ready"][data-scene-status="ready"] .willow-preview {
   display: none;

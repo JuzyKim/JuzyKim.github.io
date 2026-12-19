@@ -1,8 +1,8 @@
 import { cameraZ as cameraEndZ, verticalFov, frameHeight, panRange, liftRange, frameWillow } from "./willow-camera.js?v=crimson-1";
 import { mountThreeScene } from "../core/scene-runtime.js";
 import { bindLeaves, attachLens, meadowBrush } from "./willow-light.js?v=fluid-1";
-import { sunlight } from "./terrain.js?v=crimson-1";
-import { createLandscape } from "./willow-landscape.js?v=stars-1";
+import { sunlight } from "./terrain.js?v=tulips-1";
+import { createLandscape } from "./willow-landscape.js?v=tulips-1";
 
 const host = document.querySelector("[data-scene-host='home']");
 const hero = document.querySelector(".s-home .hero");
@@ -107,41 +107,8 @@ if (host && hero) {
     let lastFrame = startTime;
     let actualHeight = 1;
 
-    // Two small brand-mark sculptures establish a second plane of depth.
-    const pedestalMaterial = new THREE.MeshStandardMaterial({
-      color: "#640011", roughness: 0.87, metalness: 0.04
-    });
-    const markMaterial = new THREE.MeshStandardMaterial({
-      color: "#f5f3ce", roughness: 0.55, metalness: 0.12
-    });
-    function makeMark(x, z, height, angle) {
-      const group = new THREE.Group();
-      const base = new THREE.Mesh(
-        new THREE.CylinderGeometry(.65, .72, .22, 48), pedestalMaterial);
-      base.position.y = .11;
-      group.add(base);
-      const stem = new THREE.Mesh(
-        new THREE.CylinderGeometry(.055, .08, height, 18), markMaterial);
-      stem.position.y = .22 + height / 2;
-      group.add(stem);
-      const mark = new THREE.Group();
-      for (const rotation of [-Math.PI / 4, Math.PI / 4]) {
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(.16, 1.12, .14), markMaterial);
-        arm.rotation.z = rotation;
-        mark.add(arm);
-      }
-      mark.position.y = .22 + height + .45;
-      mark.rotation.y = angle;
-      group.add(mark);
-      group.position.set(x, -2.6, z);
-      group.traverse(part => { if (part.isMesh) part.castShadow = true; });
-      scene.add(group);
-      return group;
-    }
-    const distantForms = [
-      makeMark(-5.3, -3.7, 0.95, .24),
-      makeMark(5.0, -3.1, 0.65, -.32)
-    ];
+    const tulips = createTulips(THREE);
+    scene.add(...tulips);
 
     const landscape = mountLandscape(THREE, scene, meadowBrush);
     const crownHeight = { value: 1 };
@@ -167,9 +134,10 @@ if (host && hero) {
       tree.position.y = -actualHeight / 2 - .055;
       // The lowest trunk vertices sit slightly below the crest, even as the crown sways.
       landscape.fit(tree.position.y + actualHeight * .024, aspect, cameraEndZ, cameraBaseY, slope);
-      // Keep the signs between the branches and the two near lights.
-      const spacing = Math.min(1.09, Math.max(.79, aspect / 2.74));
-      distantForms.forEach((form, index) => {
+      // Keep the tulips between the branches and the two near lights.
+      const spacing = Math.min(1.09, Math.max(Math.min(.79, aspect * .47), aspect / 2.74));
+      tulips.forEach((form, index) => {
+        form.scale.setScalar(Math.min(1, aspect / 1.8));
         form.position.x = (index ? 5 : -5.3) * spacing;
         form.position.y = landscape.heightAt(form.position.x, form.position.z) - .018;
         form.visible = aspect > 1.32;
@@ -434,4 +402,80 @@ if (host && hero) {
       detail: { available: false }
     }));
   });
+}
+
+function createTulips(THREE) {
+  // Sample a curved sheet from its centre vein to either edge. The two
+  // flowers share the same geometry, including the inner whorl of petals.
+  function sheet(sample) {
+    const points = [], faces = [];
+    const rows = 12, columns = 10;
+    for (let j = 0; j <= rows; j++) {
+      for (let i = 0; i <= columns; i++) {
+        points.push(...sample(2*i/columns - 1, j/rows));
+        if (i && j) {
+          const a = j*(columns + 1) + i, b = a - columns - 1;
+          faces.push(b-1, b, a, b-1, a, a-1);
+        }
+      }
+    }
+    const mesh = new THREE.BufferGeometry();
+    mesh.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+    mesh.setIndex(faces);
+    mesh.computeVertexNormals();
+    return mesh;
+  }
+
+  const petal = sheet((u, v) => {
+    const theta = u * 1.18 * (1 - .80 * v**4);
+    const radius = .035 + .40 * Math.sin(v * 2.72)**.73 + .065 * v**5 + .024 * u**2;
+    return [radius*Math.sin(theta), v*(.95 - .18*u**2), radius*Math.cos(theta)];
+  });
+  const leaf = sheet((u, v) => {
+    const width = Math.sin(Math.PI * v)**.82;
+    return [.61*v, .50*v**1.75 + .055*Math.abs(u)*width, u*.16*width - .13*v];
+  });
+  const satin = (color) => new THREE.MeshStandardMaterial({
+    color, side: THREE.DoubleSide, roughness: .64, metalness: .12
+  });
+  const ivory = satin('#e5d6a5');
+  const honey = satin('#d9b074');
+  const olive = satin('#888141');
+  const plinth = new THREE.MeshStandardMaterial({color: '#640011', roughness: .87});
+  const base = new THREE.CylinderGeometry(.65, .72, .22, 40);
+  const stem = new THREE.CylinderGeometry(.034, .052, 1, 10);
+
+  function tulip(x, z, height, tilt) {
+    const plant = new THREE.Group();
+    plant.position.set(x, -2.6, z);
+    const foot = new THREE.Mesh(base, plinth);
+    foot.position.y = .11;
+    const stalk = new THREE.Mesh(stem, olive);
+    stalk.scale.y = height;
+    stalk.position.y = .22 + height/2;
+    plant.add(foot, stalk);
+    for (const side of [-1,1]) {
+      const blade = new THREE.Mesh(leaf, olive);
+      const inner = side * tilt < 0;
+      blade.scale.set(side * (inner ? .94 : .75), inner ? 1.1 : .89, 1);
+      blade.position.y = .22 + height * (inner ? .24 : .09);
+      blade.rotation.y = side * .25;
+      plant.add(blade);
+    }
+    const bloom = new THREE.Group();
+    bloom.position.y = .18 + height;
+    bloom.rotation.set(.10, tilt * 2.3, tilt);
+    for (let i = 0; i < 6; i++) {
+      const inner = i % 2 === 1;
+      const cup = new THREE.Mesh(petal, inner ? honey : ivory);
+      cup.rotation.y = i * Math.PI / 3;
+      if (inner) cup.scale.set(.78, 1.09, .78);
+      bloom.add(cup);
+    }
+    plant.add(bloom);
+    plant.traverse(part => { if (part.isMesh) part.castShadow = true; });
+    return plant;
+  }
+
+  return [tulip(-5.3, -3.7, .88, -.15), tulip(5, -3.1, .67, .19)];
 }

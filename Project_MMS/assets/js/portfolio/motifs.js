@@ -126,11 +126,7 @@
         <g transform="rotate(30)">${radial(6, '<circle cy="-152" r="6"/>')}</g>
       </g>
       <circle r="80" fill="${paper}" stroke="currentColor" stroke-width="3"/>
-      <circle r="70"/>
-      <g fill="${paper}">
-        <path d="M-43 -33H12L-28 21H2L10 8H13L8 31H-48L-9 -23H-33L-44 -9H-47Z"/>
-        <path d="M18 -33H47L49 -14H46L39 -24H30V23L40 31H13L19 21V-24H12Z"/>
-      </g>`;
+      <circle r="70"/>`;
   }
 
   function dandelion() {

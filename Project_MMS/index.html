@@ -11,9 +11,9 @@
   <link rel="stylesheet" href="assets/css/soundtrack.css?v=willow-1">
   <link rel="stylesheet" href="assets/css/styles.css?v=motifs-1">
   <link rel="stylesheet" href="assets/css/home-work.css?v=motifs-1">
-  <link rel="stylesheet" href="assets/css/willow-light.css?v=motifs-1">
-  <link rel="stylesheet" href="assets/css/motifs.css?v=1">
-  <script defer src="assets/js/portfolio/motifs.js?v=1"></script>
+  <link rel="stylesheet" href="assets/css/willow-light.css?v=tulips-1">
+  <link rel="stylesheet" href="assets/css/motifs.css?v=tulips-1">
+  <script defer src="assets/js/portfolio/motifs.js?v=tulips-1"></script>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
   </script>
@@ -82,14 +82,34 @@
         </filter>
       </defs>
     </svg>
-    <picture class="willow-preview">
-      <source media="(max-width: 600px) and (max-aspect-ratio: 2/3)" srcset="assets/models/Willow_01-scene-mobile.webp?v=three-colours-1">
-      <img src="assets/models/Willow_01-scene.webp?v=three-colours-1" alt="" fetchpriority="high">
-    </picture>
+    <div class="willow-preview">
+      <picture>
+        <source media="(max-width: 600px) and (max-aspect-ratio: 2/3)" srcset="assets/models/Willow_01-scene-mobile.webp?v=three-colours-1">
+        <img src="assets/models/Willow_01-scene.webp?v=three-colours-1" alt="" fetchpriority="high">
+      </picture>
+      <svg class="willow-buds" viewBox="0 0 1440 801" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="bud-satin" x1="0" y1=".6" x2="1" y2=".25">
+            <stop stop-color="#5b492d"/><stop offset=".55" stop-color="#b9a16f"/><stop offset="1" stop-color="#f5f3ce"/>
+          </linearGradient>
+          <g id="bud-shape">
+            <path fill="#5b5e28" d="M-1 65Q-40 61 -49 23Q-8 35 -1 65M0 53Q6 23 50 3Q43 41 0 53"/>
+            <path fill="none" stroke="#aaa16b" stroke-width="2" d="M-49 23Q-27 36 0 65M1 53Q30 23 50 3"/>
+            <g transform="rotate(9)">
+              <path fill="#a17d4d" d="M0 6Q-59 -29 0 -96Q59 -29 0 6"/>
+              <path fill="url(#bud-satin)" d="M0 6Q-49 5 -37 -79Q-2 -65 7 -18Q23 -63 36 -75Q46 -4 0 6"/>
+              <path fill="url(#bud-satin)" d="M0 5Q-45 -29 0 -83Q45 -29 0 5"/>
+            </g>
+          </g>
+        </defs>
+        <use href="#bud-shape" transform="translate(219 501)"/>
+        <use href="#bud-shape" transform="translate(1215 541) scale(-.97 .91)"/>
+      </svg>
+    </div>
   </div>
   <span class="willow-prompt" aria-hidden="true">Click <i></i> to enable sound</span>
   <div class="hero-scene-footer">
-    <div class="hero-scene-caption"><p>Graphic design<br>&amp; visual storytelling.</p><a class="hero-scroll-link" href="#home-title">Scroll to explore <span aria-hidden="true">↓</span></a></div>
+    <div class="hero-scene-caption"><p>I’m Zhuldyz.<br>I design identities<br>and bring them to&nbsp;life.</p><a class="hero-scroll-link" href="#home-title">Scroll to explore <span aria-hidden="true">↓</span></a></div>
     <span class="hero-scene-index">Home / 00</span>
   </div>
 </section>
@@ -170,7 +190,7 @@
 <script src="assets/js/site.js?v=contact-scene-20261217-1" defer></script>
 <script src="assets/js/portfolio/home-work.js?v=motifs-1" defer></script>
 <script type="module" src="assets/js/canvas-art.js?v=grow-1"></script>
-<script type="module" src="assets/js/portfolio/scenes/home-scene.js?v=stars-1"></script>
+<script type="module" src="assets/js/portfolio/scenes/home-scene.js?v=tulips-1"></script>
 <script type="module" src="assets/js/portfolio/scenes/home-loading.js"></script>
 <noscript><style>.portfolio-loader{display:none!important}</style></noscript>
 </body>

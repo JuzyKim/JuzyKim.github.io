@@ -71,7 +71,11 @@
   transform: translateY(-50%);
   opacity: .81;
 }
-.garden-sky [data-motif="butterfly"] { --motif-paper: var(--cher); }
+.garden-sky [data-motif="butterfly"] {
+  --motif-paper: var(--cher);
+  color: color-mix(in srgb, var(--lem) 60%, var(--olive));
+  opacity: .76;
+}
 .butterfly-near { width: clamp(49px,5.6vw,104px); left: 20%; top: 40%; rotate: -23deg; }
 .butterfly-far { width: clamp(36px,3.5vw,74px); right: 13%; top: 52%; rotate: 28deg; }
 @media (max-aspect-ratio: 4/3) {

@@ -1,4 +1,4 @@
-import { createTerrain, createGroundPreview, mountTerrain, terrainHeight } from './terrain.js?v=crimson-1';
+import { createTerrain, createGroundPreview, mountTerrain, terrainHeight } from './terrain.js?v=tulips-1';
 import { mountMeadow } from './meadow.js?v=crimson-1';
 
 const wide = [

@@ -24,7 +24,7 @@ function terrainHeight(x, z) {
 }
 
 // Diffuse light on the folds with warm grazing highlights, atmospheric haze
-// and soft occlusion where the willow and the two signs meet the ground.
+// and soft occlusion where the willow and the tulips meet the ground.
 function shade(x, z, y) {
   const dx = (terrainHeight(x + .055, z) - y) / .055;
   const dz = (terrainHeight(x, z + .055) - y) / .055;
@@ -129,7 +129,7 @@ function previewLighting(field, height, scale) {
       const along = offset - x, side = dz + along * sz / sx;
       const bar = x < 0 ? 2.35 : 1.9;
       shade += .65 * bell(side/.14) * clamp(along * 6) * clamp((bar-along)*5);
-      shade += .6 * bell((Math.abs(side) - Math.abs(along-bar)*.62)/.18) * bell((along-bar)/.72);
+      shade += .54 * bell(side/.38) * bell((along-bar)/.62);
     }
     lit[i] *= 1 - clamp(shade);
   }
@@ -138,6 +138,7 @@ function previewLighting(field, height, scale) {
 
 export function createGroundPreview(canvas, poster, field) {
   const ctx = canvas.getContext('2d');
+  const preview = poster.closest('.willow-preview');
   const { columns, rows, vertices } = field;
   let values, lastBase;
   let image, previousY, previousLight, lastX, lastY, lastHeight, lastTall;
@@ -190,7 +191,7 @@ export function createGroundPreview(canvas, poster, field) {
       ((radius * cp - (base - eyeY) * sp) * frameHeight);
     const dx = -pan * min(11, width * .009);
     const dy = (projected - offset) * canvas.clientHeight;
-    poster.style.transform = `translate3d(${dx}px,${dy / .93}px,0)`;
+    preview.style.setProperty('--still-pan', `translate3d(${dx}px,${dy / .93}px,0)`);
     for (let j = 0; j < rows; j++) {
       const tone = colourRow(vertices[3 * j * columns + 2]);
       let u0, v0, l0;
