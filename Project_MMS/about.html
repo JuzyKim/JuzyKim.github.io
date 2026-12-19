@@ -16,6 +16,22 @@
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}
   </script>
+<style>
+.s-about .about-next-link{--ring-size:min(38vw, 540px);--ring-right:clamp(1.5rem,4vw,3rem);min-height:max(480px,calc(var(--ring-size) + 4rem))}
+.s-about .about-next-link::before{width:var(--ring-size);right:var(--ring-right)}
+.s-about .about-next-copy{max-width:52%}
+.s-about .about-next-copy h2{font-size:clamp(3rem,9vw,9rem);line-height:1.02}
+.s-about .about-next-flower{width:calc(var(--ring-size) * .68);right:calc(var(--ring-right) + var(--ring-size) * .16);top:50%;bottom:auto;border-radius:0;background:url("assets/images/flower-cursor.svg?v=4") center/contain no-repeat;transform:translateY(-50%);opacity:1}
+@media(max-width:760px){
+.s-about .about-next-link{--ring-size:min(68vw,280px);--ring-right:calc((100% - var(--ring-size))/2);display:flex;flex-direction:column;align-items:flex-start;min-height:0;padding-bottom:calc(var(--ring-size) + 3rem)}
+.s-about .about-next-copy{max-width:100%}
+.s-about .about-next-copy h2{font-size:clamp(2.8rem,12vw,5rem)}
+.s-about .about-next-link::before,.s-about .about-next-flower{top:auto;bottom:1.5rem;transform:none}
+.s-about .about-next-flower{bottom:calc(1.5rem + var(--ring-size)*.16)}
+.s-about .about-next-link:hover::before{transform:scale(1.04)}
+.s-about .about-next-link:hover .about-next-flower{transform:rotate(22deg) scale(1.05)}
+}
+</style>
 </head>
 <body class="s-about">
   <div class="page-transition" aria-hidden="true"></div>
