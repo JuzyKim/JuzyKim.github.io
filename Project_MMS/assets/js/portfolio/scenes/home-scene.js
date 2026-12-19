@@ -2,7 +2,7 @@ import { cameraZ as cameraEndZ, verticalFov, frameHeight, panRange, liftRange, f
 import { mountThreeScene } from "../core/scene-runtime.js";
 import { bindLeaves, attachLens, meadowBrush } from "./willow-light.js?v=fluid-1";
 import { sunlight } from "./terrain.js?v=crimson-1";
-import { createLandscape } from "./willow-landscape.js?v=crimson-1";
+import { createLandscape } from "./willow-landscape.js?v=stars-1";
 
 const host = document.querySelector("[data-scene-host='home']");
 const hero = document.querySelector(".s-home .hero");
@@ -184,7 +184,7 @@ if (host && hero) {
         const portrait = aspect < 1.32;
         base.x = mobile ? x : x * side;
         base.y = y;
-        // A resized desktop window should frame the moon like a phone.
+        // Keep portrait framing consistent when resizing the window.
         item.visible = !portrait || index !== 2;
         let size = 1;
         if (portrait && index === 0) {

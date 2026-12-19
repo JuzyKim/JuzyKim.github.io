@@ -91,13 +91,7 @@ function paintSky(canvas, layout, pixelRatio) {
     ctx.fillStyle = stops(gradient, [[0, colour], [1, colour.slice(0, 7) + '00']]);
     ctx.fillRect(x-r, y-r, r*2, r*2);
   }
-  const mx = w * (portrait ? .65 : layout === medium ? .837 : .793);
-  const my = h * (portrait && w < h ? .164 : .15);
-  const radius = portrait ? Math.min(w * .041, h * .036) : Math.min(h * .043, w * .021);
   ctx.globalCompositeOperation = 'screen';
-  halo(mx, my, radius * 8, '#68648e48');
-  halo(mx, my, radius * 3.6, '#f5e7c32b');
-
   const count = Math.round(w * h / (ratio * ratio) / 293);
   for (let i = 0; i < count; i++) {
     const u = random();
@@ -120,32 +114,7 @@ function paintSky(canvas, layout, pixelRatio) {
     ctx.globalAlpha = 1;
   }
 
-  // Small waxing moon above the right ridge, below the information line.
-  halo(mx + radius * .35, my, radius * 1.78, '#fff2bd5c');
   ctx.globalCompositeOperation = 'source-over';
-  ctx.save();
-  ctx.translate(mx, my);
-  ctx.scale(radius, radius);
-  ctx.beginPath();
-  ctx.arc(0, 0, 1, 0, Math.PI * 2);
-  ctx.clip();
-  ctx.fillStyle = stops(ctx.createLinearGradient(-1, -.5, 1, .4), [
-    [0, '#d8c59c'], [.60, '#fffbd9'], [1, '#fff6cd']
-  ]);
-  ctx.fillRect(-1, -1, 2, 2);
-  ctx.fillStyle = '#78544222';
-  for (let i = 0; i < 260; i++) {
-    ctx.beginPath();
-    ctx.arc(random()*2-1, random()*2-1, .01 + random() ** 3 * .073, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.fillStyle = stops(ctx.createRadialGradient(-.4, -.32, .15, -.4, -.32, 1.04), [
-    [0, '#241d33'], [.94, '#33283e'], [1, '#574553']
-  ]);
-  ctx.beginPath();
-  ctx.arc(-.40, -.32, 1.04, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
 }
 
 // Bake the falloff and surface shading once, then reuse the sprite at each depth.
