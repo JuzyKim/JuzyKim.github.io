@@ -193,17 +193,27 @@ export function attachLens(scene, renderer) {
 
 // Local wind pushes the leaf cards in the direction of travel. Work in
 // projected coordinates to keep the interaction aligned as the camera moves.
-export function bindLeaves(model) {
+export function bindLeaves(model, crownHeight, sunDirection) {
   model.traverse(mesh => {
     if (mesh.material?.name !== 'leaf_willow') return;
     mesh.material.onBeforeCompile = shader => {
+      shader.uniforms.crownHeight = crownHeight;
+      shader.uniforms.sunDirection = { value: sunDirection };
       shader.uniforms.brush = { value: center };
       shader.uniforms.wind = { value: breeze };
       shader.vertexShader = `
+        uniform float crownHeight;
+        uniform vec3 sunDirection;
+        varying float transmitted;
         uniform vec4 brush;
         uniform vec3 wind;
       ` + shader.vertexShader.replace('#include <project_vertex>', `
         #include <project_vertex>
+        // Individual leaves point in many directions. Approximate the light
+        // transmitted through the crown from their depth on the sunward side.
+        vec3 worldLeaf = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        float depthInCrown = dot(worldLeaf / crownHeight, sunDirection);
+        transmitted = smoothstep(-.22, .43, depthInCrown);
         if (wind.z > 0.0) {
           vec2 screen = 0.5 * (gl_Position.xy / gl_Position.w + 1.0);
           vec2 offset = screen * brush.zw - brush.xy;
@@ -216,6 +226,12 @@ export function bindLeaves(model) {
           gl_Position = projectionMatrix * mvPosition;
         }
       `);
+      shader.fragmentShader = 'varying float transmitted;\n' + shader.fragmentShader.replace(
+        '#include <opaque_fragment>', `
+          outgoingLight *= mix(vec3(.78, .76, .72), vec3(1.32, 1.26, 1.09), transmitted);
+          outgoingLight += diffuseColor.rgb * vec3(.76, .65, .44) * transmitted * transmitted;
+          #include <opaque_fragment>
+        `);
     };
   });
 }

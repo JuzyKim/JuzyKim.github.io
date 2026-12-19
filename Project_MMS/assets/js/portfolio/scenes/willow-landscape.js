@@ -1,4 +1,4 @@
-import { createTerrain, createGroundPreview, mountTerrain, terrainHeight } from './terrain.js?v=1';
+import { createTerrain, createGroundPreview, mountTerrain, terrainHeight } from './terrain.js?v=sun-1';
 
 const wide = [
   // x, y, radius in a 1900 × 852 scene, depth
@@ -50,7 +50,7 @@ function paintSky(canvas) {
   ]));
   haze(.63, .03, .51, .57, '#760514');
   haze(.67, .23, .28, .15, '#97091fb8');
-  haze(.81, .12, .26, .20, '#23030bea');
+  haze(.81, .12, .26, .20, '#60071678');
   haze(.52, .48, .32, .31, '#920419');
 
   // Keep only the sky in this layer. The land is projected separately.
@@ -61,10 +61,11 @@ function paintSky(canvas) {
   haze(.49, .35, .26, .53, '#860618');
   haze(.13, .24, .28, .30, '#0b0205bb');
   haze(.5, .025, .68, .12, '#1002057a');
+
   ctx.restore();
 
   // Long fibres and short flecks give the red slopes a worn paper texture.
-  for (const [width, height, opacity] of [[62, 25, .24], [730, 112, .30], [w, h, .20]]) {
+  for (const [width, height, opacity] of [[62, 25, .24], [730, 112, .23], [w, h, .20]]) {
     const layer = document.createElement('canvas');
     layer.width = width; layer.height = height;
     const g = layer.getContext('2d');
@@ -79,6 +80,20 @@ function paintSky(canvas) {
     ctx.globalCompositeOperation = 'overlay';
     ctx.drawImage(layer, 0, 0, w, h);
   }
+  ctx.save();
+  ctx.scale(w, h);
+  ctx.globalAlpha = 1;
+  // Broad, feathered shafts from an off-screen source. The sky becomes a
+  // scene texture, so the crystal lens refracts the sunlit dust as well.
+  ctx.globalCompositeOperation = 'screen';
+  haze(1.04, -.04, .58, .54, '#ffb96581');
+  haze(.89, .16, .43, .46, '#ff884129');
+  const shafts = ctx.createLinearGradient(.31, .08, .74, .78);
+  fill(stops(shafts, [
+    [0,'#ffdf9a00'], [.15,'#ffdf9a00'], [.28,'#ffdf9a21'], [.32,'#ffdf9a12'],
+    [.38,'#ffdf9a32'], [.49,'#ffdf9a09'], [.54,'#ffdf9a15'], [.68,'#ffdf9a00']
+  ]));
+  ctx.restore();
   ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = '#f5f3ce';
   for (let i = 0; i < w * h / 157; i++) {
@@ -107,7 +122,7 @@ function makeOrb() {
   ctx.fillRect(-400, -400, 800, 800);
   ctx.beginPath();
   ctx.arc(0, 0, 64, 0, Math.PI * 2);
-  const ball = ctx.createRadialGradient(-22, -30, 2, -7, -9, 77);
+  const ball = ctx.createRadialGradient(26, -29, 2, 9, -9, 77);
   ctx.fillStyle = stops(ball, [[0,'#fffef0'], [.54,'#f5f3ce'], [.84,'#e7dfb8'], [1,'#bdaa84']]);
   ctx.fill();
   ctx.clip();
@@ -121,11 +136,64 @@ function makeOrb() {
   return texture;
 }
 
+// The stills contain their own cutout foliage. Modulate only the visible
+// pixels, preserving the alpha from each device's matte and all live layers.
+function lightPreview(host, poster) {
+  const sheet = document.createElement('canvas');
+  sheet.width = sheet.height = 128;
+  const ctx = sheet.getContext('2d');
+  ctx.scale(128, 128);
+  const maps = Array.from(host.querySelectorAll('filter[id^="willow-"][id$="matte"]'), filter => {
+    const tall = filter.id === 'willow-mobile-matte';
+    const gradient = tall
+      ? ctx.createLinearGradient(.03, .57, .98, .41)
+      : ctx.createLinearGradient(.27, .61, .77, .43);
+    ctx.fillStyle = stops(gradient, [
+      [0, '#655f58'], [.29, '#77736a'], [.50, '#979182'],
+      [.72, '#c9bf9d'], [.91, '#f9edc2'], [1, '#fff3cb']
+    ]);
+    ctx.fillRect(0, 0, 1, 1);
+    if (!tall) {
+      // Keep detail on the light-coloured plinths at the edges of the still.
+      ctx.fillStyle = stops(ctx.createLinearGradient(0, 0, 1, 0), [
+        [0, '#948e82'], [.18, '#948e82ad'], [.31, '#948e8200'],
+        [.70, '#baa99600'], [.82, '#baa996eb'], [1, '#baa996']
+      ]);
+      ctx.fillRect(0, 0, 1, 1);
+    }
+    filter.lastElementChild.setAttribute('result', 'cutout');
+    filter.insertAdjacentHTML('beforeend', `
+      <feImage x="0" y="0" result="lighting" preserveAspectRatio="none"/>
+      <feComposite in="cutout" in2="lighting" operator="arithmetic" k1="1"/>
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="1.62"/>
+        <feFuncG type="linear" slope="1.62"/>
+        <feFuncB type="linear" slope="1.62"/>
+      </feComponentTransfer>`);
+    const map = filter.querySelector('feImage');
+    map.setAttribute('href', sheet.toDataURL());
+    return map;
+  });
+  function fit() {
+    const w = poster.clientWidth, h = poster.clientHeight;
+    if (!w || !h) return;
+    for (const map of maps) {
+      map.setAttribute('width', w);
+      map.setAttribute('height', h);
+    }
+  }
+  fit();
+  poster.addEventListener('load', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(poster);
+  else window.addEventListener('resize', fit);
+}
+
 export function createLandscape(hero) {
   const sky = hero.querySelector('.willow-sky');
   let skyTexture;
   const host = hero.querySelector('.home-scene-host');
   const poster = host.querySelector('.willow-preview img');
+  lightPreview(host, poster);
   const field = createTerrain();
   const preview = createGroundPreview(hero.querySelector('.willow-ground'), poster, field);
   const lights = hero.querySelector('.willow-orbs');

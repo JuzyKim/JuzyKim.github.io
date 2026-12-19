@@ -1,6 +1,7 @@
 import { mountThreeScene } from "../core/scene-runtime.js";
-import { bindLeaves, attachLens } from "./willow-light.js?v=crystal-1";
-import { createLandscape } from "./willow-landscape.js?v=crystal-1";
+import { bindLeaves, attachLens } from "./willow-light.js?v=sun-1";
+import { sunlight } from "./terrain.js?v=sun-1";
+import { createLandscape } from "./willow-landscape.js?v=sun-1";
 
 const host = document.querySelector("[data-scene-host='home']");
 const hero = document.querySelector(".s-home .hero");
@@ -60,8 +61,6 @@ if (host && hero) {
     let hoveredObject = null;
     let pulseStartedAt = -10000;
 
-    // Keep the hills and floating lights visible through the canopy.
-    scene.background = null;
     const cameraTarget = new THREE.Vector3(0, 0, 0);
     camera.fov = 38;
     camera.updateProjectionMatrix();
@@ -73,12 +72,29 @@ if (host && hero) {
     camera.lookAt(cameraTarget);
 
     scene.fog = new THREE.FogExp2("#640011", 0.026);
-    scene.add(new THREE.HemisphereLight("#f5f3ce", "#640011", 1.15));
-    const keyLight = new THREE.DirectionalLight("#f5f3ce", 1.95);
-    keyLight.position.set(-3.5, 5, 5);
+    // Sun from high on the right, slightly behind the canopy. Its direction
+    // stays fixed in world space as the camera pans around the tree.
+    scene.add(new THREE.HemisphereLight("#fff1d2", "#640011", .86));
+    const keyLight = new THREE.DirectionalLight("#ffe9c2", 3.65);
+    keyLight.position.set(...sunlight).multiplyScalar(1.65);
+    keyLight.castShadow = true;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    const shadow = keyLight.shadow;
+    const resolution = mobile ? 768 : 1536;
+    shadow.mapSize.set(resolution, resolution);
+    Object.assign(shadow.camera, { left: -8, right: 8, top: 6, bottom: -6, near: 1, far: 35 });
+    shadow.camera.updateProjectionMatrix();
+    shadow.bias = -.00045;
+    shadow.normalBias = .021;
+    shadow.radius = mobile ? 3 : 5;
+    shadow.intensity = .86;
+    // Only the rooted forms cast shadows. Cache their map through camera
+    // motion and the small, local leaf movements from the pointer.
+    shadow.autoUpdate = false;
     scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight("#f5f3ce", 0.8);
-    fillLight.position.set(4, 1, -3);
+    const fillLight = new THREE.DirectionalLight("#f5f3ce", .85);
+    fillLight.position.set(-1.8, 2.2, 5.3);
     scene.add(fillLight);
 
     // Maintain a separate, permanent animation pivot. The imported mesh's
@@ -119,6 +135,7 @@ if (host && hero) {
       mark.rotation.y = angle;
       group.add(mark);
       group.position.set(x, -2.6, z);
+      group.traverse(part => { if (part.isMesh) part.castShadow = true; });
       scene.add(group);
       return group;
     }
@@ -128,6 +145,7 @@ if (host && hero) {
     ];
 
     const landscape = mountLandscape(THREE, scene);
+    const crownHeight = { value: 1 };
     const detachLens = attachLens(scene, renderer);
 
     function fitTree() {
@@ -140,6 +158,8 @@ if (host && hero) {
       const fitHorizontal = 2 * slope * cameraEndZ * aspect * margin /
         (proportions.x + slope * aspect * proportions.z * margin);
       actualHeight = Math.min(fitVertical, fitHorizontal);
+      crownHeight.value = actualHeight;
+      shadow.needsUpdate = true;
       tree.scale.setScalar(actualHeight);
       tree.position.y = -actualHeight / 2 + .075;
       // The lowest trunk vertices sit slightly below the crest, even as the crown sways.
@@ -181,7 +201,12 @@ if (host && hero) {
       normalized.scale.setScalar(1 / size.y);
       normalized.position.set(-center.x / size.y, -bounds.min.y / size.y, -center.z / size.y);
       proportions = { x: size.x / size.y, z: size.z / size.y };
-      bindLeaves(model);
+      model.traverse(part => {
+        if (!part.isMesh) return;
+        part.castShadow = true;
+        part.receiveShadow = true;
+      });
+      bindLeaves(model, crownHeight, keyLight.position.clone().normalize());
       normalized.add(model);
       fitTree();
       modelLoadedAt = performance.now();
@@ -366,6 +391,7 @@ if (host && hero) {
       dispose() {
         disposed = true;
         detachLens();
+        shadow.dispose();
         landscape.dispose();
         hero?.removeEventListener("pointermove", onPointerMove);
         hero?.removeEventListener("pointerdown", onPointerDown);

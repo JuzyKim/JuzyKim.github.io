@@ -1,6 +1,9 @@
 // Height field in the willow's world coordinates. The trunk is at x=z=0
 // and the camera looks down the negative Z axis. Both renderers use this mesh.
 const { sin, cos, exp, max, min, hypot } = Math;
+export const sunlight = [8, 5.5, -2.25];
+const [sx, sy, sz] = sunlight;
+const sunLength = hypot(...sunlight);
 const bell = t => exp(-t * t);
 const clamp = t => max(0, min(1, t));
 
@@ -23,16 +26,18 @@ function shade(x, z, y) {
   const dx = (terrainHeight(x + .055, z) - y) / .055;
   const dz = (terrainHeight(x, z + .055) - y) / .055;
   const len = hypot(dx, 1, dz);
-  const key = clamp((.74 * dx + .55 + .45 * dz) / len);
-  const rim = clamp((.32 - .5 * dx + .91 * dz) / len);
+  const key = clamp((sy - sx * dx - sz * dz) / (sunLength * len));
+  const rim = clamp((.32 - .76 * dx + .41 * dz) / len);
   const distance = clamp((-z - 2) / 26);
   const texture = .034 * sin(11 * x + z) * sin(9 * z + 2 * x);
   const warm = bell((Math.abs(x) - 5.7) / 1.55) * bell(z / 2.3);
   const trunk = .82 * bell(x / 1.5) * bell(z / .73) + .56 * bell(x / .55) * bell(z / .34);
   const sign = .63 * bell((Math.abs(x) - 5.05) / 1.05) * bell((z + 3.4) / .62);
   const bounce = .17 * bell(z / 2.3) * bell(x / 3.8);
-  const lit = .14 + .43 * key + .27 * rim ** 5 + .16 * warm + .055 * y + texture + bounce;
-  return clamp(lit * (1 - .62 * distance) * (1 - clamp(trunk + sign)) + .04);
+  const windowLight = .5 + .5 * Math.tanh((x - .8 + .32 * z) / 4.4);
+  const lit = .21 + (.26 + .20 * windowLight) * key + .18 * rim ** 5 +
+    .14 * warm + .06 * y + texture + bounce + .10 * windowLight;
+  return clamp(lit * (1 - .58 * distance) * (1 - clamp(trunk + sign)) + .04);
 }
 
 const ramp = [[20, 1, 7], [54, 3, 14], [100, 0, 17], [153, 23, 33], [230, 128, 81]];
@@ -79,7 +84,7 @@ export function mountTerrain(THREE, scene, field) {
     color.toArray(colors, i * 3);
   }
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  const material = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
   // Velvet-like sheen along the silhouettes changes with the viewing angle.
   material.onBeforeCompile = shader => {
     const varyings = 'varying float sheen; varying vec2 groundXZ;\n';
@@ -98,6 +103,7 @@ export function mountTerrain(THREE, scene, field) {
     `);
   };
   const mesh = new THREE.Mesh(geometry, material);
+  mesh.receiveShadow = true;
   mesh.name = 'Willow hills';
   scene.add(mesh);
   return mesh;
@@ -108,9 +114,36 @@ export { terrainHeight };
 // When WebGL is unavailable, project the same surface from back to front.
 // Interpolate each row across screen columns and fill visible vertical spans.
 // This path only redraws while the camera is moving or the viewport changes.
+function previewLighting(field, height, scale) {
+  // Project a soft canopy and plinth silhouettes along the same world-space
+  // rays as the WebGL shadow map. Cache the result through camera movement.
+  const { vertices, values } = field;
+  const lit = values.slice();
+  for (let i = 0; i < values.length; i++) {
+    const x = vertices[i*3], y = vertices[i*3+1] * scale, z = vertices[i*3+2];
+    if (z < -6 || x < -10 || x > 9) continue;
+    const u = -(x - y * sx / sy) / height;
+    const across = (z - x * sz / sx) / height;
+    const penumbra = .3 + .056 * sin(14 * u) + .032 * sin(31 * across + 16 * u);
+    const canopy = .60 * exp(-(((u-.55)/.92)**4 + (across/penumbra)**4));
+    let shade = canopy;
+    if (z < -1 && height > 3.5) {
+      const offset = x < 0 ? -5.3 : 5;
+      const dz = z + (x < 0 ? 3.7 : 3.1);
+      const along = offset - x, side = dz + along * sz / sx;
+      const bar = x < 0 ? 2.35 : 1.9;
+      shade += .65 * bell(side/.14) * clamp(along * 6) * clamp((bar-along)*5);
+      shade += .6 * bell((Math.abs(side) - Math.abs(along-bar)*.62)/.18) * bell((along-bar)/.72);
+    }
+    lit[i] *= 1 - clamp(shade);
+  }
+  return lit;
+}
+
 export function createGroundPreview(canvas, poster, field) {
   const ctx = canvas.getContext('2d');
-  const { columns, rows, vertices, values } = field;
+  const { columns, rows, vertices } = field;
+  let values, lastBase;
   let image, previousY, previousLight, lastX, lastY, lastHeight, lastTall;
   const slope = 2 * Math.tan(19 * Math.PI / 180);
   const grain = new Int8Array(4096);
@@ -140,6 +173,10 @@ export function createGroundPreview(canvas, poster, field) {
     const offset = treeHeight / canvas.clientHeight * (isTall ? .19 : .381);
     const base = -offset * slope * (8.5 ** 2 + 1.05 ** 2) / (8.5 - offset * slope * 1.05);
     const scale = clamp(-base / 2.12) * .65 + .35;
+    if (lastBase !== base) {
+      values = previewLighting(field, -2 * base, scale);
+      lastBase = base;
+    }
     const pixels = image.data;
     pixels.fill(0);
     const focal = height / slope;
