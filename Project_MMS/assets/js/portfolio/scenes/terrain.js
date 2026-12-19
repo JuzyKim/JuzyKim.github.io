@@ -1,4 +1,5 @@
-import { soil, colourRow, plantMeadow, drawGrassRow } from './meadow.js?v=grass-1';
+import { cameraZ, eyeLevel, frameHeight, horizon, panRange, liftRange } from './willow-camera.js?v=crimson-1';
+import { soil, colourRow, plantMeadow, drawGrassRow } from './meadow.js?v=crimson-1';
 
 // Height field in the willow's world coordinates. The trunk is at x=z=0
 // and the camera looks down the negative Z axis. Both renderers use this mesh.
@@ -11,11 +12,11 @@ const clamp = t => max(0, min(1, t));
 
 function terrainHeight(x, z) {
   const mound = .79 * bell(x / 2.35) * bell(z / 2.1);
-  const banks = .6 * sin(1.18 * x + .45 * z + .6) * bell((z + 2.7) / 2.85);
-  const near = (1.55 + .54 * sin(.81 * x)) * bell((z + 7 + 1.5 * cos(.64 * x)) / 2.55);
-  const middle = (2.35 + .85 * sin(.44 * x - .7)) * bell((z + 13 - 1.9 * sin(.36 * x)) / 3.25);
-  const rear = (3.55 + 1.34 * cos(.36 * x + .82)) * bell((z + 22 + 2.4 * sin(.3 * x)) / 4.3);
-  const folds = .15 * sin(1.56 * x + .72 * z) + .08 * cos(2.55 * x - .91 * z);
+  const banks = .34 * sin(1.18 * x + .45 * z + .6) * bell((z + 2.7) / 2.85);
+  const near = (.68 + .33 * sin(.81 * x)) * bell((z + 7 + 1.5 * cos(.64 * x)) / 2.55);
+  const middle = (.85 + .48 * sin(.44 * x - .7)) * bell((z + 13 - 1.9 * sin(.36 * x)) / 3.25);
+  const rear = (1.04 + .54 * cos(.36 * x + .82)) * bell((z + 22 + 2.4 * sin(.3 * x)) / 4.3);
+  const folds = .091 * sin(1.56 * x + .72 * z) + .065 * cos(2.55 * x - .91 * z);
   // Level the centre and the two small plinths so nothing balances on a slope.
   const centre = clamp((hypot(x,z) - .35) * .75);
   const sign = clamp((hypot(max(0, Math.abs(x) - 5.7, 4.2 - Math.abs(x)), z + 3.4) - .75) * .84);
@@ -44,15 +45,15 @@ function shade(x, z, y) {
 
 export function createTerrain() {
   // Gradually increase horizontal and depth spacing towards the horizon.
-  const columns = 301, rows = 167;
+  const columns = 301, rows = 179;
   const vertices = new Float32Array(columns * rows * 3);
   const values = new Uint8Array(columns * rows);
   for (let j = 0; j < rows; j++) {
     const t = 1 - j / (rows - 1);
-    const z = 5.5 - 10 * t - 30 * t * t;
+    const z = 6.8 - 11.3 * t - 30 * t * t;
     for (let i = 0; i < columns; i++) {
       const u = 2 * i / (columns - 1) - 1;
-      const x = (8.5 - z) * u * (1.08 + 1.12 * u * u);
+      const x = (cameraZ - z) * u * (1.08 + 1.12 * u * u);
       const y = terrainHeight(x, z);
       const n = j * columns + i;
       vertices[n * 3] = x;
@@ -94,7 +95,7 @@ export function mountTerrain(THREE, scene, field) {
       float fibre = sin(groundXZ.x * 118. + 9. * sin(groundXZ.y * 4.2 + .8 * groundXZ.x));
       float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))) - .5;
       diffuseColor.rgb *= 1. + grain * .30 + .055 * fibre / (1. + fwidth(groundXZ.x) * 100.);
-      diffuseColor.rgb += mix(vec3(.105, .022, .007), vec3(.04, .038, .008), smoothstep(-18., -6., groundXZ.y)) * sheen * smoothstep(.0, .125, diffuseColor.r);
+      diffuseColor.rgb += vec3(.13, .006, .008) * sheen * smoothstep(.0, .125, diffuseColor.r);
     `);
   };
   const mesh = new THREE.Mesh(geometry, material);
@@ -140,7 +141,6 @@ export function createGroundPreview(canvas, poster, field) {
   const { columns, rows, vertices } = field;
   let values, lastBase;
   let image, previousY, previousLight, lastX, lastY, lastHeight, lastTall;
-  const slope = 2 * Math.tan(19 * Math.PI / 180);
   const grain = new Int8Array(4096);
   for (let i = 0; i < grain.length; i++) grain[i] = Math.round(11 * (Math.random() - .5));
 
@@ -166,7 +166,7 @@ export function createGroundPreview(canvas, poster, field) {
     // The trunk lies at a different height in each transparent crop. Project
     // the contact point once, then follow it when the view changes.
     const offset = treeHeight / canvas.clientHeight * (isTall ? .19 : .381);
-    const base = -offset * slope * (8.5 ** 2 + 1.05 ** 2) / (8.5 - offset * slope * 1.05);
+    const base = -offset * cameraZ * frameHeight;
     const scale = clamp(-base / 2.12) * .65 + .35;
     if (lastBase !== base) {
       values = previewLighting(field, -2 * base, scale);
@@ -174,13 +174,20 @@ export function createGroundPreview(canvas, poster, field) {
     }
     const pixels = image.data;
     pixels.fill(0);
-    const focal = height / slope;
-    const eyeX = pan * 1.2, eyeY = 1.05 - tilt * .63;
-    const radius = hypot(eyeX, 8.5), distance = hypot(radius, eyeY);
-    const sy = eyeX / radius, cy = 8.5 / radius;
-    const sp = eyeY / distance, cp = radius / distance;
-    const view = { meadow: field.meadow, values, image, base, scale, focal, distance, sy, cy, sp, cp };
-    const projected = -base * cp / (distance - base * sp) / slope;
+    const focal = height / frameHeight;
+    // The two plinths in the loading still are baked into the image at a
+    // fixed height. Keep the ridge just above their bases while it is shown.
+    const level = max(-.83, eyeLevel(width / height));
+    const eyeX = pan * panRange, eyeY = level - tilt * liftRange;
+    const radius = hypot(eyeX, cameraZ);
+    const sy = eyeX / radius, cy = cameraZ / radius;
+    const pitch = -tilt * (liftRange - .075);
+    const distance = hypot(radius, pitch);
+    const sp = pitch / distance, cp = radius / distance;
+    const origin = horizon(level) * height;
+    const view = { meadow: field.meadow, values, image, base, scale, focal, radius, sy, cy, sp, cp, origin, eyeY };
+    const projected = origin / height - .5 - ((base - eyeY) * cp + radius * sp) /
+      ((radius * cp - (base - eyeY) * sp) * frameHeight);
     const dx = -pan * min(11, width * .009);
     const dy = (projected - offset) * canvas.clientHeight;
     poster.style.transform = `translate3d(${dx}px,${dy / .93}px,0)`;
@@ -189,11 +196,11 @@ export function createGroundPreview(canvas, poster, field) {
       let u0, v0, l0;
       for (let i = 0; i < columns; i++) {
         const n = j * columns + i;
-        const x = vertices[n*3], y = base + vertices[n*3+1] * scale, z = vertices[n*3+2];
-        const forward = x * sy + z * cy;
-        const k = focal / max(.1, distance - forward * cp - y * sp);
+        const x = vertices[n*3], y = base - eyeY + vertices[n*3+1] * scale, z = vertices[n*3+2];
+        const forward = x * sy + z * cy - radius;
+        const k = focal / max(.1, -forward * cp - y * sp);
         const u = width / 2 + (x * cy - z * sy) * k;
-        const v = height / 2 - (y * cp - forward * sp) * k;
+        const v = origin - (y * cp - forward * sp) * k;
         const light = values[n];
         if (i && u > 0 && u0 < width) {
           for (let col = max(0, Math.ceil(u0)); col < min(width, u); col++) {

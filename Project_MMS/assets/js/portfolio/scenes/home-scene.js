@@ -1,7 +1,8 @@
+import { cameraZ as cameraEndZ, verticalFov, frameHeight, panRange, liftRange, frameWillow } from "./willow-camera.js?v=crimson-1";
 import { mountThreeScene } from "../core/scene-runtime.js";
 import { bindLeaves, attachLens, meadowBrush } from "./willow-light.js?v=grass-1";
-import { sunlight } from "./terrain.js?v=grass-1";
-import { createLandscape } from "./willow-landscape.js?v=grass-1";
+import { sunlight } from "./terrain.js?v=crimson-1";
+import { createLandscape } from "./willow-landscape.js?v=crimson-1";
 
 const host = document.querySelector("[data-scene-host='home']");
 const hero = document.querySelector(".s-home .hero");
@@ -61,11 +62,9 @@ if (host && hero) {
     let hoveredObject = null;
     let pulseStartedAt = -10000;
 
-    const cameraTarget = new THREE.Vector3(0, 0, 0);
-    camera.fov = 38;
-    camera.updateProjectionMatrix();
-    const cameraEndZ = 8.5;
-    const cameraBaseY = 1.05;
+    camera.fov = verticalFov;
+    let cameraBaseY = frameWillow(camera);
+    const cameraTarget = new THREE.Vector3(0, cameraBaseY, 0);
     let modelLoadedAt = -10000;
     let scrollDamped = sceneScroll;
     camera.position.set(0, cameraBaseY, cameraEndZ);
@@ -149,10 +148,14 @@ if (host && hero) {
     const detachLens = attachLens(scene, renderer);
 
     function fitTree() {
+      const level = frameWillow(camera);
+      camera.position.y += level - cameraBaseY;
+      cameraBaseY = level;
+      cameraTarget.y = level;
       if (!proportions) return;
-      const slope = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const slope = frameHeight / 2;
       const aspect = camera.aspect;
-      const margin = aspect < 1.15 ? 1.07 : 1.03;
+      const margin = aspect < 1.15 ? 1.06 : 1.01;
       const fitVertical = 2 * slope * cameraEndZ * margin /
         (1 + slope * proportions.z * margin);
       const fitHorizontal = 2 * slope * cameraEndZ * aspect * margin /
@@ -161,26 +164,45 @@ if (host && hero) {
       crownHeight.value = actualHeight;
       shadow.needsUpdate = true;
       tree.scale.setScalar(actualHeight);
-      tree.position.y = -actualHeight / 2 + .075;
+      tree.position.y = -actualHeight / 2 - .055;
       // The lowest trunk vertices sit slightly below the crest, even as the crown sways.
       landscape.fit(tree.position.y + actualHeight * .024, aspect, cameraEndZ, cameraBaseY, slope);
       // Keep the signs between the branches and the two near lights.
-      const spacing = Math.min(1.09, Math.max(.88, aspect / 2.2));
+      const spacing = Math.min(1.09, Math.max(.79, aspect / 2.74));
       distantForms.forEach((form, index) => {
         form.position.x = (index ? 5 : -5.3) * spacing;
         form.position.y = landscape.heightAt(form.position.x, form.position.z) - .018;
         form.visible = aspect > 1.32;
       });
-      if (!mobile) {
-        const side = Math.min(1, aspect / 1.96);
-        floaters.forEach((item, index) => {
-          const [x, y] = floaterDefinitions[index].position;
-          const base = item.userData.basePosition;
-          base.x = x * side;
-          base.y = y - (index === 1 ? (1 - side) * 1.7 : 0);
-          if (item !== draggedObject) item.position.copy(base);
-        });
-      }
+      // The lower viewpoint brings the right plinth in front of the ring.
+      // Move the ring into the open strip above it on narrower screens.
+      const side = Math.min(1, aspect / 1.96);
+      floaters.forEach((item, index) => {
+        const [x, y] = floaterDefinitions[index].position;
+        const base = item.userData.basePosition;
+        const span = (cameraEndZ - base.z) * 2 * slope;
+        const portrait = aspect < 1.32;
+        base.x = mobile ? x : x * side;
+        base.y = y;
+        // A resized desktop window should frame the moon like a phone.
+        item.visible = !portrait || index !== 2;
+        let size = 1;
+        if (portrait && index === 0) {
+          base.x = -.34 * span * aspect;
+          base.y = base.z * level / cameraEndZ + span * .28;
+          size = mobile ? 1 : .43;
+        }
+        if (index === 1) {
+          const narrow = aspect < 1.78;
+          base.x = span * aspect * (narrow ? .388 : .365);
+          const drop = portrait ? .175 : narrow ? .077 : .304;
+          base.y = base.z * level / cameraEndZ - span * drop;
+          if (!mobile && narrow) size = portrait ? .41 : .64;
+        }
+        item.userData.baseScale.setScalar(size);
+        item.scale.copy(item.userData.baseScale);
+        if (item !== draggedObject) item.position.copy(base);
+      });
     }
 
     const treeAssetUrl = new URL("../../../models/Willow_01.glb", import.meta.url).href;
@@ -242,7 +264,7 @@ if (host && hero) {
       : [
           { geometry: new THREE.OctahedronGeometry(0.37, 0), position: [-4.0, 1.45, 1.0], material: 0 },
           { geometry: new THREE.TorusGeometry(0.38, 0.055, 12, 48), position: [3.85, -1.32, 1.1], material: 1 },
-          { geometry: new THREE.IcosahedronGeometry(0.44, 0), position: [3.65, 2.1, -3.0], material: 2 }
+          { geometry: new THREE.IcosahedronGeometry(0.44, 0), position: [3.65, 2.62, -3.0], material: 2 }
         ];
 
     floaterDefinitions.forEach((definition, index) => {
@@ -275,7 +297,7 @@ if (host && hero) {
 
       updateRay(event);
       const intersections = raycaster.intersectObjects(floaters, false);
-      hoveredObject = intersections[0]?.object || null;
+      hoveredObject = intersections.find(hit => hit.object.visible)?.object || null;
 
       if (draggedObject) {
         const dragPlane = new THREE.Plane(
@@ -293,7 +315,7 @@ if (host && hero) {
       if (event.target.closest("a,button,input,select,textarea")) return;
       updateRay(event);
       const intersections = raycaster.intersectObjects(floaters, false);
-      const hit = intersections[0]?.object;
+      const hit = intersections.find(entry => entry.object.visible)?.object;
 
       if (hit?.userData.draggable) {
         draggedObject = hit;
@@ -374,14 +396,14 @@ if (host && hero) {
           object.rotation.y += object === draggedObject ? 0 : 0.004;
         });
 
-        camera.position.x += (pointer.x * (mobile ? 0.48 : 1.46) - camera.position.x) * damping;
-        camera.position.y += (cameraBaseY - pointer.y * (mobile ? 0.26 : 0.61) + approach * 0.22 - camera.position.y) * damping;
+        camera.position.x += (pointer.x * (mobile ? .34 : panRange) - camera.position.x) * damping;
+        camera.position.y += (cameraBaseY - pointer.y * (mobile ? .16 : liftRange) + approach * 0.22 - camera.position.y) * damping;
         const entrance = 1 - smooth(0, 1400, time - modelLoadedAt);
         const targetZ = cameraEndZ + entrance * 0.7 - approach * (mobile ? 2.3 : 3.2) - pulse * 0.25;
         camera.position.z += (targetZ - camera.position.z) * damping;
         camera.lookAt(
-          cameraTarget.x + pointer.x * (mobile ? 0.08 : 0.16),
-          cameraTarget.y - pointer.y * (mobile ? 0.08 : 0.17) + approach * 0.2,
+          cameraTarget.x + pointer.x * (mobile ? .05 : .09),
+          cameraTarget.y - pointer.y * (mobile ? .045 : .075) + approach * 0.2,
           cameraTarget.z
         );
       },

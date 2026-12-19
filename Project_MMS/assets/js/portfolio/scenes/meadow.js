@@ -1,25 +1,27 @@
+import { cameraZ } from './willow-camera.js?v=crimson-1';
+
 // The same slope colours and blade roots are used in WebGL and in the
 // canvas preview. The furthest hills keep their burgundy atmospheric haze.
-const earth = [[20,1,7], [54,3,14], [100,0,17], [153,23,33], [230,128,81]];
-const moss = [[12,8,12], [27,24,18], [40,46,23], [66,72,31], [118,108,44]];
-const tips = [[35,26,23], [68,68,34], [106,114,48], [171,169,78], [246,226,153]];
+const earth = [[22,0,7], [64,1,13], [118,1,21], [165,10,26], [232,43,43]];
+const turf = [[18,0,6], [60,0,9], [103,0,16], [148,5,18], [219,26,28]];
+const tips = [[54,0,10], [116,1,19], [187,5,27], [241,23,35], [255,90,58]];
 
 function makePalette(ramp) {
   const table = new Uint8Array(16 * 256 * 3);
-  for (let green = 0; green < 16; green++) {
+  for (let near = 0; near < 16; near++) {
     for (let light = 0; light < 256; light++) {
       const u = light * 4 / 255, i = Math.min(3, Math.floor(u));
       for (let c = 0; c < 3; c++) {
         const red = earth[i][c] + (earth[i+1][c] - earth[i][c]) * (u-i);
         const grass = ramp[i][c] + (ramp[i+1][c] - ramp[i][c]) * (u-i);
-        table[3 * (256 * green + light) + c] = red + (grass - red) * green / 15;
+        table[3 * (256 * near + light) + c] = red + (grass - red) * near / 15;
       }
     }
   }
   return table;
 }
 
-export const soil = makePalette(moss);
+export const soil = makePalette(turf);
 const blades = makePalette(tips);
 
 export function colourRow(z) {
@@ -43,14 +45,14 @@ export function plantMeadow({ columns, rows, vertices }, compact) {
   let count = 0;
   for (let j = 1; j < rows; j++) {
     const z = vertices[3 * j * columns + 2];
-    if (z > -14 && z < 5.1) {
+    if (z > -14 && z < 6.8) {
       const depth = Math.max(0, -z);
       const density = maxDensity / (1 + depth * .135);
       const size = (1 + .026 * depth) * Math.min(1, (z + 14) / 9);
       for (let i = 1; i < columns; i++) {
         const n = j * columns + i;
         const x = vertices[3 * n];
-        if (Math.abs(x) > (8.5 - z) * (compact ? 1.06 : 1.27)) continue;
+        if (Math.abs(x) > (cameraZ - z) * (compact ? 1.06 : 1.27)) continue;
         const clump = Math.sin(3.5 * x + 1.9 * z) * Math.cos(2.6 * z - x);
         const drift = -.22 + .23 * Math.sin(1.9 * x + 2.4 * z) + .17 * clump;
         const amount = Math.floor(density + random());
@@ -97,7 +99,7 @@ export function mountMeadow(THREE, ground, meadow, values, brush) {
   const color = new THREE.Color();
   for (let i = 0; i < count; i++) {
     const k = i * stride;
-    const slot = Math.abs(data[k]) < (8.5 - data[k+2]) * .54 ? middle++ : --outside;
+    const slot = Math.abs(data[k]) < (cameraZ - data[k+2]) * .54 ? middle++ : --outside;
     for (let d = 0; d < 3; d++) {
       roots[3*slot+d] = data[k+d];
       sizes[3*slot+d] = data[k+3+d];
@@ -166,17 +168,17 @@ export function mountMeadow(THREE, ground, meadow, values, brush) {
 // depth order lets each nearer hillside hide the grass behind it. The canvas
 // keeps the finished frame until the view changes, even on the loading screen.
 export function drawGrassRow(view, j, tone) {
-  const { meadow, values, image, base, scale, focal, distance, sy, cy, sp, cp } = view;
+  const { meadow, values, image, base, scale, focal, radius, sy, cy, sp, cp, origin, eyeY } = view;
   const { width, height, data: pixels } = image;
   const { data, starts } = meadow;
   const step = width < 600 ? 2 : 3;
   for (let i = starts[j]; i < starts[j+1]; i += step) {
     const k = i * stride;
-    const x = data[k], y = base + data[k+1] * scale, z = data[k+2];
-    const forward = x * sy + z * cy;
-    const zoom = focal / (distance - forward * cp - y * sp);
+    const x = data[k], y = base - eyeY + data[k+1] * scale, z = data[k+2];
+    const forward = x * sy + z * cy - radius;
+    const zoom = focal / (-forward * cp - y * sp);
     const u = width / 2 + (x * cy - z * sy) * zoom;
-    const v = height / 2 - (y * cp - forward * sp) * zoom;
+    const v = origin - (y * cp - forward * sp) * zoom;
     const length = data[k+3] * zoom * scale;
     if (u < -length || u > width + length || v <= 0 || v - length >= height || length < 1) continue;
     const light = Math.min(255, Math.max(0, Math.round(values[data[k+7]] + data[k+6])));
@@ -188,11 +190,11 @@ export function drawGrassRow(view, j, tone) {
     for (let row = Math.max(0, Math.ceil(v - length)); row < end; row++) {
       const t = (v - row) / length;
       const center = u + bend * t * t;
-      const radius = halfWidth * (1 - t * t);
+      const half = halfWidth * (1 - t * t);
       const shade = foot + (.79 - foot) * t;
-      const right = Math.min(width, Math.ceil(center + radius + .5));
-      for (let col = Math.max(0, Math.floor(center - radius)); col < right; col++) {
-        const alpha = Math.min(1, radius + .5 - Math.abs(col - center));
+      const right = Math.min(width, Math.ceil(center + half + .5));
+      for (let col = Math.max(0, Math.floor(center - half)); col < right; col++) {
+        const alpha = Math.min(1, half + .5 - Math.abs(col - center));
         if (alpha <= 0) continue;
         const index = (row * width + col) * 4;
         const mix = alpha * shade;

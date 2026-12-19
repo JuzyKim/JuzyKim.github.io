@@ -1,5 +1,5 @@
-import { createTerrain, createGroundPreview, mountTerrain, terrainHeight } from './terrain.js?v=grass-1';
-import { mountMeadow } from './meadow.js?v=grass-1';
+import { createTerrain, createGroundPreview, mountTerrain, terrainHeight } from './terrain.js?v=crimson-1';
+import { mountMeadow } from './meadow.js?v=crimson-1';
 
 const wide = [
   // x, y, radius in a 1900 × 852 scene, depth
@@ -53,13 +53,13 @@ function paintSky(canvas, layout, pixelRatio) {
   }
   const dust = document.createElement('canvas');
   dust.width = Math.min(1000, w);
-  dust.height = Math.min(540, Math.ceil(h * .67));
+  dust.height = Math.min(540, Math.ceil(h * .88));
   const g = dust.getContext('2d');
   const pixels = g.createImageData(dust.width, dust.height);
-  const band = x => .31 - .64 * x + .03 * Math.sin(8.4 * x);
+  const band = x => .47 - .92 * x + .04 * Math.sin(8.4 * x);
   const bell = x => Math.exp(-x * x);
   for (let j = 0; j < dust.height; j++) {
-    const v = j / dust.height * .67;
+    const v = j / dust.height * .88;
     for (let i = 0; i < dust.width; i++) {
       const u = i / dust.width, x = u * w / h;
       let a = x * 6, b = v * 6, amplitude = .66, clouds = 0;
@@ -74,7 +74,7 @@ function paintSky(canvas, layout, pixelRatio) {
       const cloud = bell(gap + clouds * .88) * Math.max(0, .48 + clouds * 1.65);
       const lane = 1 - .79 * bell((gap + .16 + noise(x * 9, v * 11) * .92) / .32);
       const mist = cloud * lane;
-      const low = Math.min(1, Math.max(0, (v + .045 * clouds) / .47));
+      const low = Math.min(1, Math.max(0, (v + .045 * clouds) / .72));
       const grain = (random() - .5) * (3 + 12 * mist);
       const p = (j * dust.width + i) * 4;
       pixels.data[p] = 5 + 55 * low ** 1.56 + 52 * mist + grain + clouds * 6;
@@ -84,7 +84,7 @@ function paintSky(canvas, layout, pixelRatio) {
     }
   }
   g.putImageData(pixels, 0, 0);
-  ctx.drawImage(dust, 0, 0, w, Math.ceil(h * .67));
+  ctx.drawImage(dust, 0, 0, w, Math.ceil(h * .88));
 
   function halo(x, y, r, colour) {
     const gradient = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -98,17 +98,17 @@ function paintSky(canvas, layout, pixelRatio) {
   halo(mx, my, radius * 8, '#68648e48');
   halo(mx, my, radius * 3.6, '#f5e7c32b');
 
-  const count = Math.round(w * h / (ratio * ratio) / 398);
+  const count = Math.round(w * h / (ratio * ratio) / 293);
   for (let i = 0; i < count; i++) {
     const u = random();
-    const v = i < count * .67 ? random() * .56 : band(u) + (random() + random() - 1) * .12;
-    if (v < 0 || v > .56) continue;
+    const v = i < count * .67 ? random() * .77 : band(u) + (random() + random() - 1) * .12;
+    if (v < 0 || v > .77) continue;
     const x = u * w, y = v * h;
     const luminance = random() ** 5;
     const r = (.25 + luminance * .78) * ratio;
     if (luminance > .92) halo(x, y, r * 4.5, '#ffefc452');
     ctx.fillStyle = i % 4 ? '#fff6d9' : '#d6deff';
-    ctx.globalAlpha = (.23 + .76 * luminance) * Math.min(1, (.56 - v) * 6);
+    ctx.globalAlpha = (.23 + .76 * luminance) * Math.min(1, (.77 - v) * 6);
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
