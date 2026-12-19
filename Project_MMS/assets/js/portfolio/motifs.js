@@ -139,7 +139,7 @@
       <defs><path id="seed-type" d="M0 -149A149 149 0 1 1 0 149A149 149 0 1 1 0 -149Z"/></defs>
       <g class="motif-turn">
         <text font-size="19" font-weight="bold" letter-spacing="3.2">
-          <textPath href="#seed-type" textLength="929" lengthAdjust="spacing">ZHULDYZ TASHBOLAT • GRAPHIC DESIGN • ALMATY • MULTIMEDIA • </textPath>
+          <textPath href="#seed-type" textLength="929" lengthAdjust="spacing">ZHULDYZ TASHBOLAT • GRAPHIC DESIGN • SDU • MULTIMEDIA • </textPath>
         </text>
       </g>
       <circle r="134" fill="none" stroke="currentColor" stroke-width="1.2"/>
