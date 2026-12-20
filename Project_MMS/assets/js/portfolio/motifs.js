@@ -77,7 +77,7 @@
             return `<path class="motif-meter" style="animation-delay:${-i * .13}s" d="M${x} ${-95-height/2}v${height}"/>`;
           })}
         </g>
-        <g class="motif-pulse"><circle cx="100" r="11"/><circle cx="-100" r="11"/></g>
+        
       </g>`;
   }
 
