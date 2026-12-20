@@ -17,14 +17,18 @@
     active = (index + buttons.length) % buttons.length;
     const button = buttons[active];
     const src = button.dataset.gallerySrc;
-    const alt = button.dataset.galleryAlt || button.dataset.galleryTitle || 'Portfolio image';
+    const alt = button.querySelector('img').alt;
     title.textContent = button.dataset.galleryTitle || 'Portfolio image';
     count.textContent = `${active + 1} / ${buttons.length}`;
     image.hidden = true;
     message.hidden = false;
-    message.textContent = `Loading ${src}…`;
+    message.textContent = 'Loading image…';
     image.onload = () => { image.hidden = false; message.hidden = true; };
-    image.onerror = () => { image.hidden = true; message.hidden = false; message.textContent = `Add your image file here: ${src}. Once the file is in the folder, it will open in this full-screen gallery.`; };
+    image.onerror = () => {
+      image.hidden = true;
+      message.hidden = false;
+      message.textContent = 'Could not load this image. Try another frame or reopen the gallery.';
+    };
     image.alt = alt;
     image.src = src;
     prev.disabled = buttons.length < 2;
@@ -46,23 +50,29 @@
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
     if (cursor) document.body.appendChild(cursor);
+    image.onerror = image.onload = null;
     image.removeAttribute('src');
-    if (lastFocus) lastFocus.focus();
+    if (lastFocus) lastFocus.focus({ preventScroll: true });
   });
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener('keydown', event => {
     if (event.key === 'ArrowLeft') show(active - 1);
     if (event.key === 'ArrowRight') show(active + 1);
   });
-  document.querySelectorAll('.media-preview img').forEach(img => {
-    img.addEventListener('error', () => {
-      const fallback = img.parentElement.querySelector('.media-placeholder');
-      if (fallback) fallback.hidden = false;
-      img.hidden = true;
-    });
-    img.addEventListener('load', () => {
-      const fallback = img.parentElement.querySelector('.media-placeholder');
-      if (fallback) fallback.hidden = true;
-    });
-  });
+  // Only a horizontal single-finger gesture changes frames. Keep pinch zoom available.
+  const stage = dialog.querySelector('.lightbox-stage');
+  let origin;
+  stage.addEventListener('touchstart', event => {
+    origin = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  stage.addEventListener('touchcancel', () => { origin = null; });
+  stage.addEventListener('touchend', event => {
+    if (!origin) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - origin.clientX;
+    const dy = touch.clientY - origin.clientY;
+    origin = null;
+    if (window.visualViewport?.scale > 1) return;
+    if (Math.abs(dx) > Math.max(50, 1.6 * Math.abs(dy))) show(active + (dx < 0 ? 1 : -1));
+  }, { passive: true });
 })();

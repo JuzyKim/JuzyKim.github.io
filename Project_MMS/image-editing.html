@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f3ce">
-  <meta name="description" content="Zhuldyz Tashbolat — personal multimedia portfolio.">
+  <meta name="description" content="A puffin photomontage and JENNIE, a digital portrait collage by Zhuldyz Tashbolat.">
   <title>Image Editing — Zhuldyz Tashbolat</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="assets/css/styles.css?v=motifs-1">
   <link rel="stylesheet" href="assets/css/willow-light.css?v=crystal-1">
   <link rel="stylesheet" href="assets/css/motifs.css?v=1">
+  <link rel="stylesheet" href="assets/css/selected-work.css?v=1">
   <script defer src="assets/js/portfolio/motifs.js?v=1"></script>
 </head>
 <body class="s-image">
@@ -39,48 +40,54 @@
 </nav>
 </div>
 <main id="main"><section class="section-page">
-  <header class="page-hero"><a class="back" href="index.html">← Back to index</a><span class="eyebrow">01 / Required section</span><h1 class="d">Image Editing</h1><span class="section-art" data-motif="rosette" aria-hidden="true"></span><p>A selection of image-editing projects. Add your final images to the indicated folder; each preview opens in a full-window gallery and keeps the original image proportions.</p></header>
-  <div class="project-grid"><article class="project-card reveal">
-      <span class="project-number">IMAGE / 01</span>
-       <button class="media-open" type="button" data-gallery-src="assets/images/image-01.png" data-gallery-title="Image project 01" data-gallery-alt="Add a descriptive alt text for Image project 01.">
-        <span class="media-preview"><img src="assets/images/image-01.png" alt="Add a descriptive alt text for Image project 01."><span class="media-placeholder"><img src="assets/images/flower.svg" alt="" aria-hidden="true"><strong>Add your image</strong><small>assets/images/image-01.jpg</small></span></span>
-        <span class="preview-hint">Open full size ↗</span>
+  <header class="page-hero">
+    <div class="work-index"><a class="back" href="index.html#home-work">← Back to index</a><span>01 / Photo &amp; collage</span></div>
+    <h1 class="d">Image Editing</h1>
+    <span class="section-art" data-motif="rosette" aria-hidden="true"></span>
+    <nav class="work-links" aria-label="Image projects"><a href="#puffin">01 / Out of Habitat ↘</a><a href="#jennie">02 / Jennie ↘</a></nav>
+  </header>
+  <article class="work" id="puffin">
+    <header class="work-heading">
+      <h2>Out of Habitat</h2>
+      <p>What would a seabird look like in a forest? I moved a puffin from a coastal cliff to a mossy branch.</p>
+    </header>
+    <div class="spread spread-puffin">
+      <button type="button" class="work-print" data-gallery-src="assets/images/work/puffins-source.webp" data-gallery-title="Out of Habitat / 01 / Source image" aria-label="Open full size — Out of Habitat, 01 / Source image">
+        <img src="assets/images/work/puffins-source.webp" width="2048" height="1365" alt="Three puffins on a grassy cliff against deep blue water. The middle bird looks toward the camera." decoding="async">
+        <span class="work-cap">01 / Source image<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18 18 2M3 2h15v15"/></svg></span>
       </button>
-      <h2>Image project 01</h2><dl class="project-meta">
-      <div><dt>Concept / purpose</dt><dd class="todo">Add the idea behind this work and what it was created to achieve.</dd></div>
-      <div><dt>Tools and techniques</dt><dd class="todo">Add the software, tools and techniques you used.</dd></div>
-      <div><dt>Work performed</dt><dd class="todo">Describe exactly what you personally completed.</dd></div>
-      <div><dt>Author</dt><dd>Zhuldyz Tashbolat</dd></div>
-    </dl>
-    </article><article class="project-card reveal">
-      <span class="project-number">IMAGE / 02</span>
-      <button class="media-open" type="button" data-gallery-src="assets/images/image-02.png" data-gallery-title="Image project 02" data-gallery-alt="Add a descriptive alt text for Image project 02.">
-        <span class="media-preview"><img src="assets/images/image-02.png" alt="Add a descriptive alt text for Image project 02."><span class="media-placeholder"><img src="assets/images/flower.svg" alt="" aria-hidden="true"><strong>Add your image</strong><small>assets/images/image-02.jpg</small></span></span>
-        <span class="preview-hint">Open full size ↗</span>
+      <button type="button" class="work-print" data-gallery-src="assets/images/work/puffin-forest.webp" data-gallery-title="Out of Habitat / 02 / Final composite" aria-label="Open full size — Out of Habitat, 02 / Final composite">
+        <img src="assets/images/work/puffin-forest.webp" width="1934" height="2048" alt="The middle puffin now perches on a curved branch among sunlit leaves and mossy rocks." decoding="async">
+        <span class="work-cap">02 / Final composite<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18 18 2M3 2h15v15"/></svg></span>
       </button>
-      <h2>Image project 02</h2><dl class="project-meta">
-      <div><dt>Concept / purpose</dt><dd class="todo">Add the idea behind this work and what it was created to achieve.</dd></div>
-      <div><dt>Tools and techniques</dt><dd class="todo">Add the software, tools and techniques you used.</dd></div>
-      <div><dt>Work performed</dt><dd class="todo">Describe exactly what you personally completed.</dd></div>
-      <div><dt>Author</dt><dd>Zhuldyz Tashbolat</dd></div>
+    </div>
+    <dl class="details-row">
+      <div><dt>Techniques</dt><dd>Subject selection, scaling and photo compositing</dd></div>
+      <div><dt>My process</dt><dd>I isolated the middle bird, adjusted its size and lined up its feet with the curve of the branch. The dark feathers echo the shadows in the trees.</dd></div>
+      <div><dt>Composite by</dt><dd>Zhuldyz Tashbolat</dd></div>
     </dl>
-    </article><article class="project-card reveal">
-      <span class="project-number">IMAGE / 03</span>
-      <button class="media-open" type="button" data-gallery-src="assets/images/image-03.png" data-gallery-title="Image project 03" data-gallery-alt="Add a descriptive alt text for Image project 03.">
-        <span class="media-preview"><img src="assets/images/image-03.png" alt="Add a descriptive alt text for Image project 03."><span class="media-placeholder"><img src="assets/images/flower.svg" alt="" aria-hidden="true"><strong>Add your image</strong><small>assets/images/image-03.jpg</small></span></span>
-        <span class="preview-hint">Open full size ↗</span>
+  </article>
+  <article class="work collage" id="jennie">
+      <button type="button" class="work-print" data-gallery-src="assets/images/work/jennie.webp" data-gallery-title="JENNIE / Digital collage" aria-label="Open full size — JENNIE, Digital collage">
+        <img src="assets/images/work/jennie.webp" width="800" height="1280" alt="A portrait framed by red lilies, cherries, a rose, a white megaphone and a cluster of shopping bags on black." loading="lazy" decoding="async">
+        <span class="work-cap">Digital collage<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18 18 2M3 2h15v15"/></svg></span>
       </button>
-      <h2>Image project 03</h2><dl class="project-meta">
-      <div><dt>Concept / purpose</dt><dd class="todo">Add the idea behind this work and what it was created to achieve.</dd></div>
-      <div><dt>Tools and techniques</dt><dd class="todo">Add the software, tools and techniques you used.</dd></div>
-      <div><dt>Work performed</dt><dd class="todo">Describe exactly what you personally completed.</dd></div>
-      <div><dt>Author</dt><dd>Zhuldyz Tashbolat</dd></div>
+    <div class="collage-copy">
+    <header class="work-heading">
+      <h2>JENNIE</h2>
+      <p>I built a fan poster around the reds in JENNIE’s portrait. A megaphone and shopping bags crowd the edges, leaving her gaze unobstructed.</p>
+    </header>
+    <dl class="details-row">
+      <div><dt>Techniques</dt><dd>Digital collage, cutouts and layering</dd></div>
+      <div><dt>My process</dt><dd>I cut out the flowers and cherries and layered them around the portrait. I put the largest objects in opposite corners to balance the composition.</dd></div>
+      <div><dt>Collage by</dt><dd>Zhuldyz Tashbolat</dd></div>
     </dl>
-    </article></div>
-  <aside class="note-panel"><strong>Media folder:</strong> <code>assets/images/</code>. Use the exact filenames shown on each card (image-01.jpg, image-02.jpg, image-03.jpg), or update the paths in this page. Add meaningful alt text for every image.</aside>
+    </div>
+  </article>
+  <nav class="work-foot" aria-label="Section links"><a href="#main">Back to top ↑</a><a href="video-editing.html">02 / Video Editing →</a></nav>
 </section>
 <dialog class="lightbox" id="lightbox" aria-label="Full-size image gallery">
-  <div class="lightbox-inner"><div class="lightbox-top"><h2 id="lightboxTitle">Image</h2><button id="lightboxClose" type="button">Close ×</button></div>
+  <div class="lightbox-inner"><div class="lightbox-top"><h2 id="lightboxTitle" aria-live="polite">Image</h2><button id="lightboxClose" type="button">Close ×</button></div>
   <div class="lightbox-stage"><img id="lightboxImage" alt="" hidden><p class="lightbox-message" id="lightboxMessage"></p></div>
   <div class="lightbox-bottom"><button id="lightboxPrev" type="button">← Prev</button><span id="lightboxCount">1 / 3</span><button id="lightboxNext" type="button">Next →</button></div></div>
 </dialog>
@@ -96,6 +103,6 @@
 <script src="assets/js/portfolio/soundtrack.js?v=willow-1" defer></script>
 <script src="assets/js/site.js?v=trackpad-2" defer></script>
   <script type="module" src="assets/js/portfolio/scenes/willow-light.js?v=fluid-1"></script>
-<script src="assets/js/gallery.js?v=flower-1" defer></script>
+<script src="assets/js/gallery.js?v=work-1" defer></script>
 </body>
 </html>
