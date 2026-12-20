@@ -15,30 +15,8 @@
   <link rel="stylesheet" href="assets/css/motifs.css?v=1">
   <link rel="stylesheet" href="assets/css/selected-work.css?v=1">
   <script defer src="assets/js/portfolio/motifs.js?v=1"></script>
-<style>
-.s-video .film-preview{position:relative;display:block;width:100%;min-width:0;padding:0;border:0;overflow:hidden;background:#640011;color:#f5f3ce;cursor:pointer}
-.film-preview img{display:block;width:100%;height:auto;transition:transform .6s}
-.film-preview:hover img{transform:scale(1.025)}
-.play-disc{position:absolute;inset:0;display:grid;place-items:center}
-.play-disc svg{width:clamp(22px,3vw,42px);fill:#f5f3ce;filter:drop-shadow(0 1px 5px #640011);transition:transform .25s}
-.film-preview:hover svg{transform:scale(1.2)}
-.film-feature .film-preview{margin-bottom:var(--gutter)}
-html:has(.cinema[open]){overflow:hidden}
-.cinema{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#18070a;color:#f5f3ce;opacity:0;transition:opacity .35s;overflow:hidden}
-.cinema[open]{display:block}.cinema.is-visible{opacity:1}.cinema::backdrop{background:#18070a}
-.cinema video{width:100%;height:100%;object-fit:contain;display:block}
-.cinema button{position:absolute;top:max(18px,env(safe-area-inset-top));z-index:2;background:none;border:0;color:inherit;padding:8px;cursor:pointer;line-height:1}
-.cinema button svg{width:clamp(24px,3vw,44px);height:auto;fill:currentColor}
-.cinema-toggle{left:2vw}.cinema-close{right:2vw}
-.cinema-bottom{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:2.5vw;right:2.5vw;display:flex;align-items:center;gap:14px;font:700 clamp(13px,1.6vw,24px)/1 var(--display,sans-serif);font-variant-numeric:tabular-nums}
-.cinema-bottom input{flex:1;min-width:0;appearance:none;height:3px;background:linear-gradient(to right,#f5f3ce var(--progress,0%),#f5f3ce40 var(--progress,0%));cursor:pointer;margin:0}
-.cinema-bottom input::-webkit-slider-thumb{appearance:none;width:10px;height:10px;border-radius:50%;background:#f5f3ce}
-.cinema-bottom input::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:#f5f3ce}
-.cinema:before,.cinema:after{content:'';position:absolute;left:0;right:0;height:16%;pointer-events:none;z-index:1}
-.cinema:before{top:0;background:linear-gradient(#18070a88,transparent)}.cinema:after{bottom:0;background:linear-gradient(transparent,#18070a88)}
-.cinema-bottom{z-index:2}.cinema button:focus-visible,.cinema input:focus-visible,.film-preview:focus-visible{outline:2px solid #f5f3ce;outline-offset:4px}
-@media(prefers-reduced-motion:reduce){.cinema,.film-preview img,.play-disc svg{transition:none!important}}
-</style>
+  <link rel="preload" as="image" href="assets/videos/work/city.webp">
+  <link rel="stylesheet" href="assets/css/film-player.css?v=1">
 </head>
 <body class="s-video">
 <div class="page-transition" aria-hidden="true"></div>
@@ -46,7 +24,7 @@ html:has(.cinema[open]){overflow:hidden}
 <header class="bar">
   <button class="menu-toggle" id="menuToggle" type="button" aria-controls="siteMenu" aria-expanded="false"><span>Menu</span><span class="menu-icon" aria-hidden="true"><i></i><i></i></span></button>
   <a class="brand d" href="index.html">Z. Tashbolat <span class="flower-mark" aria-hidden="true"></span></a>
-  <span class="top-note">Personal portfolio / 2026</span>
+  <span class="top-note">02 / Video Editing</span>
 </header>
 <div class="menu-overlay" id="siteMenu" hidden aria-hidden="true">
   <div class="menu-top"><span class="d">PORTFOLIO INDEX</span><button class="menu-close" id="menuClose" type="button" aria-label="Close menu">×</button></div>
@@ -64,7 +42,7 @@ html:has(.cinema[open]){overflow:hidden}
   <a href="branding.html"><small>05 /</small>BRANDING</a>
 </nav>
 </div>
-<main id="main"><section class="section-page">
+<main id="main"><section class="section-page" id="films">
   <header class="page-hero">
     <div class="work-index"><a class="back" href="index.html#home-work">← Back to index</a><span>02 / Film &amp; motion</span></div>
     <h1 class="d">Video Editing</h1>
@@ -218,25 +196,41 @@ html:has(.cinema[open]){overflow:hidden}
     <a href="https://www.instagram.com/juzykim/" target="_blank" rel="noreferrer">Instagram</a>
   </nav>
 </footer>
+<template id="filmPreview">
+  <button class="film-preview" type="button" aria-haspopup="dialog" aria-controls="cinema">
+    <img alt="">
+    <span class="film-triangle" aria-hidden="true"></span>
+  </button>
+</template>
+<template id="filmCover">
+  <div class="film-cover">
+    <a href="#films" class="film-down" aria-label="Browse all nine videos">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1v36M3 20l17 17 17-17"/></svg>
+    </a>
+  </div>
+</template>
+<dialog id="cinema" class="cinema" aria-label="Video player">
+  <video playsinline preload="none"></video>
+  <div class="cinema-loading" aria-hidden="true"></div>
+  <button type="button" class="cinema-toggle" aria-label="Play" autofocus>
+    <svg class="cinema-pause" viewBox="0 0 48 64" aria-hidden="true"><path d="M0 0h16v64H0zM32 0h16v64H32z"/></svg>
+    <svg class="cinema-play" viewBox="0 0 52 64" aria-hidden="true"><path d="M0 0v64l52-32z"/></svg>
+  </button>
+  <button type="button" class="cinema-close" aria-label="Close video">
+    <svg viewBox="0 0 68 68" aria-hidden="true"><path d="M4 4l60 60M64 4L4 64" stroke="currentColor" stroke-width="9"/></svg>
+  </button>
+  <div class="cinema-bottom">
+    <span class="elapsed">00:00</span>
+    <input type="range" min="0" max="1000" step="1" value="0" aria-label="Video progress">
+    <span class="duration">00:00</span>
+  </div>
+  <p class="cinema-error" role="alert" hidden>Video unavailable. <a>Open MP4</a></p>
+</dialog>
 <script src="assets/js/portfolio/soundtrack.js?v=willow-1" defer></script>
 <script src="assets/js/site.js?v=trackpad-2" defer></script>
 <script src="assets/js/portfolio/tree-index.js" defer></script>
   <script type="module" src="assets/js/portfolio/scenes/willow-light.js?v=fluid-1"></script>
 
-<script>
-(()=>{
- const films=[...document.querySelectorAll('.work video')];if(!films.length||!window.HTMLDialogElement)return;
- const play='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2v20l17-10z"/></svg>',pause='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h5v20H5zm9 0h5v20h-5z"/></svg>';
- const d=document.createElement('dialog');d.className='cinema';d.innerHTML='<video playsinline preload="metadata"></video><button class="cinema-toggle" aria-label="Play">'+play+'</button><button class="cinema-close" aria-label="Close video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 1l9 9 9-9 2 2-9 9 9 9-2 2-9-9-9 9-2-2 9-9-9-9z"/></svg></button><div class="cinema-bottom"><span class="elapsed">00:00</span><input type="range" min="0" max="1000" value="0" aria-label="Video progress"><span class="duration">00:00</span></div>';document.body.append(d);
- const v=d.querySelector('video'),toggle=d.querySelector('.cinema-toggle'),range=d.querySelector('input'),elapsed=d.querySelector('.elapsed'),duration=d.querySelector('.duration');let trigger,closing=false;
- const fmt=n=>{n=Number.isFinite(n)?Math.floor(n):0;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
- const sync=()=>{const p=v.duration>0?v.currentTime/v.duration:0;range.value=Math.round(p*1000);range.style.setProperty('--progress',p*100+'%');elapsed.textContent=fmt(v.currentTime);duration.textContent=fmt(v.duration);toggle.innerHTML=v.paused?play:pause;toggle.setAttribute('aria-label',v.paused?'Play':'Pause')};
- ['timeupdate','loadedmetadata','play','pause','ended'].forEach(e=>v.addEventListener(e,sync));
- const flip=()=>v.paused?v.play().catch(()=>{}):v.pause();toggle.addEventListener('click',flip);v.addEventListener('click',flip);range.addEventListener('input',()=>{if(Number.isFinite(v.duration))v.currentTime=Number(range.value)/1000*v.duration;sync()});
- const close=()=>{if(!d.open||closing)return;closing=true;v.pause();d.classList.remove('is-visible');setTimeout(()=>{d.close();v.removeAttribute('src');v.load();closing=false;trigger?.focus({preventScroll:true})},matchMedia('(prefers-reduced-motion: reduce)').matches?0:360)};
- d.querySelector('.cinema-close').addEventListener('click',close);d.addEventListener('cancel',e=>{e.preventDefault();close()});
- for(const film of films){const title=film.closest('.work').querySelector('h2,h3').textContent.trim();const b=document.createElement('button');b.type='button';b.className='film-preview';b.setAttribute('aria-label','Play '+title);const img=document.createElement('img');img.src=film.poster;img.alt='';img.width=film.width;img.height=film.height;b.append(img);b.insertAdjacentHTML('beforeend','<span class="play-disc" aria-hidden="true">'+play+'</span>');film.replaceWith(b);b.addEventListener('click',()=>{if(d.open)return;trigger=b;d.setAttribute('aria-label',title);v.poster=film.poster;v.src=film.src;sync();d.showModal();requestAnimationFrame(()=>d.classList.add('is-visible'));v.play().catch(sync)})}
-})();
-</script>
+<script src="assets/js/film-player.js?v=1" defer></script>
 </body>
 </html>
