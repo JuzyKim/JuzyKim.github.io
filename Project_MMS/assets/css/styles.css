@@ -1388,3 +1388,9 @@ body.s-contact{background:var(--cher);color:var(--lem);--ink:var(--lem);--paper:
 .s-home .hero-interaction-hint{opacity:1}
 .s-home .home-title-panel .hero-index a:focus-visible{outline-color:var(--cher)}
 ::selection{background:var(--olive);color:var(--lem)}
+
+/* Keep the return link clear of the oversized section heading. */
+.section-page .page-hero > .work-index,
+.section-page .page-hero > .back {
+  margin-bottom: clamp(32px, 4vw, 56px);
+}
