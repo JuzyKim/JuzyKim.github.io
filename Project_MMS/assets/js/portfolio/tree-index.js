@@ -43,7 +43,7 @@
       for (let r = 200; r > stop; r -= 6) d += 'L' + point(a += (random() - .5) * .026, r);
       art += '<path pointer-events="none" fill="none" stroke="#2b0008" stroke-width="1.5" d="' + d + '"/>';
     }
-    svg.innerHTML = art + '</g><circle fill="#f5f3ce" r="28"/><text font-family="Anton,serif" font-size="31" fill="#640011" text-anchor="middle" y="13">Z</text>';
+    svg.innerHTML = art + '</g><circle fill="#f5f3ce" r="28"/>';
     return [...svg.querySelectorAll('.tree-band')];
   }
 
