@@ -175,6 +175,12 @@ export function mountMeadow(THREE, ground, meadow, values, brush) {
   grass.frustumCulled = false;
   ground.add(grass);
   return {
+    simplify() {
+      // Keep every blade and its wind animation, but draw one triangle per blade.
+      geometry.index.setX(2, 4);
+      geometry.index.needsUpdate = true;
+      geometry.setDrawRange(0, 3);
+    },
     fit(aspect) { geometry.instanceCount = aspect < .85 ? middle : count; },
     update(time) { clock.value = time; }
   };

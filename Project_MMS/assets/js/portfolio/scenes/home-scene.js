@@ -1,13 +1,13 @@
 import { cameraZ as cameraEndZ, verticalFov, frameHeight, panRange, liftRange, frameWillow } from "./willow-camera.js?v=crimson-1";
 import { mountThreeScene } from "../core/scene-runtime.js?v=trackpad-2";
-import { bindLeaves, attachLens, meadowBrush } from "./willow-light.js?v=midnight-1";
-import { sunlight } from "./terrain.js?v=midnight-1";
-import { createLandscape } from "./willow-landscape.js?v=midnight-1";
+import { bindLeaves, attachLens, meadowBrush } from "./willow-light.js?v=scroll-3";
+import { sunlight } from "./terrain.js?v=scroll-3";
+import { createLandscape } from "./willow-landscape.js?v=scroll-3";
 
 const host = document.querySelector("[data-scene-host='home']");
 const hero = document.querySelector(".s-home .hero");
 
-// Use the actual page position for both the camera and the section transition.
+// Keep the entire transition, including the live canvas, on one scroll timeline.
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 let sceneScroll = 0;
 let lastScroll = -Infinity;
@@ -119,7 +119,19 @@ if (host && hero) {
     let proportions = null;
     let disposed = false;
     let lastFrame = startTime;
-    let slowUntil = 0;
+    let entranceDistance = 0;
+    let slowFrames = 0;
+    let lighterScene = false;
+    let sceneWidth, sceneHeight;
+
+    function fitResolution() {
+      // Bound fill cost on high-density displays. Keep the same CSS size and framing.
+      const budget = lighterScene ? (mobile ? 460000 : 1050000) : (mobile ? 750000 : 1850000);
+      const ratio = Math.min(window.devicePixelRatio || 1, mobile ? 1.35 : 1.5,
+        Math.sqrt(budget / (sceneWidth * sceneHeight)));
+      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+    }
+
     let actualHeight = 1;
 
     const tulips = createTulips(THREE);
@@ -215,16 +227,23 @@ if (host && hero) {
       normalized.add(model);
       fitTree();
       modelLoadedAt = performance.now();
-      if (!reducedMotion.matches) camera.position.z = cameraEndZ + (1 - sceneScroll) * 0.7;
-      renderer.render(scene, camera);
-      host.dataset.treeStatus = "ready";
-      window.dispatchEvent(new CustomEvent("portfolio:authored-tree-ready", {
-        detail: { available: true, url: treeAssetUrl }
-      }));
-      // The intro reports the actual tree becoming visible.
-      window.dispatchEvent(new CustomEvent("portfolio:home-scene-ready", {
-        detail: { available: true }
-      }));
+      entranceDistance = reducedMotion.matches ? 0 : (1 - sceneScroll) * 0.7;
+      camera.position.z = cameraEndZ + entranceDistance;
+      // Let the runtime submit a single first frame, with its usual GPU fence.
+      // Retain the preview until that frame has actually been drawn.
+      const afterRender = scene.onAfterRender;
+      scene.onAfterRender = function (...args) {
+        scene.onAfterRender = afterRender;
+        afterRender.apply(this, args);
+        host.dataset.treeStatus = "ready";
+        window.dispatchEvent(new CustomEvent("portfolio:authored-tree-ready", {
+          detail: { available: true, url: treeAssetUrl }
+        }));
+        window.dispatchEvent(new CustomEvent("portfolio:home-scene-ready", {
+          detail: { available: true }
+        }));
+      };
+      if (reducedMotion.matches) renderer.render(scene, camera);
     }).catch((error) => {
       if (disposed) return;
       host.dataset.treeStatus = "fallback";
@@ -266,7 +285,7 @@ if (host && hero) {
     });
 
     function updateRay(event) {
-      const rect = host.getBoundingClientRect();
+      const rect = renderer.domElement.getBoundingClientRect();
       pointerNdc.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointerNdc.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointerNdc, camera);
@@ -356,11 +375,19 @@ if (host && hero) {
     return {
       limitQueuedFrames: true,
       update(time) {
-        // On slow GPUs let the compositor pan and fade the existing image
-        // during a swipe. Resume live camera motion as soon as it settles.
-        if (time - lastFrame > 60) slowUntil = time + 2000;
-        if (time < slowUntil && time - lastScroll < 140 && host.dataset.treeStatus === "ready") {
-          return false;
+        if (!proportions) return false;
+        const interval = time - lastFrame;
+        // The scroll zoom runs independently at display speed. Leave some
+        // GPU time for compositing during a swipe, without pausing the scene.
+        if (!draggedObject && time - lastScroll < 100 && interval < 32) return false;
+        if (!lighterScene && time - modelLoadedAt > 800) {
+          // Ignore an isolated hitch or a tab returning from the background.
+          slowFrames = interval > 42 ? slowFrames + 1 : 0;
+          if (slowFrames >= 6) {
+            lighterScene = true;
+            landscape.simplifyGrass();
+            fitResolution();
+          }
         }
         const elapsed = Math.max(0, (time - startTime) / 1000);
         landscape.update(elapsed);
@@ -371,7 +398,6 @@ if (host && hero) {
         pointer.x += (pointer.targetX - pointer.x) * damping;
         pointer.y += (pointer.targetY - pointer.y) * damping;
 
-        const approach = smooth(0, 0.9, sceneScroll);
         tree.rotation.y = pointer.x * 0.095 + Math.sin(elapsed * 0.32) * 0.018 + pulse * 0.045;
         // Rotate about the grounded base; vertical movement comes from the camera.
         tree.rotation.x = 0;
@@ -387,22 +413,25 @@ if (host && hero) {
           const clickScale = pulseAge >= 0 && pulseAge < 1 ? 1 + Math.sin(pulseAge * Math.PI) * 0.55 : 1;
           const hoverScale = object === hoveredObject && object !== draggedObject ? 1.18 : 1;
           object.scale.copy(object.userData.baseScale).multiplyScalar(clickScale * hoverScale);
-          object.rotation.x += object === draggedObject ? 0 : 0.002;
-          object.rotation.y += object === draggedObject ? 0 : 0.004;
+          object.rotation.x += object === draggedObject ? 0 : .12 * elapsedFrame;
+          object.rotation.y += object === draggedObject ? 0 : .24 * elapsedFrame;
         });
 
         camera.position.x += (pointer.x * (mobile ? .34 : panRange) - camera.position.x) * damping;
-        camera.position.y += (cameraBaseY - pointer.y * (mobile ? .16 : liftRange) + approach * 0.22 - camera.position.y) * damping;
+        camera.position.y += (cameraBaseY - pointer.y * (mobile ? .16 : liftRange) - camera.position.y) * damping;
         const entrance = 1 - smooth(0, 1400, time - modelLoadedAt);
-        const targetZ = cameraEndZ + entrance * 0.7 - approach * (mobile ? 2.3 : 3.2) - pulse * 0.25;
+        const targetZ = cameraEndZ + entrance * entranceDistance - pulse * 0.25;
         camera.position.z += (targetZ - camera.position.z) * damping;
         camera.lookAt(
           cameraTarget.x + pointer.x * (mobile ? .05 : .09),
-          cameraTarget.y - pointer.y * (mobile ? .045 : .075) + approach * 0.2,
+          cameraTarget.y - pointer.y * (mobile ? .045 : .075),
           cameraTarget.z
         );
       },
-      resize() {
+      resize({ width, height }) {
+        sceneWidth = width;
+        sceneHeight = height;
+        fitResolution();
         fitTree();
       },
       dispose() {

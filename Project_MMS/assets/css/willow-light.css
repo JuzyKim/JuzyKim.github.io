@@ -225,6 +225,10 @@ body > .willow-light.is-subtle { --intensity: .62; }
 
 /* Scroll-linked transforms and opacity stay in sync with the trackpad even
    when the 3D renderer is busy. All animations share the same page range. */
+/* Keep the live canvas aligned with the still, including the JS fallback. */
+.s-home .home-scene-host .portfolio-scene-canvas {
+  transform: scale(var(--poster-zoom, 1));
+}
 @keyframes willow-travel {
   from { translate: 0 0; }
   to { translate: 0 48%; }
@@ -249,11 +253,11 @@ body > .willow-light.is-subtle { --intensity: .62; }
   @media (prefers-reduced-motion: no-preference) {
     .s-home .home-scene-host { animation-name: willow-travel, willow-dissolve; }
     .s-home .willow-landscape { animation-name: willow-dissolve; }
-    .s-home .willow-preview { animation-name: willow-approach; }
+    .s-home :is(.willow-preview, .portfolio-scene-canvas) { animation-name: willow-approach; }
     .s-home .willow-ground { animation-name: willow-travel, willow-approach; }
     .s-home :is(.hero-meta, .hero-scene-footer, .garden-sky) { animation-name: willow-caption; }
     .s-home #homeTitle { animation-name: willow-title; }
-    .s-home :where(.home-scene-host, .willow-landscape, .willow-preview, .willow-ground,
+    .s-home :where(.home-scene-host, .willow-landscape, .willow-preview, .portfolio-scene-canvas, .willow-ground,
                 .hero-meta, .hero-scene-footer, .garden-sky, #homeTitle) {
       animation-duration: auto;
       animation-timing-function: ease-in-out;

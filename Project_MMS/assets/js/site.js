@@ -148,12 +148,21 @@
     flowerCursor.className = 'flower-cursor';
     flowerCursor.setAttribute('aria-hidden', 'true');
     document.body.appendChild(flowerCursor);
-    let cursorX = 0, cursorY = 0;
+    // Keep the Home cursor on its own layer. Moving it should not trigger
+    // layout when the scene reads its bounds for the next pointer event.
+    const translateCursor = currentPage === 'home' && 'translate' in flowerCursor.style;
+    if (translateCursor) {
+      flowerCursor.style.left = flowerCursor.style.top = '0';
+      flowerCursor.style.willChange = 'translate, transform';
+      flowerCursor.style.translate = '-40px -40px';
+    }
     document.addEventListener('pointermove', event => {
-      cursorX = event.clientX;
-      cursorY = event.clientY;
-      flowerCursor.style.left = cursorX + 'px';
-      flowerCursor.style.top = cursorY + 'px';
+      if (translateCursor) {
+        flowerCursor.style.translate = event.clientX + 'px ' + event.clientY + 'px';
+      } else {
+        flowerCursor.style.left = event.clientX + 'px';
+        flowerCursor.style.top = event.clientY + 'px';
+      }
       flowerCursor.classList.add('is-visible');
     }, { passive: true });
     document.addEventListener('pointerdown', () => {

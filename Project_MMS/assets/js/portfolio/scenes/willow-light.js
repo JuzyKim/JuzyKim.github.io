@@ -15,7 +15,7 @@ const breeze = new Float32Array(3);
 export const meadowBrush = { center, breeze };
 const pointer = { tx: .5, ty: .5, x: .5, y: .5, px: .5, py: .5, vx: 0, vy: 0, active: false };
 const label = { x: 0, y: 0, rot: 0 };
-let bounds, backdrop, radius, labelWidth, labelHeight;
+let bounds, surface, backdrop, radius, labelWidth, labelHeight;
 let inScene = false, drawing = false, clear = true;
 let frame = 0, lastTime = 0, lastMove = 0;
 let rendererReady = false;
@@ -53,14 +53,15 @@ function begin() {
     labelWidth = prompt.offsetWidth;
     labelHeight = prompt.offsetHeight;
   }
-  center[2] = bounds.width / radius;
-  center[3] = bounds.height / radius;
+  surface = useScene() ? hero.querySelector('.portfolio-scene-canvas').getBoundingClientRect() : bounds;
+  center[2] = surface.width / radius;
+  center[3] = surface.height / radius;
 }
 
 function updateLabel() {
   if (!hero.hasAttribute('data-show-prompt') || !hero.hasAttribute('data-sound-prompt')) return;
-  const tx = pointer.tx * bounds.width + 18;
-  const ty = (1 - pointer.ty) * bounds.height - 12;
+  const tx = surface.left - bounds.left + pointer.tx * surface.width + 18;
+  const ty = surface.top - bounds.top + (1 - pointer.ty) * surface.height - 12;
   label.x += (tx - label.x) * .12;
   label.y += (ty - label.y) * .12;
   const rot = Math.max(-14, Math.min(14, (tx - label.x) * .18));
@@ -79,11 +80,17 @@ function advanceFlow(dt, now, render) {
   remainder += Math.min(dt, .1);
   flow.steps = Math.floor(remainder / CFG.dt);
   remainder -= flow.steps * CFG.dt;
+  // Discard stale simulation work after a late frame.
+  flow.steps = Math.min(flow.steps, 3);
   flow.clear = clear;
   flow.fade = Math.max(0, Math.min(1, (trailMs - (now - lastMove)) / 750));
   if (flow.steps) {
-    flow.fx = (pointer.tx - flow.x) * CFG.mouseForce;
-    flow.fy = (pointer.ty - flow.y) * CFG.mouseForce * bounds.height / bounds.width;
+    // A delayed sample must not turn a fast swipe into a full-screen smear.
+    const dx = pointer.tx - flow.x;
+    const dy = (pointer.ty - flow.y) * surface.height / surface.width;
+    const force = Math.min(CFG.mouseForce, 6 / Math.max(.001, Math.hypot(dx, dy)));
+    flow.fx = dx * force;
+    flow.fy = dy * force;
     flow.x = pointer.tx;
     flow.y = pointer.ty;
   }
@@ -197,8 +204,8 @@ function move(event) {
   light.classList.toggle('is-subtle', Boolean(target.closest('a,p,h1,h2,h3,label,canvas,model-viewer,[role="button"],.bloom-stage')));
   const entering = !bounds;
   if (entering) begin();
-  const nx = (event.clientX - bounds.left) / bounds.width;
-  const ny = 1 - (event.clientY - bounds.top) / bounds.height;
+  const nx = (event.clientX - surface.left) / surface.width;
+  const ny = 1 - (event.clientY - surface.top) / surface.height;
   pointer.tx = nx;
   pointer.ty = ny;
   lastMove = performance.now();

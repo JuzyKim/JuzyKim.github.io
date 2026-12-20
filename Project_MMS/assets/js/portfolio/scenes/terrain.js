@@ -1,5 +1,5 @@
 import { cameraZ, eyeLevel, frameHeight, horizon, panRange, liftRange } from './willow-camera.js?v=crimson-1';
-import { soil, colourRow, plantMeadow, drawGrassRow, shadeMeadow } from './meadow.js?v=midnight-1';
+import { soil, colourRow, plantMeadow, drawGrassRow, shadeMeadow } from './meadow.js?v=scroll-3';
 
 // Height field in the willow's world coordinates. The trunk is at x=z=0
 // and the camera looks down the negative Z axis. Both renderers use this mesh.

@@ -1,5 +1,5 @@
-import { createTerrain, createGroundPreview, mountTerrain, terrainHeight } from './terrain.js?v=midnight-1';
-import { mountMeadow } from './meadow.js?v=midnight-1';
+import { createTerrain, createGroundPreview, mountTerrain, terrainHeight } from './terrain.js?v=scroll-3';
+import { mountMeadow } from './meadow.js?v=scroll-3';
 
 const wide = [
   // x, y, radius in a 1900 × 852 scene, depth
@@ -457,6 +457,7 @@ export function createLandscape(hero) {
     return {
       fit,
       update,
+      simplifyGrass: grass.simplify,
       dispose() {
         skyTexture.dispose();
         skyTexture = null;
