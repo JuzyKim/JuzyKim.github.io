@@ -16,28 +16,28 @@
   <link rel="stylesheet" href="assets/css/selected-work.css?v=1">
   <script defer src="assets/js/portfolio/motifs.js?v=1"></script>
 <style>
-.s-video .film-preview{position:relative;display:block;width:100%;min-width:0;padding:0;border:0;overflow:hidden;background:#640011;color:#f5f3ce;cursor:pointer;text-align:left}
-.film-preview img{display:block;width:100%;height:auto;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
-.film-preview:hover img{transform:scale(1.035)}
-.film-preview .play-disc{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(64px,8vw,112px);aspect-ratio:1;border-radius:50%;background:#f5f3ce;color:#640011;transition:background .25s,color .25s,scale .25s}
-.play-disc svg{width:30%;margin-left:5%;fill:currentColor}
-.film-preview:hover .play-disc{background:#640011;color:#f5f3ce;scale:1.1}
-.film-preview .play-caption{position:absolute;bottom:14px;left:14px;padding:8px 12px;background:#640011;color:#f5f3ce;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.s-video .film-preview{position:relative;display:block;width:100%;min-width:0;padding:0;border:0;overflow:hidden;background:#640011;color:#f5f3ce;cursor:pointer}
+.film-preview img{display:block;width:100%;height:auto;transition:transform .6s}
+.film-preview:hover img{transform:scale(1.025)}
+.play-disc{position:absolute;inset:0;display:grid;place-items:center}
+.play-disc svg{width:clamp(22px,3vw,42px);fill:#f5f3ce;filter:drop-shadow(0 1px 5px #640011);transition:transform .25s}
+.film-preview:hover svg{transform:scale(1.2)}
 .film-feature .film-preview{margin-bottom:var(--gutter)}
-.film-preview:focus-visible,.cinema button:focus-visible{outline:3px solid #5b5e28;outline-offset:4px}
 html:has(.cinema[open]){overflow:hidden}
-.cinema{position:fixed;inset:0;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;padding:clamp(16px,4vw,60px);box-sizing:border-box;background:#640011;color:#f5f3ce;opacity:0;transition:opacity .32s ease;overflow:auto}
-.cinema[open]{display:flex;flex-direction:column;gap:16px}
-.cinema.is-visible{opacity:1}
-.cinema::backdrop{background:#640011}
-.cinema-head,.cinema-foot{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.cinema-head h2{font-size:clamp(20px,4vw,48px);margin:0}
-.cinema button{background:#f5f3ce;color:#640011;border:0;border-radius:99px;padding:12px 20px;cursor:pointer;font:inherit}
-.cinema-stage{flex:1;min-height:0;display:grid;place-items:center;transform:scale(.96);transition:transform .32s ease}
-.cinema.is-visible .cinema-stage{transform:scale(1)}
-.cinema-stage video{display:block;width:100%;height:100%;max-height:72dvh;object-fit:contain;background:#640011}
-.cinema-foot{font-size:12px;letter-spacing:.1em;text-transform:uppercase}
-@media(prefers-reduced-motion:reduce){.cinema,.cinema-stage,.film-preview img,.play-disc{transition:none!important}}
+.cinema{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#18070a;color:#f5f3ce;opacity:0;transition:opacity .35s;overflow:hidden}
+.cinema[open]{display:block}.cinema.is-visible{opacity:1}.cinema::backdrop{background:#18070a}
+.cinema video{width:100%;height:100%;object-fit:contain;display:block}
+.cinema button{position:absolute;top:max(18px,env(safe-area-inset-top));z-index:2;background:none;border:0;color:inherit;padding:8px;cursor:pointer;line-height:1}
+.cinema button svg{width:clamp(24px,3vw,44px);height:auto;fill:currentColor}
+.cinema-toggle{left:2vw}.cinema-close{right:2vw}
+.cinema-bottom{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:2.5vw;right:2.5vw;display:flex;align-items:center;gap:14px;font:700 clamp(13px,1.6vw,24px)/1 var(--display,sans-serif);font-variant-numeric:tabular-nums}
+.cinema-bottom input{flex:1;min-width:0;appearance:none;height:3px;background:linear-gradient(to right,#f5f3ce var(--progress,0%),#f5f3ce40 var(--progress,0%));cursor:pointer;margin:0}
+.cinema-bottom input::-webkit-slider-thumb{appearance:none;width:10px;height:10px;border-radius:50%;background:#f5f3ce}
+.cinema-bottom input::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:#f5f3ce}
+.cinema:before,.cinema:after{content:'';position:absolute;left:0;right:0;height:16%;pointer-events:none;z-index:1}
+.cinema:before{top:0;background:linear-gradient(#18070a88,transparent)}.cinema:after{bottom:0;background:linear-gradient(transparent,#18070a88)}
+.cinema-bottom{z-index:2}.cinema button:focus-visible,.cinema input:focus-visible,.film-preview:focus-visible{outline:2px solid #f5f3ce;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.cinema,.film-preview img,.play-disc svg{transition:none!important}}
 </style>
 </head>
 <body class="s-video">
@@ -224,37 +224,18 @@ html:has(.cinema[open]){overflow:hidden}
   <script type="module" src="assets/js/portfolio/scenes/willow-light.js?v=fluid-1"></script>
 
 <script>
-(() => {
- const films = [...document.querySelectorAll('.work video')];
- if (!films.length || !window.HTMLDialogElement) return;
- const dialog = document.createElement('dialog');
- dialog.className='cinema';
- dialog.setAttribute('aria-labelledby','cinema-title');
- dialog.innerHTML='<header class="cinema-head"><h2 id="cinema-title"></h2><button type="button" class="cinema-close" aria-label="Close video">Close ×</button></header><div class="cinema-stage"><video controls playsinline preload="metadata"></video></div><footer class="cinema-foot"><span class="cinema-meta"></span><span>Zhuldyz Tashbolat / Film</span></footer>';
- document.body.append(dialog);
- const player=dialog.querySelector('video');
- let trigger=null, closing=false;
- const close=()=>{
-  if(!dialog.open||closing)return;
-  closing=true;player.pause();dialog.classList.remove('is-visible');
-  setTimeout(()=>{dialog.close();player.removeAttribute('src');player.load();closing=false;trigger?.focus({preventScroll:true});},matchMedia('(prefers-reduced-motion: reduce)').matches?0:340);
- };
- dialog.querySelector('.cinema-close').addEventListener('click',close);
- dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
- dialog.addEventListener('click',e=>{if(e.target===dialog)close();});
- for(const film of films){
-  const work=film.closest('.work'),title=work.querySelector('h2,h3').textContent.trim(),meta=work.querySelector('.film-label').textContent.trim();
-  const button=document.createElement('button');button.type='button';button.className='film-preview';button.setAttribute('aria-label','Play '+title);
-  const img=document.createElement('img');img.src=film.poster;img.alt='';img.width=film.width;img.height=film.height;img.loading=work.id==='city'?'eager':'lazy';
-  button.append(img);button.insertAdjacentHTML('beforeend','<span class="play-disc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 2v20l17-10z"/></svg></span><span class="play-caption">Play film · '+meta.split('/')[1].trim()+'</span>');
-  film.replaceWith(button);
-  button.addEventListener('click',()=>{
-   if(dialog.open)return;
-   trigger=button;dialog.querySelector('h2').textContent=title;dialog.querySelector('.cinema-meta').textContent=meta;
-   player.poster=film.poster;player.src=film.src;player.setAttribute('aria-label',title);
-   dialog.showModal();requestAnimationFrame(()=>dialog.classList.add('is-visible'));player.play().catch(()=>{});
-  });
- }
+(()=>{
+ const films=[...document.querySelectorAll('.work video')];if(!films.length||!window.HTMLDialogElement)return;
+ const play='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2v20l17-10z"/></svg>',pause='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h5v20H5zm9 0h5v20h-5z"/></svg>';
+ const d=document.createElement('dialog');d.className='cinema';d.innerHTML='<video playsinline preload="metadata"></video><button class="cinema-toggle" aria-label="Play">'+play+'</button><button class="cinema-close" aria-label="Close video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 1l9 9 9-9 2 2-9 9 9 9-2 2-9-9-9 9-2-2 9-9-9-9z"/></svg></button><div class="cinema-bottom"><span class="elapsed">00:00</span><input type="range" min="0" max="1000" value="0" aria-label="Video progress"><span class="duration">00:00</span></div>';document.body.append(d);
+ const v=d.querySelector('video'),toggle=d.querySelector('.cinema-toggle'),range=d.querySelector('input'),elapsed=d.querySelector('.elapsed'),duration=d.querySelector('.duration');let trigger,closing=false;
+ const fmt=n=>{n=Number.isFinite(n)?Math.floor(n):0;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+ const sync=()=>{const p=v.duration>0?v.currentTime/v.duration:0;range.value=Math.round(p*1000);range.style.setProperty('--progress',p*100+'%');elapsed.textContent=fmt(v.currentTime);duration.textContent=fmt(v.duration);toggle.innerHTML=v.paused?play:pause;toggle.setAttribute('aria-label',v.paused?'Play':'Pause')};
+ ['timeupdate','loadedmetadata','play','pause','ended'].forEach(e=>v.addEventListener(e,sync));
+ const flip=()=>v.paused?v.play().catch(()=>{}):v.pause();toggle.addEventListener('click',flip);v.addEventListener('click',flip);range.addEventListener('input',()=>{if(Number.isFinite(v.duration))v.currentTime=Number(range.value)/1000*v.duration;sync()});
+ const close=()=>{if(!d.open||closing)return;closing=true;v.pause();d.classList.remove('is-visible');setTimeout(()=>{d.close();v.removeAttribute('src');v.load();closing=false;trigger?.focus({preventScroll:true})},matchMedia('(prefers-reduced-motion: reduce)').matches?0:360)};
+ d.querySelector('.cinema-close').addEventListener('click',close);d.addEventListener('cancel',e=>{e.preventDefault();close()});
+ for(const film of films){const title=film.closest('.work').querySelector('h2,h3').textContent.trim();const b=document.createElement('button');b.type='button';b.className='film-preview';b.setAttribute('aria-label','Play '+title);const img=document.createElement('img');img.src=film.poster;img.alt='';img.width=film.width;img.height=film.height;b.append(img);b.insertAdjacentHTML('beforeend','<span class="play-disc" aria-hidden="true">'+play+'</span>');film.replaceWith(b);b.addEventListener('click',()=>{if(d.open)return;trigger=b;d.setAttribute('aria-label',title);v.poster=film.poster;v.src=film.src;sync();d.showModal();requestAnimationFrame(()=>d.classList.add('is-visible'));v.play().catch(sync)})}
 })();
 </script>
 </body>
