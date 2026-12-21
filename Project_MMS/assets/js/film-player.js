@@ -209,6 +209,22 @@
     image.height = film.height;
     image.loading = i ? 'lazy' : 'eager';
     image.src = film.poster;
+    if (work.id === 'crow') {
+      const preview = document.createElement('video');
+      preview.muted = true;
+      preview.playsInline = true;
+      preview.preload = 'auto';
+      preview.addEventListener('loadedmetadata', () => { preview.currentTime = Math.min(1, preview.duration / 2); }, { once: true });
+      preview.addEventListener('seeked', () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = preview.videoWidth; canvas.height = preview.videoHeight;
+        canvas.getContext('2d').drawImage(preview, 0, 0);
+        image.src = film.poster = canvas.toDataURL('image/jpeg', .85);
+        image.width = canvas.width; image.height = canvas.height;
+        preview.removeAttribute('src'); preview.load();
+      }, { once: true });
+      preview.src = film.src;
+    }
     if (!i) {
       const name = document.createElement('span');
       name.className = 'film-name d';
