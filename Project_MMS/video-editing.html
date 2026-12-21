@@ -17,6 +17,18 @@
   <script defer src="assets/js/portfolio/motifs.js?v=1"></script>
   <link rel="preload" as="image" href="assets/videos/work/chicago.webp?v=red-line-1">
   <link rel="stylesheet" href="assets/css/film-player.css?v=1">
+  <style>
+    #crow > :is(.film-preview, video) {
+      width: min(100%, 420px, 47svh);
+      max-width: 100%;
+      justify-self: center;
+      align-self: start;
+    }
+    #crow > .film-preview img { width: 100%; height: auto; object-fit: contain; }
+    @media (max-width: 700px) {
+      #crow > :is(.film-preview, video) { width: min(100%, 340px, 47svh); margin-inline: auto; }
+    }
+  </style>
 </head>
 <body class="s-video">
 <div class="page-transition" aria-hidden="true"></div>
