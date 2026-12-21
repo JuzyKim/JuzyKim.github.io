@@ -108,22 +108,16 @@ body:has(.portrait-compare:hover) :is(.flower-cursor,.willow-light) { visibility
   left: -41.39%;
   top: -77.63%;
 }
-.poster-stack {
-  width: 100%;
-  max-width: max(465px,67svh);
+.portrait > .work-print {
+  max-width: min(100%, clamp(290px, 46svh, 560px));
   justify-self: center;
-  display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(96px,.49fr);
-  align-items: end;
-  gap: clamp(10px,1.4vw,28px);
 }
-.poster-stack .work-cap { min-height: 40px; margin: 0; gap: .25rem; }
+.portrait > .work-print .work-cap { min-height: 40px; margin: 0; }
 @media(min-width: 741px) {
   .habitat { grid-template-columns: minmax(0,.88fr) minmax(0,1fr); }
   .habitat .portrait-art { order: 2; }
   .habitat .portrait-text { justify-self: center; }
 }
 @media(max-width: 740px) {
-  .poster-stack .work-cap { font-size: 10px; letter-spacing: .02em; }
-  .poster-stack, .habitat .portrait-art { max-width: min(100%,74svh); }
+  .habitat .portrait-art { max-width: min(100%,74svh); }
 }
