@@ -57,7 +57,7 @@
 .portrait-compare input::-webkit-slider-thumb { appearance: none; width: 1px; height: 44px; }
 .portrait-compare input::-moz-range-thumb { width: 1px; height: 44px; border: 0; }
 .portrait-compare:has(input:focus-visible) { outline: 3px solid var(--cher); outline-offset: 4px; }
-.portrait-compare:has(input:disabled) :is(.portrait-base,.portrait-line) { display: none; }
+.portrait-compare:has(input:disabled) :is(.portrait-base,.portrait-line) { opacity: 0; }
 body:has(.portrait-compare:hover) :is(.flower-cursor,.willow-light) { visibility: hidden; }
 .portrait-views { display: flex; justify-content: space-between; }
 .portrait-views button {
@@ -75,7 +75,7 @@ body:has(.portrait-compare:hover) :is(.flower-cursor,.willow-light) { visibility
 .portrait-text { max-width: 35rem; padding-bottom: 2rem; }
 .portrait-text h2 { font: 400 clamp(3.3rem,7.3vw,8.5rem)/1 var(--display); margin: .15em 0 .24em; text-transform: uppercase; }
 .portrait-text p { margin: 0; font-size: clamp(.84rem,1vw,1.03rem); text-wrap: pretty; }
-.portrait-text #portrait-tip { font-size: clamp(12px,.95vw,15px); color: var(--olive); margin-top: 1rem; }
+.portrait-text .compare-tip { font-size: clamp(12px,.95vw,15px); color: var(--olive); margin-top: 1rem; }
 .portrait-text .details-row { grid-template-columns: 1fr; gap: .8rem; }
 @media(max-width: 740px) {
   .portrait { grid-template-columns: 1fr; gap: .9rem; }
@@ -85,4 +85,45 @@ body:has(.portrait-compare:hover) :is(.flower-cursor,.willow-light) { visibility
   .portrait-text h2 br { display: none; }
   .s-image .page-hero .work-links { display: flex; flex-wrap: wrap; column-gap: 1.4em; }
   .s-image .page-hero .work-links a { min-height: 36px; }
+}
+
+/* Keep the same seabird at the same scale in both windows.
+   The gallery buttons open the source files without cropping. */
+.habitat .portrait-art { max-width: max(460px,77svh); }
+.habitat .portrait-compare { aspect-ratio: 6 / 5; }
+.habitat .portrait-compare img {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+}
+.habitat .portrait-base img {
+  width: 139.32%;
+  height: 111.43%;
+  left: -10.544%;
+  top: -6.122%;
+}
+.habitat .portrait-result img {
+  width: 194.59%;
+  height: 246.79%;
+  left: -41.39%;
+  top: -77.63%;
+}
+.poster-stack {
+  width: 100%;
+  max-width: max(465px,67svh);
+  justify-self: center;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(96px,.49fr);
+  align-items: end;
+  gap: clamp(10px,1.4vw,28px);
+}
+.poster-stack .work-cap { min-height: 40px; margin: 0; gap: .25rem; }
+@media(min-width: 741px) {
+  .habitat { grid-template-columns: minmax(0,.88fr) minmax(0,1fr); }
+  .habitat .portrait-art { order: 2; }
+  .habitat .portrait-text { justify-self: center; }
+}
+@media(max-width: 740px) {
+  .poster-stack .work-cap { font-size: 10px; letter-spacing: .02em; }
+  .poster-stack, .habitat .portrait-art { max-width: min(100%,74svh); }
 }

@@ -51,6 +51,7 @@
 .spread + .spread { margin-top: clamp(20px, 2.25vw, 42px); }
 .spread-puffin { grid-template-columns: 1.50037fr .94434fr; }
 .spread-textiles { grid-template-columns: 2fr 1fr; }
+.spread-signature { grid-template-columns: 429fr 1080fr; }
 .spread-print { grid-template-columns: 1.5fr 1.5fr 1.778fr 1.5fr; }
 .spread-cards { grid-template-columns: 1.333fr 1.562fr; }
 .spread-scents { grid-template-columns: repeat(3, 1fr); }
@@ -140,7 +141,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .work-heading p { width: 100%; }
   .details-row, .film .details-row { grid-template-columns: 1fr; }
   .spread { row-gap: 1.25rem; }
-  .spread-puffin, .spread-cards, .spread-scents { grid-template-columns: 1fr; }
+  .spread-puffin, .spread-cards, .spread-scents, .spread-signature { grid-template-columns: 1fr; }
   .work-links { gap: .6em 1.25em; }
   .work-cap { letter-spacing: .03em; }
   .work-cap svg { width: 1.1em; height: 1.1em; }
@@ -248,7 +249,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .sound-controls button:is(:hover,:focus-visible,.playing) { color: var(--olive); background: var(--lem); outline-color: var(--lem); }
 .sound-controls button.playing::before { clip-path: polygon(8% 0,36% 0,36% 100%,64% 100%,64% 0,92% 0,92% 100%,8% 100%); }
 .sound-time { font-size: clamp(10px, .9vw, 13px); white-space: nowrap; }
-.sound-wave { position: relative; height: clamp(46px, 5.8vw,92px); }
+.sound-controls .sound-wave { display: block; position: relative; height: clamp(46px, 5.8vw,92px); }
 .sound-wave svg, .sound-wave input { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sound-wave svg { fill: currentColor; opacity: .45; }
 .sound-wave svg.played { opacity: 1; clip-path: inset(0 calc(100% - var(--played, 0%)) 0 0); }

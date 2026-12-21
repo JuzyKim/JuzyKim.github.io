@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f3ce">
-  <meta name="description" content="Compare a surreal poppy portrait with its source, then explore a puffin photomontage and a digital collage.">
+  <meta name="description" content="Slide between the original and edited images in Surreal Portrait and Out of Habitat, then explore two versions of a JENNIE fan poster.">
   <title>Image Editing — Zhuldyz Tashbolat</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="assets/css/willow-light.css?v=crystal-1">
   <link rel="stylesheet" href="assets/css/motifs.css?v=1">
   <link rel="stylesheet" href="assets/css/selected-work.css?v=showcase-1">
-  <link rel="stylesheet" href="assets/css/portrait.css">
-  <script defer src="assets/js/portrait.js"></script>
+  <link rel="stylesheet" href="assets/css/portrait.css?v=pair-1">
+  <script defer src="assets/js/portrait.js?v=pair-1"></script>
   <script defer src="assets/js/portfolio/motifs.js?v=1"></script>
 </head>
 <body class="s-image">
@@ -35,11 +35,11 @@
   <a href="contact.html"><small>END /</small>CONTACT</a>
   <a href="emotion-in-bloom.html"><small>BLOOM /</small>EMOTION IN BLOOM</a>
   <span class="menu-category">SELECTED WORK</span>
-  <a href="image-editing.html?v=poppy-1" aria-current="page"><small>01 /</small>IMAGE EDITING</a>
-  <a href="video-editing.html?v=poppy-1"><small>02 /</small>VIDEO EDITING</a>
-  <a href="audio-editing.html"><small>03 /</small>AUDIO EDITING</a>
+  <a href="image-editing.html?v=chicago-1" aria-current="page"><small>01 /</small>IMAGE EDITING</a>
+  <a href="video-editing.html?v=chicago-1"><small>02 /</small>VIDEO EDITING</a>
+  <a href="audio-editing.html?v=chicago-1"><small>03 /</small>AUDIO EDITING</a>
   <a href="3d-graphics.html"><small>04 /</small>3D GRAPHICS</a>
-  <a href="branding.html"><small>05 /</small>BRANDING</a>
+  <a href="branding.html?v=marks-1"><small>05 /</small>BRANDING</a>
 </nav>
 </div>
 <main id="main"><section class="section-page">
@@ -68,52 +68,65 @@
       <span class="film-label">01 / Botanical study</span>
       <h2 class="d" id="portrait-title">Surreal <br>Portrait</h2>
       <p>A poppy petal catches the light on her cheek. Its tiny shadow ties the flowers to the face.</p>
-      <p id="portrait-tip">Drag the line to compare the two portraits.</p>
+      <p id="portrait-tip" class="compare-tip">Drag the line to compare the two portraits.</p>
       <dl class="details-row">
         <div><dt>Colour</dt><dd>Scarlet poppies, burgundy knit and warm ochre.</dd></div>
         <div><dt>Process</dt><dd>AI-generated portrait and botanical edit. The lighting and pose stay aligned as the flowers appear.</dd></div>
       </dl>
     </div>
   </article>
-  <article class="work" id="puffin">
-    <header class="work-heading">
-      <h2>Out of Habitat</h2>
+  <article class="work portrait habitat" id="puffin" aria-labelledby="puffin-title">
+    <div class="portrait-art">
+      <div class="portrait-compare" style="--cut: 48%">
+        <div class="portrait-result">
+          <img src="assets/images/work/puffin-forest.webp" width="1934" height="2048" alt="A puffin perched on a branch among sunlit leaves and mossy rocks." loading="lazy" decoding="async">
+        </div>
+        <div class="portrait-base">
+          <img src="assets/images/work/puffins-source.webp" width="2048" height="1365" alt="The same puffin on a grassy cliff against deep blue water." loading="lazy" decoding="async">
+        </div>
+        <span class="portrait-line" aria-hidden="true">
+          <svg viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="2"><path d="m11 4-6 6 6 6m10-12 6 6-6 6"/></svg>
+        </span>
+        <input type="range" min="0" max="100" value="48" aria-label="Amount of the original coastal scene visible" aria-describedby="puffin-tip" disabled>
+      </div>
+      <div class="portrait-views">
+        <button type="button" data-gallery-src="assets/images/work/puffins-source.webp" data-gallery-title="Out of Habitat / Before" aria-label="Open the full photograph of the three puffins"><img hidden alt="Three puffins stand on a coastal cliff. The middle one turns toward the camera.">Before ↗</button>
+        <button type="button" data-gallery-src="assets/images/work/puffin-forest.webp" data-gallery-title="Out of Habitat / After" aria-label="Open the full forest composite"><img hidden alt="The middle puffin perches on a mossy branch in the forest.">After ↗</button>
+      </div>
+    </div>
+    <div class="portrait-text">
+      <span class="film-label">02 / Photomontage</span>
+      <h2 class="d" id="puffin-title">Out of <br>Habitat</h2>
       <p>What would a seabird look like in a forest? I moved a puffin from a coastal cliff to a mossy branch.</p>
-    </header>
-    <div class="spread spread-puffin">
-      <button type="button" class="work-print" data-gallery-src="assets/images/work/puffins-source.webp" data-gallery-title="Out of Habitat / 01 / Source image" aria-label="Open full size — Out of Habitat, 01 / Source image">
-        <img src="assets/images/work/puffins-source.webp" width="2048" height="1365" alt="Three puffins on a grassy cliff against deep blue water. The middle bird looks toward the camera." decoding="async">
-        <span class="work-cap">01 / Source image<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18 18 2M3 2h15v15"/></svg></span>
-      </button>
-      <button type="button" class="work-print" data-gallery-src="assets/images/work/puffin-forest.webp" data-gallery-title="Out of Habitat / 02 / Final composite" aria-label="Open full size — Out of Habitat, 02 / Final composite">
-        <img src="assets/images/work/puffin-forest.webp" width="1934" height="2048" alt="The middle puffin now perches on a curved branch among sunlit leaves and mossy rocks." decoding="async">
-        <span class="work-cap">02 / Final composite<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18 18 2M3 2h15v15"/></svg></span>
-      </button>
-    </div>
-    <dl class="details-row">
-      <div><dt>Techniques</dt><dd>Subject selection, scaling and photo compositing</dd></div>
-      <div><dt>My process</dt><dd>I isolated the middle bird, adjusted its size and lined up its feet with the curve of the branch. The dark feathers echo the shadows in the trees.</dd></div>
-      <div><dt>Composite by</dt><dd>Zhuldyz Tashbolat</dd></div>
-    </dl>
-  </article>
-  <article class="work collage" id="jennie">
-      <button type="button" class="work-print" data-gallery-src="assets/images/work/jennie.webp" data-gallery-title="JENNIE / Digital collage" aria-label="Open full size — JENNIE, Digital collage">
-        <img src="assets/images/work/jennie.webp" width="800" height="1280" alt="A portrait framed by red lilies, cherries, a rose, a white megaphone and a cluster of shopping bags on black." loading="lazy" decoding="async">
-        <span class="work-cap">Digital collage<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18 18 2M3 2h15v15"/></svg></span>
-      </button>
-    <div class="collage-copy">
-    <header class="work-heading">
-      <h2>JENNIE</h2>
-      <p>I built a fan poster around the reds in JENNIE’s portrait. A megaphone and shopping bags crowd the edges, leaving her gaze unobstructed.</p>
-    </header>
-    <dl class="details-row">
-      <div><dt>Techniques</dt><dd>Digital collage, cutouts and layering</dd></div>
-      <div><dt>My process</dt><dd>I cut out the flowers and cherries and layered them around the portrait. I put the largest objects in opposite corners to balance the composition.</dd></div>
-      <div><dt>Collage by</dt><dd>Zhuldyz Tashbolat</dd></div>
-    </dl>
+      <p id="puffin-tip" class="compare-tip">Drag the line to change the setting. Open Before or After to see the full frame.</p>
+      <dl class="details-row">
+        <div><dt>My process</dt><dd>I isolated the middle bird, scaled it down and lined up its feet with the curve of the branch.</dd></div>
+        <div><dt>Composite by</dt><dd>Zhuldyz Tashbolat</dd></div>
+      </dl>
     </div>
   </article>
-  <nav class="work-foot" aria-label="Section links"><a href="#main">Back to top ↑</a><a href="video-editing.html?v=poppy-1">02 / Video Editing →</a></nav>
+  <article class="work portrait poster-pair" id="jennie" aria-labelledby="jennie-title">
+    <div class="poster-stack">
+      <button type="button" class="work-print" data-gallery-src="assets/images/work/jennie-v6.webp" data-gallery-title="JENNIE / Poster v6" aria-label="Open the new JENNIE poster full size">
+        <img src="assets/images/work/jennie-v6.webp" width="800" height="1280" alt="An ivory JENNIE masthead above a red-haired portrait with a vinyl record, ticket stub, cherries and megaphone." loading="lazy" decoding="async">
+        <span class="work-cap">Poster v6<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18 18 2M3 2h15v15"/></svg></span>
+      </button>
+      <button type="button" class="work-print" data-gallery-src="assets/images/work/jennie.webp" data-gallery-title="JENNIE / Original collage" aria-label="Open the original JENNIE collage full size">
+        <img src="assets/images/work/jennie.webp" width="800" height="1280" alt="JENNIE with red lilies, cherries, a rose, a white megaphone and a cluster of shopping bags on black." loading="lazy" decoding="async">
+        <span class="work-cap">Original<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18 18 2M3 2h15v15"/></svg></span>
+      </button>
+    </div>
+    <div class="portrait-text">
+      <span class="film-label">03 / Fan poster</span>
+      <h2 class="d" id="jennie-title">JENNIE</h2>
+      <p>A fan poster in red, ivory and black. The cherries and megaphone carry over from the first collage, while a record and a ticket stub set the scene for a live show.</p>
+      <dl class="details-row">
+        <div><dt>What changed</dt><dd>The name now spans the top edge. I kept the shopping bags in deep red so the brightest details frame the face.</dd></div>
+        <div><dt>Collage by</dt><dd>Zhuldyz Tashbolat</dd></div>
+      </dl>
+    </div>
+  </article>
+  <nav class="work-foot" aria-label="Section links"><a href="#main">Back to top ↑</a><a href="video-editing.html?v=chicago-1">02 / Video Editing →</a></nav>
 </section>
 <dialog class="lightbox" id="lightbox" aria-label="Full-size image gallery">
   <div class="lightbox-inner"><div class="lightbox-top"><h2 id="lightboxTitle" aria-live="polite">Image</h2><button id="lightboxClose" type="button">Close ×</button></div>

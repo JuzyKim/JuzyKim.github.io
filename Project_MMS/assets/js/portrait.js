@@ -1,6 +1,4 @@
-(() => {
-  const frame = document.querySelector('.portrait-compare');
-  if (!frame) return;
+document.querySelectorAll('.portrait-compare').forEach(frame => {
   const slider = frame.querySelector('input');
   const pictures = [...frame.querySelectorAll('img')];
   const update = () => {
@@ -16,9 +14,9 @@
   pictures.forEach(picture => {
     picture.addEventListener('load', ready, { once: true });
     picture.addEventListener('error', () => {
-      document.getElementById('portrait-tip').textContent = 'Use Before and After to open the images separately.';
+      document.getElementById(slider.getAttribute('aria-describedby')).textContent = 'Use Before and After to open the images separately.';
     }, { once: true });
   });
   slider.addEventListener('input', update);
   ready();
-})();
+});

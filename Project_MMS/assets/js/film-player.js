@@ -29,7 +29,7 @@
       if (reduced.matches) loop.hidden = true;
       return;
     }
-    if (!loop.src) loop.src = films[0].src;
+    if (!loop.src) loop.src = films[0].dataset.preview || films[0].src;
     loop.play().catch(() => { if (loop.paused) loop.hidden = true; });
   }
 
