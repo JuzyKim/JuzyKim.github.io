@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="assets/css/tree-index.css">
   <link rel="stylesheet" href="assets/css/willow-light.css?v=crystal-1">
   <link rel="stylesheet" href="assets/css/motifs.css?v=1">
+  <link rel="stylesheet" href="assets/css/highlights.css?v=showcase-1">
   <script defer src="assets/js/portfolio/motifs.js?v=tulips-1"></script>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}
@@ -31,15 +32,15 @@
   <nav class="menu-nav" aria-label="Main navigation">
     <a href="index.html"><small>00 /</small>HOME</a>
     <a href="about.html"><small>ABOUT /</small>ABOUT ME</a>
-    <a href="portfolio.html" aria-current="page"><small>WORK /</small>PORTFOLIO</a>
+    <a href="portfolio.html?v=showcase-1" aria-current="page"><small>WORK /</small>PORTFOLIO</a>
   <a href="contact.html"><small>END /</small>CONTACT</a>
     <a href="emotion-in-bloom.html"><small>BLOOM /</small>EMOTION IN BLOOM</a>
     <span class="menu-category">SELECTED WORK</span>
-    <a href="image-editing.html?v=selected-1"><small>01 /</small>IMAGE EDITING</a>
-    <a href="video-editing.html?v=selected-1"><small>02 /</small>VIDEO EDITING</a>
-    <a href="audio-editing.html"><small>03 /</small>AUDIO EDITING</a>
-    <a href="3d-graphics.html"><small>04 /</small>3D GRAPHICS</a>
-    <a href="branding.html?v=selected-1"><small>05 /</small>BRANDING</a>
+    <a href="image-editing.html?v=showcase-1"><small>01 /</small>IMAGE EDITING</a>
+    <a href="video-editing.html?v=showcase-1"><small>02 /</small>VIDEO EDITING</a>
+    <a href="audio-editing.html?v=showcase-1"><small>03 /</small>AUDIO EDITING</a>
+    <a href="3d-graphics.html?v=showcase-1"><small>04 /</small>3D GRAPHICS</a>
+    <a href="branding.html?v=showcase-1"><small>05 /</small>BRANDING</a>
   </nav>
 </div>
 <main id="portfolioMain" class="portfolio-experience">
@@ -47,14 +48,40 @@
     <div class="portfolio-scene-host" data-scene-host="portfolio" aria-hidden="true"></div>
     <div class="portfolio-hero-meta"><span>01 / Selected work</span><span>Graphic design · Multimedia</span><span>Almaty / 2026</span></div>
     <div class="portfolio-hero-title-wrap">
-      <span class="portfolio-eyebrow">A collection of visual experiments</span>
+      <span class="portfolio-eyebrow">Brand identity · Image making · Motion</span>
       <h1 class="d" id="portfolioTitle">Selected<br><em>work</em><span class="flower-mark" aria-hidden="true"></span></h1>
     </div>
     <div class="portfolio-hero-bottom">
-      <p>Five creative directions. Different tools, forms and stories — brought together in one visual world.</p>
-      <a href="#workGallery" class="portfolio-scroll-link">EXPLORE THE INDEX <span>↓</span></a>
+      <p>Four projects, from a family restaurant in Merke to an evening on the Chicago train.</p>
+      <nav aria-label="Portfolio sections">
+        <a href="#highlights" class="portfolio-scroll-link">Projects <span>↓</span></a>
+        <a href="#workGallery" class="portfolio-scroll-link">All categories <span>↓</span></a>
+      </nav>
     </div>
     <span class="portfolio-orbit-note" aria-hidden="true">MOVE / EXPLORE / DISCOVER</span>
+  </section>
+
+  <section class="highlights" id="highlights" aria-label="Selected projects">
+    <a class="highlight" href="branding.html?v=showcase-1#festa">
+      <span class="highlight-media"><img src="assets/images/work/festa-24.webp" width="1640" height="1160" alt="Red cups printed with the four-petal La Festa pattern under an espresso machine." loading="eager"></span>
+      <span class="highlight-meta">01 / Restaurant identity</span>
+      <h2 class="d">La Festa <span aria-hidden="true">↗</span></h2>
+    </a>
+    <a class="highlight" href="image-editing.html?v=showcase-1#puffin">
+      <span class="highlight-media"><img src="assets/images/work/puffin-cover.webp" width="900" height="953" alt="A puffin perched on a mossy branch in the forest." loading="lazy"></span>
+      <span class="highlight-meta">02 / Photomontage</span>
+      <h2 class="d">Out of Habitat <span aria-hidden="true">↗</span></h2>
+    </a>
+    <a class="highlight" href="branding.html?v=showcase-1#samal">
+      <span class="highlight-media"><img src="assets/images/work/samal-lily.webp" width="1920" height="1440" alt="Sage green fragrance boxes with white botanical drawings." loading="lazy"></span>
+      <span class="highlight-meta">03 / Packaging</span>
+      <h2 class="d">Samal Essence <span aria-hidden="true">↗</span></h2>
+    </a>
+    <a class="highlight" href="video-editing.html?v=showcase-1#city">
+      <span class="highlight-media"><img src="assets/videos/work/city.webp" width="1152" height="504" alt="A figure silhouetted below the tracks at sunset." loading="lazy"></span>
+      <span class="highlight-meta">04 / Short film · 00:34</span>
+      <h2 class="d">Chicago in Passing <span aria-hidden="true">↗</span></h2>
+    </a>
   </section>
 
   <section class="portfolio-gallery-section" id="workGallery" aria-labelledby="workGalleryTitle">
@@ -67,27 +94,27 @@
       </div>
     </div>
     <div class="portfolio-gallery" id="portfolioGallery" tabindex="0" aria-label="Horizontally scrolling portfolio categories">
-      <a class="portfolio-category-card" href="image-editing.html?v=selected-1" data-category="image">
+      <a class="portfolio-category-card" href="image-editing.html?v=showcase-1" data-category="image">
         <span class="portfolio-card-top"><small>01 / IMAGE</small><span aria-hidden="true"></span></span>
         <span class="poster-art" data-motif="rosette" aria-hidden="true"></span>
         <span class="portfolio-card-copy"><strong>Image<br>Editing</strong><small>Out of Habitat / JENNIE</small></span>
       </a>
-      <a class="portfolio-category-card" href="video-editing.html?v=selected-1" data-category="video">
+      <a class="portfolio-category-card" href="video-editing.html?v=showcase-1" data-category="video">
         <span class="portfolio-card-top"><small>02 / MOTION</small><span aria-hidden="true"></span></span>
         <span class="poster-art" data-motif="portal" aria-hidden="true"></span>
         <span class="portfolio-card-copy"><strong>Video<br>Editing</strong><small>9 films / Motion &amp; VFX</small></span>
       </a>
-      <a class="portfolio-category-card" href="audio-editing.html" data-category="audio">
+      <a class="portfolio-category-card" href="audio-editing.html?v=showcase-1" data-category="audio">
         <span class="portfolio-card-top"><small>03 / SOUND</small><span aria-hidden="true"></span></span>
         <span class="poster-art" data-motif="sound" aria-hidden="true"></span>
-        <span class="portfolio-card-copy"><strong>Audio<br>Editing</strong><small>Sound / Texture / Atmosphere</small></span>
+        <span class="portfolio-card-copy"><strong>Audio<br>Editing</strong><small>3 film soundtracks</small></span>
       </a>
-      <a class="portfolio-category-card" href="3d-graphics.html" data-category="3d">
+      <a class="portfolio-category-card" href="3d-graphics.html?v=showcase-1" data-category="3d">
         <span class="portfolio-card-top"><small>04 / SPACE</small><span aria-hidden="true"></span></span>
         <span class="poster-art" data-motif="sculpture" aria-hidden="true"></span>
-        <span class="portfolio-card-copy"><strong>3D<br>Graphics</strong><small>Form / Material / Dimension</small></span>
+        <span class="portfolio-card-copy"><strong>3D<br>Graphics</strong><small>The willow / Interactive 3D</small></span>
       </a>
-      <a class="portfolio-category-card" href="branding.html?v=selected-1" data-category="branding">
+      <a class="portfolio-category-card" href="branding.html?v=showcase-1" data-category="branding">
         <span class="portfolio-card-top"><small>05 / IDENTITY</small><span aria-hidden="true"></span></span>
         <span class="poster-art" data-motif="emblem" aria-hidden="true"></span>
         <span class="portfolio-card-copy"><strong>Branding</strong><small>4 identities / La Festa &amp; more</small></span>

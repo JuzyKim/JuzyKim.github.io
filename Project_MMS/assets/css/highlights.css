@@ -1,0 +1,42 @@
+/* Keep the moving sculpture in the masthead and let the first pair of prints
+   come into view on the first screen. */
+.s-portfolio .portfolio-hero { min-height: clamp(365px, 52svh, 660px); gap: clamp(1.5rem, 3vw, 3.5rem); padding-block: clamp(1.4rem, 2.5vw, 2.75rem); }
+.s-portfolio .portfolio-hero h1 { font-size: clamp(76px, min(14vw, 18vh), 230px); line-height: .96; margin-top: 1.25rem; }
+.s-portfolio .portfolio-hero-bottom { align-items: center; gap: .65rem 2rem; padding-top: .75rem; }
+.s-portfolio .portfolio-hero-bottom nav { display: flex; gap: 1.75rem; }
+.s-portfolio .portfolio-scroll-link { gap: .65em; min-height: 44px; text-transform: uppercase; font-size: 11px; letter-spacing: .075em; }
+.highlights {
+  --edge: clamp(1.25rem, 4vw, 3.5rem);
+  display: grid;
+  grid-template-columns: repeat(12,minmax(0,1fr));
+  gap: clamp(2.3rem,5.2vw,5rem) clamp(1.2rem,2.5vw,2.75rem);
+  padding: clamp(2rem,4vw,3.5rem) var(--edge) clamp(2.8rem,6vw,6rem);
+  background: var(--lem);
+  color: var(--cher);
+  scroll-margin-top: 0;
+}
+.highlight { grid-column: span 7; text-decoration: none; }
+.highlight:nth-child(2), .highlight:nth-child(3) { grid-column: span 5; }
+.highlight-media { display: block; overflow: hidden; background: var(--olive); }
+.highlight img { display: block; width: 100%; height: clamp(310px,38vw,720px); object-fit: cover; }
+.highlight:nth-child(2) img { object-position: 50% 58%; }
+.highlight-meta { display: block; margin-block: 1.1em .85em; font-size: clamp(10px,.86vw,13px); text-transform: uppercase; letter-spacing: .08em; }
+.highlight h2 { display: flex; align-items: center; justify-content: space-between; gap: .35em; font-size: clamp(2rem,4.15vw,5.2rem); line-height: 1.12; margin: 0; }
+.highlight h2 span { font: 400 .84em/1 var(--sans); }
+.highlight:hover .highlight-meta, .highlight:focus-visible .highlight-meta { text-decoration: underline; text-underline-offset: .2em; }
+@media (prefers-reduced-motion: no-preference) {
+  .highlight img, .highlight h2 span { transition: transform .55s cubic-bezier(.2,.65,.22,1); }
+  .highlight:is(:hover,:focus-visible) img { transform: scale(1.035); }
+  .highlight:is(:hover,:focus-visible) h2 span { transform: translate(.06em,-.06em); }
+}
+@media (max-width: 760px) {
+  .s-portfolio .portfolio-hero { gap: 1.8rem; }
+  .s-portfolio .portfolio-hero h1 { font-size: 19vw; }
+  .s-portfolio .portfolio-hero-meta { font-size: 8px; gap: .25rem .6rem; }
+  .s-portfolio .portfolio-hero-meta span:nth-child(2), .s-portfolio .portfolio-orbit-note { display: none; }
+  .s-portfolio .portfolio-hero-bottom nav { flex: 1 0 100%; justify-content: space-between; gap: 0; }
+  .s-portfolio .portfolio-scroll-link { font-size: 10px; }
+  .highlights { display: flex; flex-direction: column; padding-inline: 1.1rem; }
+  .highlight img { height: auto; }
+  .highlight h2 { font-size: 9vw; }
+}

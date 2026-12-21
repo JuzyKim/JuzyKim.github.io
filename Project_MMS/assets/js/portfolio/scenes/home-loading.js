@@ -2,6 +2,12 @@
   const loader = document.querySelector("#portfolioLoader");
   if (!loader) return;
 
+  // A return from a project lands straight on the work index.
+  if (location.hash === '#home-work') {
+    loader.hidden = true;
+    return;
+  }
+
   const skip = loader.querySelector("#skipLoading");
   const status = loader.querySelector("#loaderStatus");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");

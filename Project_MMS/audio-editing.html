@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#5b5e28">
-  <meta name="description" content="Zhuldyz Tashbolat — personal multimedia portfolio.">
+  <meta name="description" content="Three short film soundtracks from the visual effects work of Zhuldyz Tashbolat.">
   <title>Audio Editing — Zhuldyz Tashbolat</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="assets/css/tree-index.css">
   <link rel="stylesheet" href="assets/css/willow-light.css?v=crystal-1">
   <link rel="stylesheet" href="assets/css/motifs.css?v=1">
+  <link rel="stylesheet" href="assets/css/selected-work.css?v=showcase-1">
   <script defer src="assets/js/portfolio/motifs.js?v=1"></script>
 </head>
 <body class="s-audio">
@@ -40,30 +41,70 @@
 </nav>
 </div>
 <main id="main"><section class="section-page">
-  <header class="page-hero"><a class="back" href="index.html">← Back to index</a><span class="eyebrow">03 / Required section</span><h1 class="d">Audio Editing</h1><span class="section-art" data-motif="sound" aria-hidden="true"></span><p>Audio works are presented as labelled tracks with on-page playback controls. Playback starts only when the visitor chooses a track.</p></header>
-  <div class="project-grid"><article class="project-card reveal"><span class="project-number">AUDIO / 01</span>
-      <div class="audio-player"><audio controls preload="none" aria-label="Audio player for Audio track 01"><source src="assets/audio/audio-01.mp3" type="audio/mpeg">Your browser does not support HTML audio.</audio></div>
-      <h2>Audio track 01</h2><dl class="project-meta">
-      <div><dt>Concept / purpose</dt><dd class="todo">Add the idea behind this work and what it was created to achieve.</dd></div>
-      <div><dt>Tools and techniques</dt><dd class="todo">Add the software, tools and techniques you used.</dd></div>
-      <div><dt>Work performed</dt><dd class="todo">Describe exactly what you personally completed.</dd></div>
-      <div><dt>Author</dt><dd>Zhuldyz Tashbolat</dd></div>
-    </dl></article><article class="project-card reveal"><span class="project-number">AUDIO / 02</span>
-      <div class="audio-player"><audio controls preload="none" aria-label="Audio player for Audio track 02"><source src="assets/audio/audio-02.mp3" type="audio/mpeg">Your browser does not support HTML audio.</audio></div>
-      <h2>Audio track 02</h2><dl class="project-meta">
-      <div><dt>Concept / purpose</dt><dd class="todo">Add the idea behind this work and what it was created to achieve.</dd></div>
-      <div><dt>Tools and techniques</dt><dd class="todo">Add the software, tools and techniques you used.</dd></div>
-      <div><dt>Work performed</dt><dd class="todo">Describe exactly what you personally completed.</dd></div>
-      <div><dt>Author</dt><dd>Zhuldyz Tashbolat</dd></div>
-    </dl></article><article class="project-card reveal"><span class="project-number">AUDIO / 03</span>
-      <div class="audio-player"><audio controls preload="none" aria-label="Audio player for Audio track 03"><source src="assets/audio/audio-03.mp3" type="audio/mpeg">Your browser does not support HTML audio.</audio></div>
-      <h2>Audio track 03</h2><dl class="project-meta">
-      <div><dt>Concept / purpose</dt><dd class="todo">Add the idea behind this work and what it was created to achieve.</dd></div>
-      <div><dt>Tools and techniques</dt><dd class="todo">Add the software, tools and techniques you used.</dd></div>
-      <div><dt>Work performed</dt><dd class="todo">Describe exactly what you personally completed.</dd></div>
-      <div><dt>Author</dt><dd>Zhuldyz Tashbolat</dd></div>
-    </dl></article></div>
-  <aside class="note-panel"><strong>Media folder:</strong> <code>assets/audio/</code>. Add audio-01.mp3, audio-02.mp3 and audio-03.mp3. MP3 is recommended for broad browser compatibility.</aside>
+  <header class="page-hero">
+    <div class="work-index"><a class="back" draggable="false" href="index.html#home-work">← Back to index</a><span>03 / Sound for film</span></div>
+    <h1 class="d">Audio Editing</h1>
+    <span class="section-art" data-motif="sound" aria-hidden="true"></span>
+    <p>Three excerpts from my VFX films. Listen to each scene on its own, then see how the sound fits the movement on screen.</p>
+  </header>
+  <article class="track" id="sound-tennis">
+    <img class="track-still" src="assets/videos/work/tennis.webp" alt="" width="1152" height="644" loading="lazy">
+    <div class="track-info">
+      <span class="film-label">01 / Film audio</span>
+      <h2 class="d">After the Bounce</h2>
+      <a href="video-editing.html#tennis">Watch film ↗</a>
+    </div>
+    <div class="track-player">
+      <audio controls preload="metadata" src="assets/audio/tennis.mp3" aria-label="After the Bounce"></audio>
+      <div class="sound-controls" hidden>
+        <button type="button" aria-label="Play After the Bounce"></button>
+        <div class="sound-wave" data-peaks="7,8,8,10,12,11,12,11,11,10,11,11,10,9,8,14,17,11,14,13,9,8,10,12,92,58,27,15,13,9,10,11,11,12,12,37,58,26,15,12,33,30,14,81,62,27,25,20,13,13,8,10,11,12,12,14,13,58,60,58,56,60,56,23,14,9,33,35,83,58,69,50,54,70,53,53,84,51,50,35,60,45,95,93,89,92,77,61,83,91,87,89,96,56,49,60,60,57,49,52,66,50,53,47,43,30,22,21,16,13,10,12,9,8,14,13">
+          <input type="range" min="0" max="1000" value="0" aria-label="Seek in After the Bounce" disabled>
+        </div>
+        <span class="sound-time">0:00 / 0:07</span>
+      </div>
+      <a class="track-error" href="assets/audio/tennis.mp3" hidden>Open MP3 ↗</a>
+    </div>
+  </article>
+  <article class="track" id="sound-cloth">
+    <img class="track-still" src="assets/videos/work/cloth.webp" alt="" width="1152" height="644" loading="lazy">
+    <div class="track-info">
+      <span class="film-label">02 / Film audio</span>
+      <h2 class="d">The Spear</h2>
+      <a href="video-editing.html#cloth">Watch film ↗</a>
+    </div>
+    <div class="track-player">
+      <audio controls preload="metadata" src="assets/audio/cloth.mp3" aria-label="The Spear"></audio>
+      <div class="sound-controls" hidden>
+        <button type="button" aria-label="Play The Spear"></button>
+        <div class="sound-wave" data-peaks="3,4,4,5,5,5,7,6,6,8,7,7,6,6,6,7,6,6,7,6,6,6,9,9,8,8,8,8,7,7,6,7,7,7,5,10,11,10,9,8,8,6,6,6,6,6,6,6,7,7,9,9,8,7,5,6,6,6,6,6,6,7,7,10,15,25,26,29,23,22,92,96,50,22,14,12,5,5,5,5,13,7,11,12,10,14,13,15,10,12,8,6,7,9,8,8,9,8,8,7,7,7,8,7,6,5,5,6,7,6,6,6,6,6,5,3">
+          <input type="range" min="0" max="1000" value="0" aria-label="Seek in The Spear" disabled>
+        </div>
+        <span class="sound-time">0:00 / 0:05</span>
+      </div>
+      <a class="track-error" href="assets/audio/cloth.mp3" hidden>Open MP3 ↗</a>
+    </div>
+  </article>
+  <article class="track" id="sound-race">
+    <img class="track-still" src="assets/videos/work/race.webp" alt="" width="1152" height="644" loading="lazy">
+    <div class="track-info">
+      <span class="film-label">03 / Film audio</span>
+      <h2 class="d">Side by Side</h2>
+      <a href="video-editing.html#race">Watch film ↗</a>
+    </div>
+    <div class="track-player">
+      <audio controls preload="metadata" src="assets/audio/race.mp3" aria-label="Side by Side"></audio>
+      <div class="sound-controls" hidden>
+        <button type="button" aria-label="Play Side by Side"></button>
+        <div class="sound-wave" data-peaks="23,65,67,59,70,74,61,56,78,60,55,58,56,57,49,83,57,58,59,54,36,45,56,52,55,52,51,31,64,57,63,60,57,36,66,42,38,49,61,62,96,60,52,46,33,3,3,3,3,3,23,65,66,58,73,61,60,50,78,59,56,57,56,57,32,83,57,60,55,45,34,49,55,51,55,49,51,42,63,60,62,58,57,35,39,3,3,7,66,67,59,46,74,61,58,78,67,53,55,57,57,55,85,61,56,60,54,44,45,54,56,55,51,50,46,63">
+          <input type="range" min="0" max="1000" value="0" aria-label="Seek in Side by Side" disabled>
+        </div>
+        <span class="sound-time">0:00 / 0:12</span>
+      </div>
+      <a class="track-error" href="assets/audio/race.mp3" hidden>Open MP3 ↗</a>
+    </div>
+  </article>
+  <nav class="work-foot" aria-label="Section links"><a href="#main">Back to top ↑</a><a href="3d-graphics.html">04 / 3D Graphics →</a></nav>
 </section>
 </main>
 <footer class="site-footer">
@@ -79,5 +120,6 @@
 <script src="assets/js/portfolio/tree-index.js" defer></script>
   <script type="module" src="assets/js/portfolio/scenes/willow-light.js?v=fluid-1"></script>
 
+<script src="assets/js/tracks.js?v=showcase-1" defer></script>
 </body>
 </html>

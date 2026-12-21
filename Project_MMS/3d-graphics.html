@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#640011">
-  <meta name="description" content="Zhuldyz Tashbolat — personal multimedia portfolio.">
+  <meta name="description" content="An interactive study of the willow from Zhuldyz Tashbolat’s portfolio garden.">
   <title>3D Graphics — Zhuldyz Tashbolat</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,11 @@
   <link rel="stylesheet" href="assets/css/tree-index.css">
   <link rel="stylesheet" href="assets/css/willow-light.css?v=crystal-1">
   <link rel="stylesheet" href="assets/css/motifs.css?v=1">
+  <link rel="stylesheet" href="assets/css/selected-work.css?v=showcase-1">
   <script defer src="assets/js/portfolio/motifs.js?v=1"></script>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
+  </script>
 </head>
 <body class="s-3d">
 <div class="page-transition" aria-hidden="true"></div>
@@ -40,17 +44,34 @@
 </nav>
 </div>
 <main id="main"><section class="section-page">
-  <header class="page-hero"><a class="back" href="index.html">← Back to index</a><span class="eyebrow">04 / Required section</span><h1 class="d">3D Graphics</h1><span class="section-art" data-motif="sculpture" aria-hidden="true"></span><p>Explore the model in real time: drag to orbit, scroll or pinch to zoom, and use the controls to reset the camera or toggle automatic rotation. The included flower is a technical demo asset for testing the viewer.</p></header>
-  <div class="viewer-panel reveal">
-    <div><div class="viewer-wrap"><model-viewer id="portfolioModel" src="assets/models/portfolio-model.glb" alt="A simple stylized 3D flower model in cream, burgundy and olive materials. Demo asset; replace with your own 3D project before submission." camera-controls touch-action="pan-y" auto-rotate rotation-per-second="18deg" shadow-intensity="1" exposure="1.05" environment-image="neutral" camera-orbit="0deg 72deg 120%" min-camera-orbit="auto 20deg 70%" max-camera-orbit="auto 100deg 180%" interaction-prompt="auto">
-      <div slot="poster" class="viewer-poster">Loading 3D model…</div>
-      <p class="viewer-fallback">If the viewer does not load, check that assets/models/portfolio-model.glb is present and that the page is opened through a local web server.</p>
-    </model-viewer></div><p class="viewer-caption">Demo asset: an abstract flower sculpture created to test orbit, zoom, lighting and material rendering. Replace it with your own exported .glb or .gltf file.</p></div>
-    <aside class="viewer-side"><span class="eyebrow">Interactive model viewer</span><h2>Orbit / zoom / inspect</h2><p>Use mouse drag or touch to rotate the model. Use the scroll wheel or pinch gesture to zoom in and out. The model uses separate materials for the petals, stem and base.</p>
-      <div class="viewer-controls"><button class="control-button" id="toggleRotation" type="button" aria-pressed="true">Disable auto-rotate</button><label for="zoomLevel">Camera field of view</label><input id="zoomLevel" type="range" min="20" max="55" value="30" step="1"><button class="control-button" id="resetView" type="button">Reset view</button><p class="viewer-status" id="viewerStatus" aria-live="polite">Waiting for the 3D model to load…</p></div></aside>
-  </div>
-  <article class="project-card reveal" style="margin-top:1.5rem;max-width:760px"><span class="project-number">3D / DEMO ASSET</span><h2>Abstract flower sculpture</h2><dl class="project-meta"><div><dt>Concept / purpose</dt><dd>Technical demonstration of a rotatable 3D model viewer. This is not presented as a finished portfolio project.</dd></div><div><dt>Tools and techniques</dt><dd>glTF Binary (.glb), PBR materials, mesh primitives, interactive model-viewer camera controls.</dd></div><div><dt>Work performed</dt><dd>Demo geometry and materials prepared to verify the 3D viewer. Replace this section's model and description with your own 3D project.</dd></div><div><dt>Author</dt><dd>Demo asset prepared for the website prototype; add the project author after replacing it.</dd></div></dl></article>
-  <aside class="note-panel"><strong>Replace the demo model:</strong> export your own 3D project as <code>.glb</code> and save it as <code>assets/models/portfolio-model.glb</code>. Keep the filename or update the <code>src</code> on this page. Update the model's alt text and project details too.</aside>
+  <header class="page-hero">
+    <div class="work-index"><a class="back" draggable="false" href="index.html#home-work">← Back to index</a><span>04 / Interactive scene</span></div>
+    <h1 class="d">3D Graphics</h1>
+    <span class="section-art" data-motif="sculpture" aria-hidden="true"></span>
+    <p>The willow from my portfolio, seen from every angle. Rotate the tree to trace how the branches spread from the trunk.</p>
+  </header>
+  <article id="willow" class="viewer-panel">
+    <div class="viewer-wrap" id="willowStage">
+      <img src="assets/models/Willow_01-scene.webp" alt="The willow in the moonlit garden on the home page.">
+      <canvas id="portfolioModel" hidden tabindex="0" aria-label="Willow in 3D. Use arrow keys to orbit and plus or minus to zoom."></canvas>
+    </div>
+    <div class="viewer-side">
+      <span class="film-label">01 / Botanical study</span>
+      <h2>The willow</h2>
+      <p>On the home page the canopy forms a silhouette against the night sky. Here, light from the side picks out the individual leaves and the gaps between branches.</p>
+      <p class="viewer-credit">Willow_01 · FBX to GLB<br>Scene &amp; art direction by Zhuldyz Tashbolat</p>
+      <div class="viewer-controls" hidden>
+        <label for="zoomLevel">Zoom</label>
+        <input id="zoomLevel" type="range" min="80" max="250" value="100" step="1">
+        <div class="view-actions">
+          <button class="control-button" id="toggleRotation" type="button" aria-pressed="false">Auto-rotate</button>
+          <button class="control-button" id="resetView" type="button">Reset view</button>
+        </div>
+      </div>
+      <span class="viewer-status" id="viewerStatus" role="status">Loading the interactive view…</span>
+    </div>
+  </article>
+  <nav class="work-foot" aria-label="Section links"><a href="#main">Back to top ↑</a><a href="branding.html">05 / Branding →</a></nav>
 </section>
 </main>
 <footer class="site-footer">
@@ -65,7 +86,6 @@
 <script src="assets/js/site.js?v=trackpad-2" defer></script>
 <script src="assets/js/portfolio/tree-index.js" defer></script>
   <script type="module" src="assets/js/portfolio/scenes/willow-light.js?v=fluid-1"></script>
-<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
-<script src="assets/js/viewer.js" defer></script>
+<script type="module" src="assets/js/viewer.js?v=willow-1"></script>
 </body>
 </html>
