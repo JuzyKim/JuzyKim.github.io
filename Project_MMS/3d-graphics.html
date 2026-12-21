@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#640011">
-  <meta name="description" content="An interactive study of the willow from Zhuldyz Tashbolat’s portfolio garden.">
+  <meta name="description" content="Explore Zhuldyz Tashbolat’s animated 3D studies of Samal Essence, La Famiglia and Adeni, and the willow from her garden.">
   <title>3D Graphics — Zhuldyz Tashbolat</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="assets/css/willow-light.css?v=crystal-1">
   <link rel="stylesheet" href="assets/css/motifs.css?v=1">
   <link rel="stylesheet" href="assets/css/selected-work.css?v=showcase-1">
+  <link rel="stylesheet" href="assets/css/studio.css?v=studio-1">
   <script defer src="assets/js/portfolio/motifs.js?v=1"></script>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
@@ -45,18 +46,120 @@
 </div>
 <main id="main"><section class="section-page">
   <header class="page-hero">
-    <div class="work-index"><a class="back" draggable="false" href="index.html#home-work">← Back to index</a><span>04 / Interactive scene</span></div>
+    <div class="work-index"><a class="back" draggable="false" href="index.html#home-work">← Back to index</a><span>04 / Objects in motion</span></div>
     <h1 class="d">3D Graphics</h1>
     <span class="section-art" data-motif="sculpture" aria-hidden="true"></span>
-    <p>The willow from my portfolio, seen from every angle. Rotate the tree to trace how the branches spread from the trunk.</p>
+    <nav class="work-links" aria-label="3D projects"><a href="#samal">01 / Samal Essence ↘</a><a href="#famiglia">02 / La Famiglia ↘</a><a href="#adeni">03 / Adeni ↘</a><a href="#willow">04 / The willow ↘</a></nav>
   </header>
+  <article class="product" id="samal" data-studio="samal" aria-labelledby="title-samal">
+    <div class="product-stage" id="stage-samal">
+      <video playsinline muted loop controls preload="none" width="800" height="620"
+        poster="assets/models/studio/samal.webp" src="assets/models/studio/samal.mp4" aria-label="A sage green diffuser and its packaging on a stone plinth with two white lilies. Six second silent loop.">
+        <a href="assets/models/studio/samal.mp4">Play the film</a>
+      </video>
+      <button class="play-loop" hidden type="button" aria-label="Play Samal Essence film">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3 1 L15 8 L3 15Z"/></svg>
+        Play film <span>00:06</span>
+      </button>
+      <div class="product-mount" hidden></div>
+    </div>
+    <div class="product-info">
+      <span class="film-label">01 / Home fragrance</span>
+      <h2 class="d" id="title-samal">Samal Essence</h2>
+      <p>The leaf from the Samal wordmark wraps around the carton. The glass turns slowly as petals drift between the reeds.</p>
+      <div class="product-meta">
+        <span>Fluted glass · Paper · Brass</span>
+        <a href="branding.html#samal">View identity ↗</a>
+      </div>
+      <div class="model-tools" hidden>
+        <div class="mode-row">
+          <button type="button" data-mode="film" aria-pressed="true" aria-controls="stage-samal">Film</button>
+          <button type="button" data-mode="model" aria-pressed="false" aria-controls="stage-samal">Explore 3D</button>
+        </div>
+        <div class="model-keys" hidden>
+          <button type="button" data-key="motion">Pause</button>
+          <button type="button" data-key="mesh" aria-pressed="false">Wireframe</button>
+          <button type="button" data-key="reset">Reset</button>
+        </div>
+      </div>
+      <p role="status" class="product-status">Blender · Cycles / 24 fps</p>
+    </div>
+  </article>
+  <article class="product" id="famiglia" data-studio="famiglia" aria-labelledby="title-famiglia">
+    <div class="product-stage" id="stage-famiglia">
+      <video playsinline muted loop controls preload="none" width="800" height="620"
+        poster="assets/models/studio/famiglia.webp" src="assets/models/studio/famiglia.mp4" aria-label="Two red and butter yellow takeaway cups suspended between golden croissants. Six second silent loop.">
+        <a href="assets/models/studio/famiglia.mp4">Play the film</a>
+      </video>
+      <button class="play-loop" hidden type="button" aria-label="Play La Famiglia film">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3 1 L15 8 L3 15Z"/></svg>
+        Play film <span>00:06</span>
+      </button>
+      <div class="product-mount" hidden></div>
+    </div>
+    <div class="product-info">
+      <span class="film-label">02 / Bakery packaging</span>
+      <h2 class="d" id="title-famiglia">La Famiglia</h2>
+      <p>Two cups float between layers of pastry. One carries the bakery’s hand lettering, the other a line of type that follows the curve of the cup.</p>
+      <div class="product-meta">
+        <span>Paper · Illustration · Pastry</span>
+        <a href="branding.html#famiglia">View identity ↗</a>
+      </div>
+      <div class="model-tools" hidden>
+        <div class="mode-row">
+          <button type="button" data-mode="film" aria-pressed="true" aria-controls="stage-famiglia">Film</button>
+          <button type="button" data-mode="model" aria-pressed="false" aria-controls="stage-famiglia">Explore 3D</button>
+        </div>
+        <div class="model-keys" hidden>
+          <button type="button" data-key="motion">Pause</button>
+          <button type="button" data-key="mesh" aria-pressed="false">Wireframe</button>
+          <button type="button" data-key="reset">Reset</button>
+        </div>
+      </div>
+      <p role="status" class="product-status">Blender · Cycles / 24 fps</p>
+    </div>
+  </article>
+  <article class="product" id="adeni" data-studio="adeni" aria-labelledby="title-adeni">
+    <div class="product-stage" id="stage-adeni">
+      <video playsinline muted loop controls preload="none" width="800" height="620"
+        poster="assets/models/studio/adeni.webp" src="assets/models/studio/adeni.mp4" aria-label="An almond crewneck with a dark hang tag on a wooden hanger. Six second silent loop.">
+        <a href="assets/models/studio/adeni.mp4">Play the film</a>
+      </video>
+      <button class="play-loop" hidden type="button" aria-label="Play Adeni film">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3 1 L15 8 L3 15Z"/></svg>
+        Play film <span>00:06</span>
+      </button>
+      <div class="product-mount" hidden></div>
+    </div>
+    <div class="product-info">
+      <span class="film-label">03 / Garment study</span>
+      <h2 class="d" id="title-adeni">Adeni</h2>
+      <p>An almond sweatshirt on a walnut hanger. As it turns, the hem shifts and the swing tag moves against the knit.</p>
+      <div class="product-meta">
+        <span>Cotton · Walnut · Foil</span>
+        <a href="branding.html#adeni">View identity ↗</a>
+      </div>
+      <div class="model-tools" hidden>
+        <div class="mode-row">
+          <button type="button" data-mode="film" aria-pressed="true" aria-controls="stage-adeni">Film</button>
+          <button type="button" data-mode="model" aria-pressed="false" aria-controls="stage-adeni">Explore 3D</button>
+        </div>
+        <div class="model-keys" hidden>
+          <button type="button" data-key="motion">Pause</button>
+          <button type="button" data-key="mesh" aria-pressed="false">Wireframe</button>
+          <button type="button" data-key="reset">Reset</button>
+        </div>
+      </div>
+      <p role="status" class="product-status">Blender · Cycles / 24 fps</p>
+    </div>
+  </article>
   <article id="willow" class="viewer-panel">
     <div class="viewer-wrap" id="willowStage">
       <img src="assets/models/Willow_01-scene.webp" alt="The willow in the moonlit garden on the home page.">
       <canvas id="portfolioModel" hidden tabindex="0" aria-label="Willow in 3D. Use arrow keys to orbit and plus or minus to zoom."></canvas>
     </div>
     <div class="viewer-side">
-      <span class="film-label">01 / Botanical study</span>
+      <span class="film-label">04 / Botanical study</span>
       <h2>The willow</h2>
       <p>On the home page the canopy forms a silhouette against the night sky. Here, light from the side picks out the individual leaves and the gaps between branches.</p>
       <p class="viewer-credit">Willow_01 · FBX to GLB<br>Scene &amp; art direction by Zhuldyz Tashbolat</p>
@@ -86,6 +189,6 @@
 <script src="assets/js/site.js?v=trackpad-2" defer></script>
 <script src="assets/js/portfolio/tree-index.js" defer></script>
   <script type="module" src="assets/js/portfolio/scenes/willow-light.js?v=fluid-1"></script>
-<script type="module" src="assets/js/viewer.js?v=willow-1"></script>
+<script type="module" src="assets/js/studio.js?v=studio-1"></script>
 </body>
 </html>
