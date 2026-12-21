@@ -157,7 +157,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .spread-book-detail { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .spread-bakery { grid-template-columns: .6665fr 1fr 1.33333fr; }
 .spread-dining { grid-template-columns: 1.33333fr 1.5fr 1.38753fr; }
-.spread-posters { grid-template-columns: 2.14fr 1fr; }
+.spread-posters { grid-template-columns: repeat(3, minmax(0, .711fr)) minmax(0, 1fr); scroll-margin-top: 1rem; }
 .book-link {
   display: inline-flex; align-items: center; gap: 2em;
   margin-bottom: var(--gutter); padding: .65rem 1rem;
@@ -175,12 +175,13 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .reel-title ~ .film h2 { margin: 0; }
 .reel-title ~ .film h3 { font: 400 clamp(2.1rem,3.7vw,4.25rem)/1.06 var(--display); text-transform: uppercase; margin: .45em 0 .3em; }
 @media (max-width: 670px) {
-  .spread-book, .spread-posters, .collage { grid-template-columns: minmax(0,1fr); }
+  .spread-book, .collage { grid-template-columns: minmax(0,1fr); }
   .spread-bakery { grid-template-columns: .6665fr 1fr; }
   .spread-bakery > :last-child { grid-column: 1/-1; }
   .spread-dining, .spread-book-detail { grid-template-columns: repeat(2, 1fr); }
   .spread-dining > :first-child, .spread-book-detail > :first-child { grid-column: 1/-1; }
-  .spread-posters > :last-child { width: 78%; justify-self: center; }
+  .spread-posters { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .spread-posters > :last-child { grid-column: 1/-1; width: 78%; justify-self: center; }
   .collage .work-print { max-width: min(100%, 43vh); }
   .work-links { display: grid; grid-template-columns: 1fr 1fr; gap: .25em 1em; }
   .work-links a { display: flex; align-items: center; min-height: 36px; }
