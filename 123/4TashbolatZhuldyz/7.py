@@ -1,2 +1,0 @@
-zh = int(input())
-print()
